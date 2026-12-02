@@ -16,7 +16,8 @@ export type DynamicPageLocaleData =
   | { type: 'publication'; config: PublicationPageConfig; publications: Publication[] }
   | { type: 'text'; config: TextPageConfig; content: string }
   | { type: 'card'; config: CardPageConfig }
-  | { type: 'blog'; config: BasePageConfig; posts: BlogPostMeta[] };
+  | { type: 'blog'; config: BasePageConfig; posts: BlogPostMeta[]; experiments?: BlogPostMeta[] }
+  | { type: 'experiments'; config: BasePageConfig; posts: BlogPostMeta[] };
 
 interface DynamicPageClientProps {
   data: DynamicPageLocaleData;
@@ -69,12 +70,26 @@ export default function DynamicPageClient({ data: pageData, slug }: DynamicPageC
     );
   }
 
+  if (pageData.type === 'experiments') {
+    return (
+      <PortfolioIndexPage
+        title={pageData.config.title}
+        description={pageData.config.description}
+        variant="experiments"
+        items={pageData.posts.map(experimentToShowcaseItem)}
+      />
+    );
+  }
+
   return (
     <PortfolioIndexPage
       title={pageData.config.title}
       description={pageData.config.description}
       variant="blog"
-      items={pageData.posts.map(blogToShowcaseItem)}
+      items={[
+        ...pageData.posts.map((post) => ({ item: blogToShowcaseItem(post), date: post.date })),
+        ...(pageData.experiments ?? []).map((entry) => ({ item: experimentToShowcaseItem(entry), date: entry.date })),
+      ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(({ item }) => item)}
     />
   );
 }
@@ -130,8 +145,20 @@ function blogToShowcaseItem(post: BlogPostMeta): ShowcaseItem {
     href: `/blog/${post.slug}`,
     kind: 'blog',
     image: post.image,
-    meta: [post.date, post.tags?.[0]].filter(Boolean).join(' / '),
+    meta: ['Blog', post.date, post.tags?.[0]].filter(Boolean).join(' / '),
     description: post.excerpt,
+  };
+}
+
+function experimentToShowcaseItem(entry: BlogPostMeta): ShowcaseItem {
+  return {
+    id: entry.slug,
+    title: entry.title,
+    href: `/experiments/${entry.slug}`,
+    kind: 'blog',
+    image: entry.image,
+    meta: ['Experiment', `${entry.date} – ${entry.end || 'now'}`, entry.status].filter(Boolean).join(' / '),
+    description: entry.excerpt,
   };
 }
 

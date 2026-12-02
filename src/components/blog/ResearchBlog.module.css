@@ -15,7 +15,7 @@
   min-height: 100svh;
   color: var(--ink);
   background: var(--page);
-  font-family: 'Space Grotesk Local', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Space Grotesk Local', 'Space Grotesk', var(--font-cjk), system-ui, sans-serif;
 }
 
 .blogShell ::selection { color: var(--ink); background: #ffefad; }
@@ -111,7 +111,7 @@
 
 .articleBody {
   color: #252523;
-  font-family: 'Space Grotesk Local', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Space Grotesk Local', 'Space Grotesk', var(--font-cjk), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 400;
   line-height: 1.72;
@@ -128,7 +128,7 @@
 .articleBody h3 {
   scroll-margin-top: 110px;
   color: var(--ink);
-  font-family: 'Space Grotesk Local', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Space Grotesk Local', 'Space Grotesk', var(--font-cjk), system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -465,7 +465,7 @@
   --muted: #a6a6a0;
   --line: rgba(16, 16, 16, 0.11);
   color: var(--ink);
-  font-family: 'Space Grotesk Local', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Space Grotesk Local', 'Space Grotesk', var(--font-cjk), system-ui, sans-serif;
 }
 
 .scaleHost .mobileScale { display: none; }

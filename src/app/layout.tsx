@@ -43,6 +43,11 @@ export default function RootLayout({
     <html lang="en" className={`scroll-smooth ${hanken.variable}`} suppressHydrationWarning>
       <head>
         <link rel="icon" href={config.site.favicon} type="image/svg+xml" />
+        {/* Chinese glyphs: Noto Sans SC (Source Han Sans), hosted by Google Fonts; split by unicode-range, so a page only downloads the characters it uses. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&display=swap" />
         <link
           rel="preload"
           as="font"

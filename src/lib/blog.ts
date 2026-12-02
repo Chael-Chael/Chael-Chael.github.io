@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parse } from 'smol-toml';
-import { BlogPost, BlogPostMeta, BlogPostVersion } from '@/types/blog';
+import { BlogPost, BlogPostMeta, BlogPostVersion, RelatedEntry } from '@/types/blog';
 
 /*
  * A post is `<slug>.toml` (shared meta: date, tags, cover, image, and the default title/excerpt)
@@ -11,7 +11,8 @@ import { BlogPost, BlogPostMeta, BlogPostVersion } from '@/types/blog';
  * A plain `<slug>.md` is treated as the language named by `language` in the meta (default "en").
  * English is the default version whenever it exists.
  */
-const BLOG_CONTENT_DIR = 'content/blog';
+/** Blog posts live in content/blog, experiment pages in content/experiments; both use the same files. */
+export type Collection = 'blog' | 'experiments';
 const LANGS = ['en', 'zh'] as const;
 const LANG_SUFFIX = /\.[a-z]{2}\.toml$/;
 
@@ -20,8 +21,8 @@ function withCover<T extends BlogPostMeta>(meta: T): T {
   return meta.cover ? { ...meta, image: `/images/blog/${meta.slug}/cover.svg` } : meta;
 }
 
-function blogDir() {
-  return path.join(process.cwd(), BLOG_CONTENT_DIR);
+function blogDir(collection: Collection = 'blog') {
+  return path.join(process.cwd(), 'content', collection);
 }
 
 function readToml<T>(file: string): T | null {
@@ -56,10 +57,8 @@ function listMeta(dir: string, slug: string, meta: BlogPostMeta): BlogPostMeta {
   return en ? { ...meta, ...en } : meta;
 }
 
-// `locale` is kept for call-site compatibility; languages now live side by side in content/blog.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function getAllPosts(locale?: string): BlogPostMeta[] {
-  const dir = blogDir();
+function allEntries(collection: Collection): BlogPostMeta[] {
+  const dir = blogDir(collection);
   if (!fs.existsSync(dir)) return [];
 
   const posts = fs.readdirSync(dir)
@@ -73,9 +72,8 @@ export function getAllPosts(locale?: string): BlogPostMeta[] {
   return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function getPostBySlug(slug: string, locale?: string): BlogPost | null {
-  const dir = blogDir();
+function entryBySlug(collection: Collection, slug: string): BlogPost | null {
+  const dir = blogDir(collection);
   const meta = readToml<BlogPostMeta>(path.join(dir, `${slug}.toml`));
   if (!meta) return null;
 
@@ -92,5 +90,44 @@ export function getPostBySlug(slug: string, locale?: string): BlogPost | null {
     language: primary.lang,
     content: primary.content,
     versions,
+    relatedEntries: resolveRelated(meta.related),
   });
+}
+
+/** `related = ["/experiments/x", "/blog/y"]` in a post's meta → titles and excerpts of those pages, per language. */
+function resolveRelated(hrefs?: string[]): RelatedEntry[] {
+  return (hrefs ?? []).flatMap((href) => {
+    const match = href.match(/^\/(blog|experiments)\/([^/?#]+)\/?$/);
+    if (!match) return [];
+    const collection = match[1] as Collection;
+    const dir = blogDir(collection);
+    const meta = readToml<BlogPostMeta>(path.join(dir, `${match[2]}.toml`));
+    if (!meta) return [];
+    const versions = readVersions(dir, match[2], { ...meta, slug: match[2] });
+    return [{
+      href,
+      kind: collection === 'blog' ? 'blog' : 'experiment',
+      image: withCover({ ...meta, slug: match[2] }).image,
+      versions: Object.fromEntries(versions.map((v) => [v.lang, { title: v.title, excerpt: v.excerpt }])),
+    } satisfies RelatedEntry];
+  });
+}
+
+// `locale` is kept for call-site compatibility; languages now live side by side in content/blog.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function getAllPosts(locale?: string): BlogPostMeta[] {
+  return allEntries('blog');
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function getPostBySlug(slug: string, locale?: string): BlogPost | null {
+  return entryBySlug('blog', slug);
+}
+
+export function getAllExperiments(): BlogPostMeta[] {
+  return allEntries('experiments');
+}
+
+export function getExperimentBySlug(slug: string): BlogPost | null {
+  return entryBySlug('experiments', slug);
 }

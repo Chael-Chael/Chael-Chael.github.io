@@ -15,9 +15,9 @@
   --line: rgba(27, 27, 25, 0.1);
   --type-display: clamp(22px, min(3vw, 3.5vh), 31px);
   --type-profile: 24px;
-  --type-heading: 17px;
-  --type-body: 14px;
-  --type-caption: 12px;
+  --type-heading: 18px;
+  --type-body: 16px;
+  --type-caption: 13px;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 250ms;
   --motion-link: 350ms;
@@ -28,7 +28,7 @@
   overflow: hidden;
   color: var(--ink);
   background: var(--page);
-  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-family: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
 }
 
 .root ::selection {

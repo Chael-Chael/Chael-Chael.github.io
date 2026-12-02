@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Code2, NotebookPen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Code2, FlaskConical, NotebookPen } from 'lucide-react';
 import type { ShowcaseItem } from '@/types/showcase';
 import FlowShell, { FlowSection, vtAttr } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import homeStyles from './PortfolioHome.module.css';
 
-type IndexVariant = 'projects' | 'publications' | 'blog';
+type IndexVariant = 'projects' | 'publications' | 'blog' | 'experiments';
 
 interface PortfolioIndexPageProps {
   title: string;
@@ -22,6 +22,7 @@ const VARIANTS: Record<IndexVariant, { bar: string; icon: typeof BookOpen; key: 
   publications: { bar: 'Publications', icon: BookOpen, key: 'publications', noun: ['paper', 'papers'] },
   projects: { bar: 'Open Source Projects', icon: Code2, key: 'open-source', noun: ['project', 'projects'] },
   blog: { bar: 'Blogs', icon: NotebookPen, key: 'blog', noun: ['note', 'notes'] },
+  experiments: { bar: 'Experiments', icon: FlaskConical, key: 'experiments', noun: ['experiment', 'experiments'] },
 };
 
 function PublicationRow({ item }: { item: ShowcaseItem }) {
@@ -133,7 +134,7 @@ export default function PortfolioIndexPage({ title, description, variant, items 
         </FlowSection>
       ))}
 
-      {variant === 'blog' && (
+      {(variant === 'blog' || variant === 'experiments') && (
         <FlowSection>
           {items.length > 0 ? (
             <div className={homeStyles.workList}>
@@ -150,7 +151,7 @@ export default function PortfolioIndexPage({ title, description, variant, items 
               ))}
             </div>
           ) : (
-            <p className={flow.empty}>Research notes are being prepared. The first one will live here soon.</p>
+            <p className={flow.empty}>{variant === 'blog' ? 'Research notes are being prepared. The first one will live here soon.' : 'No experiments yet.'}</p>
           )}
         </FlowSection>
       )}

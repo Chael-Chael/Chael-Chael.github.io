@@ -6,6 +6,8 @@
 
 :root {
   color-scheme: light;
+  /* Chinese glyphs: Noto Sans SC (Source Han Sans) from Google Fonts. Listed after each Latin font, so Latin letters, digits and punctuation keep the Latin font. */
+  --font-cjk: 'Noto Sans SC', 'Source Han Sans SC', 'Source Han Sans CN', 'Noto Sans CJK SC';
 }
 
 html.light {
@@ -219,12 +221,12 @@ html.dark {
   --color-glass-shadow: var(--glass-shadow);
   
   /* Typography */
-  --font-sans: 'Styrene B', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Styrene B', var(--font-cjk), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-cjk-serif: 'Fangzheng Song', "Source Han Serif SC", "Source Han Serif CN", "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
-  --font-serif: 'Copernicus', var(--font-cjk-serif), Georgia, serif;
-  --font-fangzheng: var(--font-cjk-serif);
-  --font-tiempos: 'Fangzheng Song Punctuation', 'Test Tiempos Text', var(--font-cjk-serif), Georgia, serif;
-  --font-tiempos-headline: 'Fangzheng Song Punctuation', 'Test Tiempos Headline', var(--font-cjk-serif), Georgia, serif;
+  --font-serif: 'Copernicus', var(--font-cjk), Georgia, serif;
+  --font-fangzheng: var(--font-cjk), sans-serif;
+  --font-tiempos: 'Fangzheng Song Punctuation', 'Test Tiempos Text', var(--font-cjk), Georgia, serif;
+  --font-tiempos-headline: 'Fangzheng Song Punctuation', 'Test Tiempos Headline', var(--font-cjk), Georgia, serif;
   --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
   
   /* Font sizes */

@@ -1,4 +1,4 @@
-import { getAllPosts } from '@/lib/blog';
+import { getAllExperiments, getAllPosts } from '@/lib/blog';
 import { getConfig } from '@/lib/config';
 import { MetadataRoute } from 'next';
 
@@ -32,8 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const experimentPages = getAllExperiments().map((entry) => ({
+    url: `${baseUrl}/experiments/${entry.slug}`,
+    lastModified: new Date(entry.date),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
+
   return [
     ...staticPages,
     ...blogPosts,
+    ...experimentPages,
   ];
 }

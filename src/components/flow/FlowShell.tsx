@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeKatex from 'rehype-katex';
 import remarkBreaks from 'remark-breaks';
@@ -25,12 +25,20 @@ import { vtKey } from '@/lib/viewTransition';
 import home from '@/components/portfolio/PortfolioHome.module.css';
 import styles from './Flow.module.css';
 import SchemeToggle from '@/components/portfolio/SchemeToggle';
+import { VizFigure } from '@/components/viz/Viz';
+import { InlineReadMore } from '@/components/blog/ReadMore';
+
+/** Custom Markdown tags: `<viz-figure data-src="/data/….json">` (components/viz/Viz.tsx) and `<read-more data-href="/experiments/…">` (components/blog/ReadMore.tsx). */
+const vizComponents = {
+  'viz-figure': (props: Record<string, unknown>) => <VizFigure src={typeof props['data-src'] === 'string' ? props['data-src'] : undefined} />,
+  'read-more': (props: Record<string, unknown>) => <InlineReadMore href={typeof props['data-href'] === 'string' ? props['data-href'] : undefined} />,
+} as unknown as Components;
 
 /* ------------------------------------------------------------ shell */
 
 interface FlowShellProps {
   /** Hero-style display line above the column: the lead prints in ink, the rest muted. */
-  lead: ReactNode;
+  lead?: ReactNode;
   intro?: ReactNode;
   /** The page bar: its title, icon and where its back arrow leads. */
   title: string;
@@ -39,6 +47,8 @@ interface FlowShellProps {
   aside?: ReactNode;
   /** Shared-element key of the page bar (defaults to this page's own key). */
   barKey: string;
+  /** Article pages: a wider column on wide screens (see .wideFlow). */
+  wide?: boolean;
   children: ReactNode;
 }
 
@@ -46,19 +56,21 @@ interface FlowShellProps {
  * A subpage laid out as the homepage feed: the same scroll stage, the same 720px dashed column and
  * the same hero type above it. The bar on top is what the homepage section title becomes.
  */
-export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, children }: FlowShellProps) {
+export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, children }: FlowShellProps) {
   return (
     <div className={home.root}>
       <SchemeToggle />
       <section className={home.left} data-scroll-root>
-        <div className={home.introHero}>
-          <span className={home.introCopy}>
-            <strong className={home.emphasis}>{lead}</strong>
-            {intro && <> {intro}</>}
-          </span>
-        </div>
+        {lead ? (
+          <div className={home.introHero}>
+            <span className={home.introCopy}>
+              <strong className={home.emphasis}>{lead}</strong>
+              {intro && <> {intro}</>}
+            </span>
+          </div>
+        ) : <div className={styles.heroSpacer} aria-hidden="true" />}
 
-        <div className={home.flow}>
+        <div className={`${home.flow} ${wide ? styles.wideFlow : ''}`}>
           <header className={styles.pageBar} data-vt={barKey}>
             <Link className={styles.back} href={back.href} aria-label={back.label} title={back.label}>
               <ArrowLeft aria-hidden="true" />
@@ -146,6 +158,7 @@ export function FlowMarkdown({ content }: { content: string }) {
               </figure>
             );
           },
+          ...vizComponents,
         }}
       >
         {content.replace(/==([\s\S]*?)==/g, '<mark>$1</mark>')}

@@ -18,7 +18,7 @@ import { parse } from 'smol-toml';
 const ROOT = process.cwd();
 const BLOG_DIRS = fs.readdirSync(ROOT)
   .filter((d) => d === 'content' || d.startsWith('content_'))
-  .map((d) => path.join(ROOT, d, 'blog'))
+  .flatMap((d) => [path.join(ROOT, d, 'blog'), path.join(ROOT, d, 'experiments')])
   .filter((d) => fs.existsSync(d));
 const OUT = path.join(ROOT, 'public', 'images', 'blog');
 const W = 960, H = 600, CELL = 5;

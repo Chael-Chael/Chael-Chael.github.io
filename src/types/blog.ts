@@ -11,6 +11,19 @@ export interface BlogPostMeta {
   takeaways?: string[];
   /** Generated Mono Dither cover (scripts/gen-covers.mjs). When set, it replaces `image`. */
   cover?: BlogCover | true;
+  /** Pages this one links to as "Read more" cards: "/experiments/<slug>" or "/blog/<slug>". */
+  related?: string[];
+  /** Experiment pages only: Planned | Running | Done, and the end date (open-ended when absent). */
+  status?: string;
+  end?: string;
+}
+
+/** A linked blog post or experiment page, resolved at build time. */
+export interface RelatedEntry {
+  href: string;
+  kind: 'blog' | 'experiment';
+  image?: string;
+  versions: Record<string, { title: string; excerpt: string }>;
 }
 
 export interface BlogCover {
@@ -38,4 +51,5 @@ export interface BlogPost extends BlogPostMeta {
   content: string;
   /** All available languages, English first when present. */
   versions: BlogPostVersion[];
+  relatedEntries?: RelatedEntry[];
 }

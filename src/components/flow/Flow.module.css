@@ -156,6 +156,18 @@
   background: var(--muted-bg);
 }
 
+/* Article column: grows with the window from 720px to 880px (about 62% of the width), so the text
+   runs about 760px wide on a 1280px screen. Narrow screens keep the homepage rule (full width). */
+@media (min-width: 769px) {
+  .wideFlow.wideFlow { width: min(clamp(720px, 62vw, 880px), calc(100% - 32px)); }
+}
+.heroSpacer { height: clamp(24px, 7svh, 64px); }
+/* article covers keep the image's own proportions; the frame hugs the image */
+.cover.articleCover { aspect-ratio: auto; height: auto; object-fit: initial; }
+.articleHead { display: grid; gap: 8px; }
+.articleTitle { margin: 0; color: var(--title); font-size: clamp(24px, 2.4vw + 12px, 32px); font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.articleExcerpt { margin: 0; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.6; text-wrap: pretty; }
+
 .detailAuthors { margin: 0; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.5; }
 .detailAuthors strong { color: var(--title); font-weight: 700; }
 .detailAuthors sup { font-size: inherit; }
@@ -171,6 +183,7 @@
 
 /* chips, same as the homepage tags */
 .tagList { display: flex; flex-wrap: wrap; gap: 6px; }
+.statusTag { padding: 1px 8px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; font-size: 12px; font-weight: 650; }
 .tagList span {
   padding: 4px 8px;
   color: var(--fg-muted);
@@ -221,7 +234,7 @@
   border: 1px solid var(--dash);
   border-radius: 9px;
   background: var(--muted-bg);
-  font: 12px/1.65 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font: 12px/1.65 ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-cjk), monospace;
   scrollbar-width: thin;
 }
 
@@ -285,7 +298,7 @@
 
 .prose blockquote { margin: 0 0 14px; padding: 2px 0 2px 14px; color: var(--fg-muted); border-left: 2px solid var(--dash); }
 
-.prose code { padding: 1px 5px; color: var(--text-strong); border: 1px solid var(--dash); border-radius: 5px; background: var(--muted-bg); font: 0.86em ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+.prose code { padding: 1px 5px; color: var(--text-strong); border: 1px solid var(--dash); border-radius: 5px; background: var(--muted-bg); font: 0.86em ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-cjk), monospace; }
 .prose pre { margin: 0 0 14px; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--dash); border-radius: 9px; background: var(--muted-bg); font-size: var(--type-caption); line-height: 1.65; }
 .prose pre code { padding: 0; border: 0; background: none; font-size: inherit; }
 

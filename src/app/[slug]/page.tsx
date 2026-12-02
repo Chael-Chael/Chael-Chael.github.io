@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getPageConfig, getMarkdownContent, getBibtexContent } from '@/lib/content';
 import { getConfig } from '@/lib/config';
 import { parseBibTeX } from '@/lib/bibtexParser';
-import { getAllPosts } from '@/lib/blog';
+import { getAllExperiments, getAllPosts } from '@/lib/blog';
 import DynamicPageClient, { type DynamicPageLocaleData } from '@/components/pages/DynamicPageClient';
 import {
   BasePageConfig,
@@ -25,6 +25,15 @@ function loadDynamicPageData(slug: string, locale?: string): DynamicPageLocaleDa
       type: 'blog',
       config: pageConfig,
       posts: getAllPosts(locale),
+      experiments: getAllExperiments(),
+    };
+  }
+
+  if (pageConfig.type === 'experiments') {
+    return {
+      type: 'experiments',
+      config: pageConfig,
+      posts: getAllExperiments(),
     };
   }
 
