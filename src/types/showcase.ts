@@ -17,6 +17,8 @@ export interface ShowcaseItem {
   href: string;
   kind: ShowcaseKind;
   image?: string;
+  /** Paper first page shown behind a publication cover. */
+  page?: string;
   accent?: string;
   meta?: string;
   badge?: string;

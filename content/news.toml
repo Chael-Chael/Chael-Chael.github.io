@@ -3,6 +3,10 @@ title = "News"
 description = "Updates on papers, projects and research."
 
 [[news]]
+date = "2026-11"
+content = "🌍 SpecWM, our training-free speculative inference framework for streaming world models, is now on arXiv!"
+
+[[news]]
 date = "2026-09"
 content = "🎉🎉 TMPO, has been accepted to NeurIPS 2026! Huge thanks to Kuaishou Technology for the computing support!"
 

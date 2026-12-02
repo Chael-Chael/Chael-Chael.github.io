@@ -7,6 +7,7 @@ import {
   getTomlContent,
 } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
+import { publicationImages } from './publicationImages';
 import type { BlogPostMeta } from '@/types/blog';
 import type { CardItem, CardPageConfig, PublicationPageConfig } from '@/types/page';
 import type { Publication } from '@/types/publication';
@@ -97,7 +98,7 @@ function publicationToItem(publication: Publication): ShowcaseItem {
     title: publication.title,
     href: `/publications/${publication.id}`,
     kind: 'publication',
-    image: getPublicationPreview(publication),
+    ...publicationImages(publication),
     meta: [publication.journal || publication.venue, publication.year].filter(Boolean).join(' / '),
     badge: publication.conference,
     date: publication.publishedDate ? formatDate(publication.publishedDate) : publication.month ? `${publication.year}.${String(publication.month).padStart(2, '0')}` : String(publication.year),

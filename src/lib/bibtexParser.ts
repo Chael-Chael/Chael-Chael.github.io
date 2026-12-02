@@ -105,9 +105,11 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       description: cleanBibTeXString(tags.description || tags.note),
       selected,
       preview,
+      cover: tags.cover?.replace(/[{}]/g, '') || undefined,
+      firstPage: tags.first_page?.replace(/[{}]/g, '') || undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations', 'cover', 'cover_title', 'cover_subtitle', 'cover_label', 'cover_byline', 'first_page']),
     };
 
     // Clean up undefined fields

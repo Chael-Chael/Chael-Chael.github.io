@@ -149,7 +149,7 @@ html.dark {
 /* Default to light theme colors - no system preference detection */
 :root {
   /* Default (Light) theme colors */
-  --background: #faf9f5;
+  --background: #ffffff;
   --foreground: #141413;
   
   /* Brand colors - Deep Navy & Gold */
