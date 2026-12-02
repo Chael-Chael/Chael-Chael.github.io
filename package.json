@@ -3,10 +3,10 @@
   "version": "1.3.2",
   "private": true,
   "scripts": {
-    "covers": "node scripts/gen-covers.mjs",
-    "predev": "node scripts/gen-covers.mjs",
+    "covers": "node scripts/gen-covers.mjs && node scripts/gen-paper-covers.mjs",
+    "predev": "npm run covers",
     "dev": "next dev --turbopack",
-    "prebuild": "node scripts/gen-covers.mjs",
+    "prebuild": "npm run covers",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

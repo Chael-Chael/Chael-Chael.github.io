@@ -7,6 +7,7 @@ import type { ShowcaseItem } from '@/types/showcase';
 import FlowShell, { FlowSection, vtAttr } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import homeStyles from './PortfolioHome.module.css';
+import PublicationThumb from './PublicationThumb';
 
 type IndexVariant = 'projects' | 'publications' | 'blog' | 'experiments';
 
@@ -29,7 +30,7 @@ function PublicationRow({ item }: { item: ShowcaseItem }) {
   return (
     <article className={homeStyles.publicationEntry}>
       <Link className={homeStyles.workRow} href={item.href}>
-        {item.image && <span className={homeStyles.publicationPreview}><img src={item.image} alt="" {...vtAttr(item.href)} /><small>{item.date}</small></span>}
+        <PublicationThumb item={item} vt={vtAttr(item.href)} />
         <span className={homeStyles.workCopy}>
           <strong>{item.title}</strong>
           <small className={homeStyles.publicationAuthors}>{item.authors?.map((author, index) => <span key={`${author.name}-${index}`}>{author.isHighlighted ? <strong>{author.name}</strong> : author.name}{author.superscript?.includes('*') && <sup>*</sup>}{index < item.authors!.length - 1 && ', '}</span>)}</small>

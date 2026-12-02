@@ -47,6 +47,10 @@ export interface Publication {
   featured?: boolean;
   selected?: boolean;
   preview?: string;
+  /** Generated book cover style (scripts/gen-paper-covers.mjs); its cover replaces `preview` in lists. */
+  cover?: string;
+  /** First page of the paper, shown behind the cover in lists. Path under public/papers/. */
+  firstPage?: string;
   summary?: string;
   researchArea: ResearchArea;
   description?: string;

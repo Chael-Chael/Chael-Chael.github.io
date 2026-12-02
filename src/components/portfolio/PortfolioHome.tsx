@@ -15,6 +15,8 @@ import { vtKey } from '@/lib/viewTransition';
 import styles from './PortfolioHome.module.css';
 import { VerseText, VerseWord, useVerseWaiting } from './VerseText';
 import SchemeToggle, { type Scheme } from './SchemeToggle';
+import AsciiSkyBackdrop from './AsciiSkyBackdrop';
+import PublicationThumb from './PublicationThumb';
 
 interface PortfolioHomeProps {
   data: ShowcaseHomeLocaleData;
@@ -172,6 +174,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
     <div className={styles.root}>
       <SchemeToggle onChange={setScheme} />
       <section className={styles.left} aria-label="Portfolio feed" data-scroll-root>
+        <AsciiSkyBackdrop scheme={scheme} />
         <VerseText className={styles.introHero} words={heroPress.words} speed={2} autoplay={printHero}>
           {heroPress.content}
         </VerseText>
@@ -236,7 +239,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               {(publications?.items ?? []).slice(0, limits.publications).map((item) => (
                 <article className={styles.publicationEntry} key={item.id}>
                   <Link className={styles.workRow} href={item.href}>
-                    {item.image && <span className={styles.publicationPreview}><img src={item.image} alt="" data-vt={vtKey(item.href)} /><small>{item.date}</small></span>}
+                    <PublicationThumb item={item} vt={{ 'data-vt': vtKey(item.href) }} />
                     <span className={styles.workCopy}>
                       <strong>{item.title}</strong>
                       <small className={styles.publicationAuthors}>{item.authors?.map((author, index) => <span key={`${author.name}-${index}`}>{author.isHighlighted ? <strong>{author.name}</strong> : author.name}{author.superscript?.includes('*') && <sup>*</sup>}{index < item.authors!.length - 1 && ', '}</span>)}</small>
@@ -277,6 +280,16 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             </div>
           </section>
 
+          <section className={styles.flowSection}>
+            <h2 className={styles.sectionTitle}>News</h2>
+            <div className={styles.newsList}>
+              {(news?.items ?? []).slice(0, 3).map((item) => <article className={styles.newsItem} id={item.id} key={item.id}>
+                <time dateTime={item.meta}>{item.meta}</time>
+                <p>{item.description || item.title}</p>
+              </article>)}
+              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>
+            </div>
+          </section>
           <section className={`${styles.flowSection} ${styles.projectsSection}`}>
             <h2 className={styles.sectionTitle} data-vt="open-source">Open Source Projects</h2>
             <div className={styles.projectGrid}>
@@ -308,16 +321,6 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             </div>
             <div className={styles.projectViewAll}>
               <Link href={openSource?.href || '/open-source'}>View all projects <ArrowRight aria-hidden="true" /></Link>
-            </div>
-          </section>
-          <section className={styles.flowSection}>
-            <h2 className={styles.sectionTitle}>News</h2>
-            <div className={styles.newsList}>
-              {(news?.items ?? []).slice(0, 3).map((item) => <article className={styles.newsItem} id={item.id} key={item.id}>
-                <time dateTime={item.meta}>{item.meta}</time>
-                <p>{item.description || item.title}</p>
-              </article>)}
-              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>
 

@@ -3,6 +3,7 @@
 import PortfolioIndexPage from '@/components/portfolio/PortfolioIndexPage';
 import { CardListPage, TextFlowPage } from '@/components/flow/FlowListPages';
 import { Publication } from '@/types/publication';
+import { publicationImages } from '@/lib/publicationImages';
 import { BlogPostMeta } from '@/types/blog';
 import {
   PublicationPageConfig,
@@ -124,7 +125,7 @@ function publicationToShowcaseItem(publication: Publication): ShowcaseItem {
     title: publication.title,
     href: `/publications/${publication.id}`,
     kind: 'publication',
-    image: publication.preview ? `/papers/${publication.preview}` : undefined,
+    ...publicationImages(publication),
     meta: [publication.journal || publication.venue, publication.year].filter(Boolean).join(' / '),
     badge: publication.conference,
     date: publication.publishedDate || (publication.month ? `${publication.year}.${String(publication.month).padStart(2, '0')}` : String(publication.year)),
