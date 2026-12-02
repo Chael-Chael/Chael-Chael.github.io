@@ -7,7 +7,9 @@ import type { ShowcaseItem } from '@/types/showcase';
 import FlowShell, { FlowSection, vtAttr } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import homeStyles from './PortfolioHome.module.css';
-import PublicationThumb from './PublicationThumb';
+import { Book } from './PublicationThumb';
+import ProjectBox from './ProjectBox';
+import NoteCover from './NoteCover';
 
 type IndexVariant = 'projects' | 'publications' | 'blog' | 'experiments';
 
@@ -26,26 +28,21 @@ const VARIANTS: Record<IndexVariant, { bar: string; icon: typeof BookOpen; key: 
   experiments: { bar: 'Experiments', icon: FlaskConical, key: 'experiments', noun: ['experiment', 'experiments'] },
 };
 
-function PublicationRow({ item }: { item: ShowcaseItem }) {
+/** One book on the publications shelf: the cover (first page behind it), the short name, the rest of the title, the venue. */
+function ShelfBook({ item }: { item: ShowcaseItem }) {
+  const [name, ...rest] = item.title.split(':');
+  const subtitle = rest.join(':').trim();
   return (
-    <article className={homeStyles.publicationEntry}>
-      <Link className={homeStyles.workRow} href={item.href}>
-        <PublicationThumb item={item} vt={vtAttr(item.href)} />
-        <span className={homeStyles.workCopy}>
-          <strong>{item.title}</strong>
-          <small className={homeStyles.publicationAuthors}>{item.authors?.map((author, index) => <span key={`${author.name}-${index}`}>{author.isHighlighted ? <strong>{author.name}</strong> : author.name}{author.superscript?.includes('*') && <sup>*</sup>}{index < item.authors!.length - 1 && ', '}</span>)}</small>
-          <small className={homeStyles.publicationMeta}>{item.badge && <span>{item.badge}</span>}{item.meta}</small>
-        </span>
-        <ArrowRight aria-hidden="true" />
-      </Link>
-      {item.links && item.links.length > 0 && (
-        <div className={homeStyles.publicationActions}>
-          {item.links.map((link) => (
-            <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight aria-hidden="true" /></a>
-          ))}
-        </div>
+    <Link className={homeStyles.shelfBook} href={item.href} title={item.title}>
+      {item.image ? (
+        <Book cover={item.image} page={item.page} vt={vtAttr(item.href)} />
+      ) : (
+        <span className={`${homeStyles.publicationBook} ${homeStyles.plainBook}`} {...vtAttr(item.href)}><span>{name}</span></span>
       )}
-    </article>
+      <strong>{subtitle ? name : item.title}</strong>
+      {subtitle && <span className={homeStyles.shelfSubtitle}>{subtitle}</span>}
+      <small>{item.badge || item.meta?.replace(/:[^\s/]+/, '').replace(' / ', ' ')}</small>
+    </Link>
   );
 }
 
@@ -78,15 +75,11 @@ export default function PortfolioIndexPage({ title, description, variant, items 
     return () => controller.abort();
   }, [items, variant]);
 
-  // publications fall into one band per year, newest first
+  // publications shelve by year; notes lead with the newest as a feature, the rest by year
+  const feature = variant === 'blog' || variant === 'experiments' ? items[0] : undefined;
   const years = useMemo(() => {
-    if (variant !== 'publications') return [];
-    const groups = new Map<string, ShowcaseItem[]>();
-    for (const item of items) {
-      const year = (item.date || item.meta || '').match(/\d{4}/)?.[0] ?? 'Other';
-      groups.set(year, [...(groups.get(year) ?? []), item]);
-    }
-    return Array.from(groups.entries()).sort(([a], [b]) => b.localeCompare(a));
+    if (variant === 'projects') return [];
+    return groupByYear(variant === 'publications' ? items : items.slice(1));
   }, [items, variant]);
 
   const count = `${items.length} ${items.length === 1 ? config.noun[0] : config.noun[1]}`;
@@ -102,12 +95,7 @@ export default function PortfolioIndexPage({ title, description, variant, items 
               return (
                 <div className={homeStyles.projectCell} key={item.id}>
                   <a className={homeStyles.projectCard} href={item.href} target="_blank" rel="noreferrer">
-                    <span className={homeStyles.projectFrame}>
-                      <span className={homeStyles.projectStage}>
-                        <span className={homeStyles.projectLabel}>{item.id === 'tmpo' ? 'Paper & Code' : 'GitHub Repository'}</span>
-                        <span className={homeStyles.projectScreenshot}>{item.image && <img src={item.image} alt="" />}</span>
-                      </span>
-                    </span>
+                    <ProjectBox item={item} />
                     <span className={homeStyles.projectDetails}>
                       <span className={homeStyles.projectTitleRow}>
                         <strong>{item.title}</strong>
@@ -129,34 +117,57 @@ export default function PortfolioIndexPage({ title, description, variant, items 
 
       {variant === 'publications' && years.map(([year, group]) => (
         <FlowSection key={year} title={year} icon={CalendarDays} count={group.length}>
-          <div className={homeStyles.workList}>
-            {group.map((item) => <PublicationRow item={item} key={item.id} />)}
+          <div className={homeStyles.shelf}>
+            {group.map((item) => <ShelfBook item={item} key={item.id} />)}
           </div>
         </FlowSection>
       ))}
 
-      {(variant === 'blog' || variant === 'experiments') && (
+      {(variant === 'blog' || variant === 'experiments') && (feature ? (
         <FlowSection>
-          {items.length > 0 ? (
-            <div className={homeStyles.workList}>
-              {items.map((item) => (
-                <Link className={`${homeStyles.workRow} ${homeStyles.coverRow}`} href={item.href} key={item.id}>
-                  {item.image ? <img src={item.image} alt="" {...vtAttr(item.href)} /> : <span />}
-                  <span className={homeStyles.workCopy}>
-                    <strong>{item.title}</strong>
-                    {item.description && <small>{item.description}</small>}
-                    {item.meta && <small>{item.meta}</small>}
-                  </span>
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className={flow.empty}>{variant === 'blog' ? 'Research notes are being prepared. The first one will live here soon.' : 'No experiments yet.'}</p>
-          )}
+          <Link className={homeStyles.featureNote} href={feature.href}>
+            {feature.image && <NoteCover src={feature.image} vt={vtAttr(feature.href)['data-vt']} />}
+            <span className={homeStyles.featureCopy}>
+              <strong>{feature.title}</strong>
+              {feature.description && <span>{feature.description}</span>}
+              {feature.meta && <small>{feature.meta}</small>}
+            </span>
+          </Link>
         </FlowSection>
-      )}
+      ) : (
+        <FlowSection>
+          <p className={flow.empty}>{variant === 'blog' ? 'Research notes are being prepared. The first one will live here soon.' : 'No experiments yet.'}</p>
+        </FlowSection>
+      ))}
+
+      {feature && years.map(([year, group]) => (
+        <FlowSection key={year} title={year} icon={CalendarDays} count={group.length}>
+          <div className={homeStyles.workList}>
+            {group.map((item) => (
+              <Link className={`${homeStyles.workRow} ${homeStyles.coverRow}`} href={item.href} key={item.id}>
+                {item.image ? <NoteCover src={item.image} vt={vtAttr(item.href)['data-vt']} /> : <span />}
+                <span className={homeStyles.workCopy}>
+                  <strong>{item.title}</strong>
+                  {item.description && <small>{item.description}</small>}
+                  {item.meta && <small>{item.meta}</small>}
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </FlowSection>
+      ))}
 
     </FlowShell>
   );
+}
+
+/** Items in one band per year (from `date`, else `meta`), newest year first. */
+function groupByYear(items: ShowcaseItem[]): [string, ShowcaseItem[]][] {
+  const groups = new Map<string, ShowcaseItem[]>();
+  for (const item of items) {
+    const year = (item.date || item.meta || '').match(/\d{4}/)?.[0] ?? 'Other';
+    groups.set(year, [...(groups.get(year) ?? []), item]);
+  }
+  return Array.from(groups.entries()).sort(([a], [b]) => b.localeCompare(a));
 }

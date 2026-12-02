@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import PublicationDetail from '@/components/flow/PublicationDetailPage';
+import { publicationImages } from '@/lib/publicationImages';
 import { getAllPublications, getPublicationById, getPublicationPreview, getPublicationVenue } from '@/lib/showcase';
 import type { DetailLink, DetailPair } from '@/types/showcase';
 import type { Publication } from '@/types/publication';
@@ -65,6 +66,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
       coverKey={`publications:${publication.id}`}
       venue={getPublicationVenue(publication)}
       cover={getPublicationPreview(publication)}
+      book={publicationImages(publication)}
       details={buildDetails(publication)}
       links={buildLinks(publication)}
     />

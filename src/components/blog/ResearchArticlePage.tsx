@@ -92,6 +92,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
         aside={isExp ? `${shortDate(post.date)} – ${post.end ? shortDate(post.end) : 'now'}` : shortDate(post.date)}
         barKey={section}
         wide
+        rail={false}
       >
         <FlowSection>
           <div className={flow.detailHead}>

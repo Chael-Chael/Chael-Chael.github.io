@@ -17,6 +17,8 @@ import { VerseText, VerseWord, useVerseWaiting } from './VerseText';
 import SchemeToggle, { type Scheme } from './SchemeToggle';
 import AsciiSkyBackdrop from './AsciiSkyBackdrop';
 import PublicationThumb from './PublicationThumb';
+import ProjectBox from './ProjectBox';
+import NoteCover from './NoteCover';
 
 interface PortfolioHomeProps {
   data: ShowcaseHomeLocaleData;
@@ -298,12 +300,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                 const [stars, language] = meta?.split(/\s*·\s*/) ?? [];
                 return <div className={styles.projectCell} key={item.id}>
                   <a className={styles.projectCard} href={item.href} target="_blank" rel="noreferrer">
-                    <span className={styles.projectFrame}>
-                      <span className={styles.projectStage} style={item.accent ? { ['--accent' as string]: item.accent } : undefined}>
-                        <span className={styles.projectLabel}>{item.id === 'tmpo' ? 'Paper & Code' : 'GitHub Repository'}</span>
-                        <span className={styles.projectScreenshot}>{item.image && <img src={item.image} alt="" />}</span>
-                      </span>
-                    </span>
+                    <ProjectBox item={item} />
                     <span className={styles.projectDetails}>
                       <span className={styles.projectTitleRow}>
                         <strong>{item.title}</strong>
@@ -328,7 +325,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             <h2 className={styles.sectionTitle} data-vt="blog">Blogs</h2>
             <div className={styles.workList}>
               <Link className={`${styles.workRow} ${styles.coverRow}`} href={featuredBlog.href}>
-                <img src={featuredBlog.image} alt="" data-vt={featuredBlog.href.startsWith('/blog/') ? vtKey(featuredBlog.href) : undefined} />
+                <NoteCover src={featuredBlog.image} vt={featuredBlog.href.startsWith('/blog/') ? vtKey(featuredBlog.href) : undefined} />
                 <span className={styles.workCopy}><strong>{featuredBlog.title}</strong><small>{featuredBlog.meta}</small></span>
                 <ArrowRight aria-hidden="true" />
               </Link>

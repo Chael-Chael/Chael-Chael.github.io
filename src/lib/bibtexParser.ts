@@ -107,9 +107,12 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       preview,
       cover: tags.cover?.replace(/[{}]/g, '') || undefined,
       firstPage: tags.first_page?.replace(/[{}]/g, '') || undefined,
+      tldr: cleanBibTeXString(tags.tldr) || undefined,
+      stats: parseStats(tags.stats),
+      figureCaption: cleanBibTeXString(tags.figure_caption) || undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations', 'cover', 'cover_title', 'cover_subtitle', 'cover_label', 'cover_byline', 'first_page']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations', 'cover', 'cover_title', 'cover_subtitle', 'cover_label', 'cover_byline', 'first_page', 'tldr', 'stats', 'figure_caption']),
     };
 
     // Clean up undefined fields
@@ -333,3 +336,13 @@ function reconstructBibTeX(entry: { entryType: string; citationKey: string; entr
 
   return bibtex;
 } 
+
+/** `1.63× | speedup; 85.63 | NavScore` -> [{ value, label }]. */
+function parseStats(raw?: string): { value: string; label: string }[] | undefined {
+  if (!raw) return undefined;
+  const stats = raw.replace(/[{}]/g, '').split(';').map((part) => {
+    const [value, ...label] = part.split('|');
+    return { value: value.trim(), label: label.join('|').trim() };
+  }).filter((stat) => stat.value && stat.label);
+  return stats.length ? stats : undefined;
+}

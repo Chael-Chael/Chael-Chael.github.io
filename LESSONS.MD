@@ -22,3 +22,27 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 论文到列表项的映射原来有两份：首页用的是 `src/lib/showcase.ts`，`/publications` 页面用的是 `DynamicPageClient.tsx` 里的 `publicationToShowcaseItem`。之前只改了一份，`/publications` 就一直显示旧图。现在两处都调用 `src/lib/publicationImages.ts`，以后改封面路径只改这一个文件。
 - `PortfolioHome.module.css` 后面有一条旧规则 `.publicationPreview img { width:105px; height:140px }`，会把写在它前面的新尺寸覆盖掉，封面被裁成了 72×140。书本相关的 CSS 必须写在这条规则之后。改完要截图核对实际渲染尺寸。
 - 封面 SVG 由 `scripts/gen-paper-covers.mjs` 生成，`predev` 和 `prebuild` 时会自动重跑。字体以 base64 内嵌，所以每个文件有 160–340KB。图片设置了 `loading="lazy"`；论文多了以后要考虑改成栅格化的 webp。
+
+## 论文详情页
+
+- 子页面外层的 FlowShell 带 transform/filter，里面的 `position: fixed` 会被限制在中间那一栏，遮罩盖不满屏幕。弹窗类元素要用 `createPortal(..., document.body)` 挂到 body 上。
+- 详情页的共享元素（`data-vt`）必须和列表缩略图是同一张图、同一个比例，否则点开时的放大动画会从竖版书封变成横版配图，看起来是坏的。
+- `tldr` / `stats` / `figure_caption` 都写在 bib 里（`stats={值 | 说明; 值 | 说明}`），而且只用论文里真实存在的数字。
+
+## 开源项目盒子
+
+- `DynamicPageClient.tsx` 的 `cardToShowcaseItem` 和 `src/lib/showcase.ts` 的 `cardToItem` 又是两份映射。`accent` 只加在后者，`/open-source` 页面上书脊颜色就一直不生效。卡片新增字段时两处都要加。
+- 盒子封面不另做风格，直接复用论文封面的 STYLES（在 `open-source.toml` 里写 `box = "beams"` 等字段），只是按 400×500 画布绘制，尺寸由 `k = W / PW` 缩放。蒸汽波、霓虹之类的另起风格，和书本放在一起显得廉价，已被否决。
+- 卡片交换动效用 `z-index` 过渡加延迟（`z-index 0s linear 220ms`）：先移开，再在中途换层级。
+
+## 验证方式
+
+- Orca 内置浏览器在后台会暂停 rAF、scroll 事件和动画，也不支持视口模拟。截图验证要用 headless Edge：`msedge --headless=new --window-size=W,H --virtual-time-budget=8000 --screenshot=...`，宽度至少约 500px。
+- dev server 偶尔会卡死，表现为 500、`localStorage.getItem is not a function`，或 Google 字体请求失败。处理方法：杀掉占用 3517 端口的进程，然后重启。
+
+## 子页面外壳（FlowShell）
+
+- 子页面统一用 FlowShell：页头只出现一次，左栏目录 FlowRail 会自动收集带 `id` 的 `h2`（FlowSection 没传 `id` 时按标题自动生成）。标题区块少于 2 个时不显示左栏。博客文章传 `rail={false}`，因为它有自己的 ArticleScale。
+- 页面的滚动容器是 `[data-scroll-root]`，不是 window。滚动监听和"当前区块"的计算都要挂在这个容器上。
+- Orca 内置浏览器在后台时 rAF、scroll 事件和 CSS 动画都暂停，而且 `orca viewport` 改不了布局宽度。在里面测不出滚动联动和窄屏效果，要改用无头 Edge：`msedge --headless=new --window-size=W,H --virtual-time-budget=8000 --screenshot=...`。无头 Edge 的窗口最小宽度约 500px，比这更窄时截图会被裁掉，看起来像溢出。
+- 时间线（News / Awards / Services）按年份分组。如果一组条目只有年份、没有月份，就隐藏日期列，避免留出一列空白。

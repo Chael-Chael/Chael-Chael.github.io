@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeKatex from 'rehype-katex';
@@ -37,51 +37,102 @@ const vizComponents = {
 /* ------------------------------------------------------------ shell */
 
 interface FlowShellProps {
-  /** Hero-style display line above the column: the lead prints in ink, the rest muted. */
+  /** The page's display title, set in ink; `intro` follows it muted. Without a lead the head is a compact crumb (`title`). */
   lead?: ReactNode;
   intro?: ReactNode;
-  /** The page bar: its title, icon and where its back arrow leads. */
   title: string;
   icon: LucideIcon;
   back?: { href: string; label: string };
+  /** Small note at the end of the head: a count, a date. */
   aside?: ReactNode;
-  /** Shared-element key of the page bar (defaults to this page's own key). */
+  /** Shared-element key of the head title: the homepage section title morphs into it. */
   barKey: string;
   /** Article pages: a wider column on wide screens (see .wideFlow). */
   wide?: boolean;
+  /** The section rail beside the column (off for articles, which bring their own scale). */
+  rail?: boolean;
   children: ReactNode;
 }
 
 /**
- * A subpage laid out as the homepage feed: the same scroll stage, the same 720px dashed column and
- * the same hero type above it. The bar on top is what the homepage section title becomes.
+ * A subpage: one head (back, title, intro, aside) at the top of the homepage's dashed column, a rail of
+ * the column's sections beside it on wide screens (a row of chips on narrow ones), then the sections.
  */
-export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, children }: FlowShellProps) {
+export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, rail = true, children }: FlowShellProps) {
+  const flowRef = useRef<HTMLDivElement>(null);
   return (
     <div className={home.root}>
       <SchemeToggle />
       <section className={home.left} data-scroll-root>
-        {lead ? (
-          <div className={home.introHero}>
-            <span className={home.introCopy}>
-              <strong className={home.emphasis}>{lead}</strong>
-              {intro && <> {intro}</>}
-            </span>
-          </div>
-        ) : <div className={styles.heroSpacer} aria-hidden="true" />}
-
-        <div className={`${home.flow} ${wide ? styles.wideFlow : ''}`}>
-          <header className={styles.pageBar} data-vt={barKey}>
+        <div className={styles.heroSpacer} aria-hidden="true" />
+        <div className={`${home.flow} ${wide ? styles.wideFlow : ''}`} ref={flowRef}>
+          <header className={`${styles.pageHead} ${lead ? '' : styles.pageHeadCompact}`}>
             <Link className={styles.back} href={back.href} aria-label={back.label} title={back.label}>
               <ArrowLeft aria-hidden="true" />
             </Link>
-            <h1 className={styles.pageTitle}><span>{title}</span></h1>
-            {aside && <span className={styles.barAside}>{aside}</span>}
+            <h1 className={styles.headTitle} data-vt={barKey}>
+              <strong>{lead ?? title}</strong>
+              {lead && intro && <> {intro}</>}
+            </h1>
+            {aside && <span className={styles.headAside}>{aside}</span>}
           </header>
+          {rail && <FlowRail flowRef={flowRef} />}
           {children}
         </div>
       </section>
     </div>
+  );
+}
+
+interface RailEntry { id: string; label: string; count?: string }
+
+/** Jump links to the column's titled sections; the one in view is marked. Hidden with fewer than two. */
+function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null> }) {
+  const [entries, setEntries] = useState<RailEntry[]>([]);
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    const flow = flowRef.current;
+    if (!flow) return;
+    const headings = Array.from(flow.querySelectorAll<HTMLElement>(`h2.${styles.titled}[id]`));
+    setEntries(headings.map((h) => ({
+      id: h.id,
+      label: h.firstChild?.textContent?.trim() || h.id,
+      count: h.querySelector(`.${styles.sectionCount}`)?.textContent ?? undefined,
+    })));
+    if (headings.length < 2) return;
+    // the marked section is the last one whose title has passed a line near the top of the stage;
+    // at the very bottom the last section is marked, since short sections can never reach the line
+    const root = flow.closest<HTMLElement>('[data-scroll-root]');
+    if (!root) return;
+    // a handful of rect reads per scroll event: cheap enough to run directly
+    const update = () => {
+      const line = root.getBoundingClientRect().top + Math.min(root.clientHeight * 0.3, 180);
+      let current = headings[0].id;
+      for (const h of headings) if (h.getBoundingClientRect().top <= line) current = h.id;
+      if (root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2) current = headings[headings.length - 1].id;
+      setActive(current);
+    };
+    update();
+    root.addEventListener('scroll', update, { passive: true });
+    return () => root.removeEventListener('scroll', update);
+  }, [flowRef]);
+
+  if (entries.length < 2) return null;
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <nav className={styles.rail} aria-label="Sections">
+      <ul>
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <a href={`#${entry.id}`} aria-current={entry.id === active ? 'true' : undefined} onClick={(event) => { event.preventDefault(); jump(entry.id); }}>
+              <span>{entry.label}</span>
+              {entry.count && <small>{entry.count}</small>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -101,7 +152,7 @@ export function FlowSection({ title, id, count, flush, children }: FlowSectionPr
   return (
     <section className={`${home.flowSection} ${flush ? home.projectsSection : ''}`}>
       {title && (
-        <h2 className={`${home.sectionTitle} ${styles.titled}`} id={id}>
+        <h2 className={`${home.sectionTitle} ${styles.titled}`} id={id ?? slugifyHeading(title)}>
           {title}
           {count !== undefined && <span className={styles.sectionCount}>{count}</span>}
         </h2>

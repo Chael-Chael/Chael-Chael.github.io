@@ -1,7 +1,8 @@
-// Generates book-style paper covers into public/images/papers/<id>/cover.svg.
+// Generates book-style paper covers into public/images/papers/<id>/cover.svg, and box art for the
+// open-source projects into public/images/projects/<repo>/box.svg (see the end of this file).
 // A publication opts in with BibTeX fields:
 //
-//   cover          = {specimen}        # specimen | silhouette | beams | blueprint
+//   cover          = {specimen}        # specimen | silhouette | beams | annotated | blueprint
 //   cover_title    = {Speculative}     # big title line (shown upper-case where the style wants)
 //   cover_subtitle = {World Models}    # italic second line
 //   cover_label    = {Image → Environment}  # optional, blueprint title box
@@ -11,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { parse as parseToml } from 'smol-toml';
 
 const require = createRequire(import.meta.url);
 const bibtexParse = require('bibtex-parse-js');
@@ -18,7 +20,8 @@ const bibtexParse = require('bibtex-parse-js');
 const ROOT = process.cwd();
 const BIB = path.join(ROOT, 'content', 'publications.bib');
 const OUT = path.join(ROOT, 'public', 'images', 'papers');
-const W = 600, H = 920;
+const PW = 600, PH = 920; // paper cover
+const W = PW, H = PH;
 
 // ---------- fonts (OFL), embedded because <img>-loaded SVGs cannot fetch web fonts ----------
 const b64 = (p) => fs.readFileSync(path.join(ROOT, 'public', 'fonts', p)).toString('base64');
@@ -40,7 +43,7 @@ function noise2(r) {
 }
 
 // ---------- the book: paper, print texture and wear shared by every style ----------
-function book(id, bg, inner, dark = false) {
+function book(id, bg, inner, dark = false, W = PW, H = PH) {
   const r = rng(hash(`${id}#paper`));
   const seed = hash(id) % 97;
   // speckles: ink dots and paper flecks
@@ -65,7 +68,8 @@ ${specks}
 </svg>`;
 }
 
-const byline = (text, colour) => `<text x="42" y="${H - 36}" font-family="${SANS}" font-weight="600" font-size="17" letter-spacing="2.4" fill="${colour}">${esc(text.toUpperCase())}</text>`;
+// k scales the type for smaller pages (box art); h is that page's height
+const byline = (text, colour, h = H, k = 1) => `<text x="${f(42 * k)}" y="${f(h - 36 * k)}" font-family="${SANS}" font-weight="600" font-size="${f(17 * k)}" letter-spacing="${f(2.4 * k)}" fill="${colour}">${esc(text.toUpperCase())}</text>`;
 
 // ---------- styles ----------
 const STYLES = {
@@ -111,29 +115,58 @@ const STYLES = {
 
   // beams: dark ground, fine trajectories radiating from one source and bundling into a few
   // bright modes, like light through a slit; title at the foot
-  beams(id, c) {
-    const bg = '#16141c', paper = '#f4efe4', r = rng(hash(id) ^ 23), out = [];
-    const ox = W / 2, oy = 610, cols = ['#f3c543', '#f08a4b', '#9a7cf0', '#f4efe4', '#f3c543'];
+  beams(id, c, W = PW, H = PH) {
+    const k = W / PW, bg = '#16141c', paper = '#f4efe4', r = rng(hash(id) ^ 23), out = [];
+    const ox = W / 2, oy = H - 310 * k, cols = ['#f3c543', '#f08a4b', '#9a7cf0', '#f4efe4', '#f3c543'];
     // mode directions (radians from straight up); each target sits inside the page margins
     const targets = [-1.02, -0.52, 0, 0.52, 1.02].map((m) => {
-      const L = Math.min(460, (W / 2 - 64) / Math.abs(Math.sin(m) || 1e-6), (oy - 96) / Math.cos(m));
+      const L = Math.min(460 * k, (W / 2 - 64 * k) / Math.abs(Math.sin(m) || 1e-6), (oy - 96 * k) / Math.cos(m));
       return [ox + Math.sin(m) * L, oy - Math.cos(m) * L, m];
     });
     for (let i = 0; i < 560; i++) {
-      const mi = Math.floor(r() * targets.length), [tx, ty, m] = targets[mi], g = () => (r() + r() + r() - 1.5) * 18;
+      const mi = Math.floor(r() * targets.length), [tx, ty, m] = targets[mi], g = () => (r() + r() + r() - 1.5) * 18 * k;
       const ex = tx + g(), ey = ty + g(), sweep = (r() - 0.5) * 1.8;
       // control points: leave the source fanned wide, arrive at the mode bundled
-      const c1 = [ox + Math.sin(m * 0.3 + sweep) * 200, oy - Math.cos(m * 0.3 + sweep) * 200];
-      const c2 = [ex - Math.sin(m) * 90 + (r() - 0.5) * 40, ey + Math.cos(m) * 90 + (r() - 0.5) * 40];
-      out.push(`<path d="M${ox},${oy} C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(ex)},${f(ey)}" fill="none" stroke="${cols[mi]}" stroke-opacity="${(0.1 + r() * 0.35).toFixed(2)}" stroke-width="${(0.5 + r() * 1.5).toFixed(2)}"/>`);
+      const c1 = [ox + Math.sin(m * 0.3 + sweep) * 200 * k, oy - Math.cos(m * 0.3 + sweep) * 200 * k];
+      const c2 = [ex - Math.sin(m) * 90 * k + (r() - 0.5) * 40 * k, ey + Math.cos(m) * 90 * k + (r() - 0.5) * 40 * k];
+      out.push(`<path d="M${f(ox)},${f(oy)} C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(ex)},${f(ey)}" fill="none" stroke="${cols[mi]}" stroke-opacity="${(0.1 + r() * 0.35).toFixed(2)}" stroke-width="${(0.5 + r() * 1.5).toFixed(2)}"/>`);
     }
-    targets.forEach(([x, y], i) => out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="22" fill="url(#src)"/><circle cx="${f(x)}" cy="${f(y)}" r="6" fill="${cols[i]}"/>`));
-    out.push(`<circle cx="${ox}" cy="${oy}" r="90" fill="url(#src)"/><circle cx="${ox}" cy="${oy}" r="6" fill="${paper}"/>`);
-    out.push(`<text x="40" y="${H - 132}" font-family="${SERIF}" font-size="96" letter-spacing="1" fill="${paper}">${esc(c.title.toUpperCase())}</text>`);
-    out.push(`<text x="42" y="${H - 84}" font-family="${SERIF}" font-style="italic" font-size="40" fill="#cfc6e6">${esc(c.subtitle)}</text>`);
-    out.push(byline(c.byline, '#bdb5d4'));
+    targets.forEach(([x, y], i) => out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(22 * k)}" fill="url(#src)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(6 * k)}" fill="${cols[i]}"/>`));
+    out.push(`<circle cx="${f(ox)}" cy="${f(oy)}" r="${f(90 * k)}" fill="url(#src)"/><circle cx="${f(ox)}" cy="${f(oy)}" r="${f(6 * k)}" fill="${paper}"/>`);
+    out.push(`<text x="${f(40 * k)}" y="${f(H - 132 * k)}" font-family="${SERIF}" font-size="${f(96 * k)}" letter-spacing="1" fill="${paper}">${esc(c.title.toUpperCase())}</text>`);
+    out.push(`<text x="${f(42 * k)}" y="${f(H - 84 * k)}" font-family="${SERIF}" font-style="italic" font-size="${f(40 * k)}" fill="#cfc6e6">${esc(c.subtitle)}</text>`);
+    out.push(byline(c.byline, '#bdb5d4', H, k));
     const defs = `<radialGradient id="src"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset=".25" stop-color="#f3c543" stop-opacity=".35"/><stop offset="1" stop-color="#f3c543" stop-opacity="0"/></radialGradient>`;
-    return book(id, bg, `<defs>${defs}</defs>${out.join('')}`, true);
+    return book(id, bg, `<defs>${defs}</defs>${out.join('')}`, true, W, H);
+  },
+
+  // annotated (specimen family): one large glyph in a ruled frame, leader lines from it out to
+  // small-caps labels for what it reaches; caps title and italic subtitle above, ruled card below
+  annotated(id, c, W = PW, H = PH) {
+    const k = W / PW, bg = '#d9dcec', ink = c.accent || '#5865f2', ink2 = '#1f2433', out = [];
+    const bx = 42 * k, by = 196 * k, bw = W - 84 * k, bh = H - by - 150 * k;
+    out.push(`<text x="${f(40 * k)}" y="${f(104 * k)}" font-family="${SERIF}" font-size="${f(78 * k)}" letter-spacing="2" fill="${ink2}">${esc(c.title.toUpperCase())}</text>`);
+    out.push(`<text x="${f(42 * k)}" y="${f(158 * k)}" font-family="${SERIF}" font-style="italic" font-size="${f(48 * k)}" fill="${ink2}">${esc(c.subtitle)}</text>`);
+    out.push(`<rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" fill="none" stroke="${ink2}" stroke-width="${f(2.5 * k)}"/>`);
+    const glyph = Math.min(bh * 0.78, bw * 0.62), cx = bx + bw / 2, cy = by + bh / 2;
+    const labels = c.labels?.length ? c.labels : [];
+    const rows = Math.ceil(labels.length / 2);
+    labels.forEach((label, i) => {
+      // labels alternate left and right, spread down the frame; leaders start on the glyph's rim
+      const left = i % 2 === 0, row = Math.floor(i / 2);
+      const ly = by + bh * (rows > 1 ? 0.14 + (0.72 * row) / (rows - 1) : 0.5), lx = left ? bx + 16 * k : bx + bw - 16 * k;
+      const ang = Math.atan2(ly - cy, (left ? -1 : 1) * glyph * 0.5), ax = cx + Math.cos(ang) * glyph * 0.3, ay = cy + Math.sin(ang) * glyph * 0.3;
+      const ex = lx + (left ? 1 : -1) * (label.length * 10.5 * k + 10 * k);
+      out.push(`<path d="M${f(ax)},${f(ay)} L${f(ex)},${f(ly)}" fill="none" stroke="${ink2}" stroke-width="${f(1.4 * k)}"/><circle cx="${f(ax)}" cy="${f(ay)}" r="${f(4 * k)}" fill="${ink2}"/>`);
+      out.push(`<text x="${f(lx)}" y="${f(ly + 6 * k)}" text-anchor="${left ? 'start' : 'end'}" font-family="${SANS}" font-weight="600" font-size="${f(16 * k)}" letter-spacing="${f(1.6 * k)}" fill="${ink2}">${esc(label.toUpperCase())}</text>`);
+    });
+    // the glyph sits over the leaders' inner ends, so they read as coming out of it
+    out.push(`<text x="${f(cx)}" y="${f(cy + glyph * 0.3)}" text-anchor="middle" font-family="${SERIF}" font-size="${f(glyph)}" fill="${ink}" stroke="${bg}" stroke-width="${f(10 * k)}" paint-order="stroke">${esc(c.glyph || '@')}</text>`);
+    const y0 = by + bh, line = (x1, y1, x2, y2) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${ink2}" stroke-width="${f(2.5 * k)}"/>`;
+    [36, 72].forEach((d) => out.push(line(bx, y0 + d * k, bx + bw, y0 + d * k)));
+    out.push(line(bx, y0, bx, y0 + 72 * k), line(bx + bw, y0, bx + bw, y0 + 72 * k), line(W / 2, y0 + 36 * k, W / 2, y0 + 72 * k));
+    out.push(byline(c.byline, ink2, H, k));
+    return book(id, bg, out.join(''), false, W, H);
   },
 
   // blueprint: one-colour line drawing on a grid, dimension marks, title box with corner points
@@ -199,4 +232,32 @@ for (const entry of entries) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'cover.svg'), STYLES[style](entry.citationKey, cfg));
   console.log(`[paper-covers] ${entry.citationKey} -> ${style}`);
+}
+
+// ---------- project boxes: box art for content/open-source.toml ----------
+// A project opts in with `box = "<style>"` (any style above) plus box_title, box_subtitle and,
+// for `annotated`, box_glyph and box_labels. The art lands in public/images/projects/<repo>/box.svg,
+// drawn at the box's proportions on the same paper as the books.
+const BW = 400, BH = 500;
+const OS = path.join(ROOT, 'content', 'open-source.toml');
+if (fs.existsSync(OS)) {
+  const items = parseToml(fs.readFileSync(OS, 'utf-8')).items ?? [];
+  for (const item of items) {
+    const [, owner, repo] = String(item.link || '').match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/) ?? [];
+    if (!repo || !item.box) continue;
+    if (!STYLES[item.box]) { console.warn(`[paper-covers] ${repo}: unknown box style "${item.box}"`); continue; }
+    const language = String(item.subtitle || '').split(/\s*·\s*/)[1] || '';
+    const cfg = {
+      title: item.box_title || repo,
+      subtitle: item.box_subtitle || '',
+      glyph: item.box_glyph,
+      labels: item.box_labels ?? [],
+      accent: item.accent,
+      byline: [owner, language].filter(Boolean).join(' · '),
+    };
+    const dir = path.join(ROOT, 'public', 'images', 'projects', repo.toLowerCase());
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'box.svg'), STYLES[item.box](`box:${repo}`, cfg, BW, BH));
+    console.log(`[paper-covers] project ${repo} -> ${item.box}`);
+  }
 }

@@ -172,6 +172,7 @@ function cardToShowcaseItem(item: CardPageConfig['items'][number], index: number
     href: item.link || `#${id}`,
     kind: 'card',
     image: item.image,
+    accent: item.accent,
     meta: [item.date, item.subtitle].filter(Boolean).join(' / '),
     description: stripMarkup(item.content),
     external: Boolean(item.link?.startsWith('http')),

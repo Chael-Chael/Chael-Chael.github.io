@@ -332,11 +332,13 @@
 }
 /* Blog rows: generated 16:10 covers shown large, cropped to fill */
 .workRow.coverRow { grid-template-columns: 176px minmax(0, 1fr) 18px; gap: 22px; }
-.workRow.coverRow > img { width: 176px; height: 110px; object-fit: cover; border-radius: 9px; }
+.workRow.coverRow > .noteCover { width: 176px; }
+.workRow.coverRow > .noteCover img { height: 110px; object-fit: cover; }
 /* portrait / narrow: cover on top, text below */
 @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) {
   .workRow.coverRow { grid-template-columns: minmax(0, 1fr) 16px; gap: 12px 10px; align-items: start; }
-  .workRow.coverRow > img { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .workRow.coverRow > .noteCover { grid-column: 1 / -1; width: 100%; }
+  .workRow.coverRow > .noteCover img { height: auto; aspect-ratio: 16 / 10; }
 }
 .publicationPreview { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .publicationPreview img { display: block; width: 94px; height: 68px; object-fit: contain; border: 1px solid var(--line); border-radius: 7px; background: var(--well); }
@@ -380,16 +382,6 @@
 .projectGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .projectCell { padding: 14px; }
 .projectCard { display: flex; flex-direction: column; gap: 9px; color: var(--ink); text-decoration: none; }
-.projectFrame { display: block; padding: 4px; border: 1px solid rgba(27, 27, 25, 0.18); border-radius: 10px; background: #fff; }
-.projectStage { position: relative; isolation: isolate; display: block; height: 200px; overflow: hidden; border: 1px solid rgba(27, 27, 25, 0.14); border-radius: 6px; background: #f1f1ef; }
-.projectLabel { position: absolute; z-index: 2; top: 12px; left: 12px; color: #71717b; font-size: var(--type-caption); font-weight: 550; transform: translateX(0); transition: left var(--motion-link) var(--motion-ease), color var(--motion-link) var(--motion-ease), transform var(--motion-link) var(--motion-ease); }
-.projectScreenshot { position: absolute; z-index: 1; bottom: 0; left: 50%; display: block; width: 80%; height: 75%; padding: 2px 2px 0; overflow: hidden; border-radius: 7px 7px 0 0; background: #fff; transform: translateX(-50%); transition: height var(--motion-link) var(--motion-ease); }
-.projectScreenshot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 5px 5px 0 0; }
-.projectCard:hover .projectLabel,
-.projectCard:focus-visible .projectLabel { left: 50%; transform: translateX(-50%); }
-.projectCard:hover .projectScreenshot,
-.projectCard:focus-visible .projectScreenshot { height: 70%; }
-.projectCard:focus-visible .projectFrame { outline: 2px solid #7488ee; outline-offset: 2px; }
 .projectDetails { display: flex; flex-direction: column; gap: 5px; padding: 0 8px; }
 .projectTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .projectTitleRow strong { min-width: 0; font-size: var(--type-heading); font-weight: 680; line-height: 1.25; }
@@ -899,8 +891,6 @@
   width: var(--hair, 1px);
   background: var(--dash-v);
 }
-.projectFrame { border-color: var(--dash); }
-.projectStage { border-color: var(--dash); background: var(--muted-bg); }
 .projectTitleRow strong { color: var(--title); font-size: 17.6px; font-weight: 700; }
 .projectDescription,
 .projectStars,
@@ -1047,9 +1037,6 @@
 :global(html[data-scheme='dark']) .workCopy .publicationAuthors strong { color: var(--title); }
 
 /* projects */
-:global(html[data-scheme='dark']) .projectFrame { background: #121214; }
-:global(html[data-scheme='dark']) .projectLabel { color: #8a8a92; }
-:global(html[data-scheme='dark']) .projectScreenshot { background: #2a2a2e; }
 :global(html[data-scheme='dark']) .projectFooter em { color: #7c7c84; }
 
 /* primary button flips to a light pill */
@@ -1076,24 +1063,6 @@
 .workList,
 .newsList { margin-inline: -11px; }
 
-/* project card hover: dither wash in the project's accent colour */
-.projectStage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(circle, var(--accent, #71717b) 0.9px, transparent 1.1px) 0 0 / 4px 4px,
-    radial-gradient(circle, var(--accent, #71717b) 0.9px, transparent 1.1px) 2px 2px / 4px 4px;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.15), #000);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.15), #000);
-  opacity: 0;
-  transition: opacity var(--motion-link) var(--motion-ease);
-  pointer-events: none;
-}
-.projectCard:hover .projectStage::before,
-.projectCard:focus-visible .projectStage::before { opacity: 0.55; }
-
 /* publication previews: larger thumbnail; stacked like blog covers on portrait / narrow */
 .publicationEntry .workRow { grid-template-columns: 105px minmax(0, 1fr) 18px; }
 .publicationPreview img { width: 105px; height: 140px; }
@@ -1102,8 +1071,38 @@
 .publicationBook { --book-w: 80px; position: relative; display: block; width: calc(var(--book-w) + 16px); height: calc(var(--book-w) * 1.533); }
 .publicationBook img { position: absolute; top: 0; left: 0; width: var(--book-w); height: calc(var(--book-w) * 1.533); object-fit: cover; border: 0; border-radius: 1px 3px 3px 1px; background: none; box-shadow: 0 1px 1px rgba(20, 16, 8, 0.18), 0 8px 16px -6px rgba(20, 16, 8, 0.35); transition: transform var(--motion-link) var(--motion-ease); }
 .publicationBook .publicationPage { top: 7%; width: calc(var(--book-w) * 1.02); height: calc(var(--book-w) * 1.32); aspect-ratio: auto; object-position: top; border-radius: 1px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 16, 8, 0.08), 0 4px 10px -4px rgba(20, 16, 8, 0.25); transform: translateX(16%) rotate(3deg); }
-.workRow:hover .publicationBook .publicationPage { transform: translateX(28%) rotate(5deg); }
-.workRow:hover .publicationBook img:not(.publicationPage) { transform: rotate(-1.5deg); }
+/* hovering swaps the cover and the first page (data-front, set by PublicationThumb's Book): the two
+   part sideways, the stacking order flips while they are apart (48-52%), then they close up. Each
+   segment eases in and out, so the cards slow into the turn instead of popping through each other. */
+.publicationBook img { z-index: 2; transition: none; backface-visibility: hidden; will-change: transform; animation-duration: 620ms; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); animation-fill-mode: both; }
+.publicationBook .publicationPage { z-index: 1; }
+.publicationBook[data-front='page'] .publicationPage { animation-name: bookPageIn; }
+.publicationBook[data-front='page'] img:not(.publicationPage) { animation-name: bookCoverOut; }
+.publicationBook[data-front='cover'] .publicationPage { animation-name: bookPageOut; }
+.publicationBook[data-front='cover'] img:not(.publicationPage) { animation-name: bookCoverIn; }
+@keyframes bookPageIn {
+  0% { z-index: 1; transform: translateX(16%) rotate(3deg); }
+  48% { z-index: 1; transform: translateX(66%) rotate(6deg); }
+  52% { z-index: 3; transform: translateX(64%) rotate(5.5deg); }
+  100% { z-index: 3; transform: translateX(0) rotate(-1deg); }
+}
+@keyframes bookPageOut {
+  0% { z-index: 3; transform: translateX(0) rotate(-1deg); }
+  48% { z-index: 3; transform: translateX(66%) rotate(6deg); }
+  52% { z-index: 1; transform: translateX(64%) rotate(5.5deg); }
+  100% { z-index: 1; transform: translateX(16%) rotate(3deg); }
+}
+@keyframes bookCoverOut {
+  0% { transform: none; }
+  50% { transform: translateX(-48%) rotate(-6deg); }
+  100% { transform: translateX(16%) translateY(4%) rotate(3deg); }
+}
+@keyframes bookCoverIn {
+  0% { transform: translateX(16%) translateY(4%) rotate(3deg); }
+  50% { transform: translateX(-48%) rotate(-6deg); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .publicationBook img { animation-duration: 1ms; } }
 @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) {
   .publicationEntry .workRow { grid-template-columns: minmax(0, 1fr) 16px; gap: 12px 10px; }
   .publicationEntry .workRow > svg { align-self: start; }
@@ -1114,3 +1113,96 @@
   .publicationBook .publicationPage { width: calc(var(--book-w) * 1.02); height: calc(var(--book-w) * 1.32); }
   .publicationActions { padding-left: 12px; }
 }
+
+/* publications shelf: one row of books per year; hovering a book slides its first page out */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 28px 20px; padding: 10px 6px 6px; }
+.shelfBook { display: grid; align-content: start; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
+.shelf .publicationBook { --book-w: 148px; margin-bottom: 10px; }
+.shelfBook strong { color: var(--title); font-size: 15.5px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; }
+.shelfSubtitle { display: -webkit-box; overflow: hidden; color: var(--fg-muted); font-size: var(--type-caption); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.shelfBook small { justify-self: start; margin-top: 4px; padding: 1px 6px; color: var(--title); border: 1px solid var(--dash); border-radius: 8px; font-size: 12px; font-weight: 500; }
+.shelfBook:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.plainBook { display: flex; align-items: flex-end; width: var(--book-w); padding: 14px; color: #fff; border-radius: 1px 3px 3px 1px; background: #2a2a2e; font-size: 18px; font-weight: 650; }
+@media (max-width: 640px) {
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .shelf .publicationBook { --book-w: 120px; }
+}
+
+/* notes index: the newest note as a feature (cover across the column, title, excerpt) */
+.featureNote { display: grid; gap: 14px; padding: 6px 0 4px; color: inherit; text-decoration: none; }
+.featureCopy { display: grid; gap: 6px; }
+.featureCopy strong { color: var(--title); font-size: 22px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.featureCopy span { display: -webkit-box; overflow: hidden; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.featureCopy small { color: var(--fg-muted); font-size: var(--type-caption); }
+.featureNote:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* open-source projects: a boxed piece of software (see ProjectBox.tsx) */
+.boxStage { display: grid; height: 248px; place-items: center; perspective: 1100px; }
+.box {
+  --w: 156px; --h: 195px; --d: 34px;
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  transform: rotateX(-10deg) rotateY(-26deg);
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--motion-ease);
+}
+.box > span { position: absolute; display: block; backface-visibility: hidden; }
+.boxFront { inset: 0; overflow: hidden; border-radius: 2px; background: #0b0716; transform: translateZ(calc(var(--d) / 2)); }
+.boxFront img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* shrink-wrap: a soft diagonal glare across the front */
+.boxFront::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 62%, rgba(255, 255, 255, 0.1) 70%, transparent 78%); pointer-events: none; transition: transform 600ms var(--motion-ease); }
+.boxSide {
+  top: 0;
+  left: calc((var(--w) - var(--d)) / 2);
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: var(--d);
+  height: 100%;
+  padding: 14px 0 12px;
+  overflow: hidden;
+  color: #fbf8f1;
+  /* the spine takes the project's accent, shaded toward the fold */
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.04) 40%, rgba(0, 0, 0, 0.18)), var(--spine, #3a3a42);
+  writing-mode: vertical-rl;
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+.boxSide b { overflow: hidden; font-family: "Copernicus", Georgia, serif; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-overflow: ellipsis; white-space: nowrap; }
+.boxTop { left: 0; top: calc((var(--h) - var(--d)) / 2); width: 100%; height: var(--d); background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.1)), var(--spine, #3a3a42); transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.boxShadow { left: -6px; right: -30px; bottom: -22px; height: 26px; background: radial-gradient(ellipse at 40% 50%, rgba(0, 0, 0, 0.42), transparent 68%); filter: blur(2px); transform: rotateX(90deg) translateZ(-20px); }
+.projectCard:hover .box,
+.projectCard:focus-visible .box { transform: translateY(-5px) rotateX(-12deg) rotateY(-42deg); }
+.projectCard:hover .boxFront::after { transform: translateX(12%); }
+:global(html[data-scheme='dark']) .boxShadow { background: radial-gradient(ellipse at 40% 50%, rgba(0, 0, 0, 0.75), transparent 68%); }
+@media (prefers-reduced-motion: reduce) { .box, .boxFront::after { transition: none; } }
+
+/* blog covers: the generated cover as a landscape hardback (see NoteCover.tsx) */
+.noteCover {
+  position: relative;
+  display: block;
+  border-radius: 2px 5px 5px 2px;
+  /* page edge under the board, then the cast shadow */
+  box-shadow: 0 1px 1px rgba(20, 16, 8, 0.2), 0 3px 0 -1px #ebe6da, 0 4px 0 -1px rgba(20, 16, 8, 0.22), 0 16px 26px -12px rgba(20, 16, 8, 0.45);
+  transition: transform var(--motion-link) var(--motion-ease), box-shadow var(--motion-link) var(--motion-ease);
+}
+.noteCover img { display: block; width: 100%; height: auto; border-radius: inherit; }
+/* cloth hinge at the left, sheen across the board */
+.noteCover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.12) 2.2%, rgba(0, 0, 0, 0.08) 3.2%, transparent 4.5%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.14), transparent 32%, transparent 70%, rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+.coverRow > .noteCover::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.12) 3.5%, rgba(0, 0, 0, 0.08) 5%, transparent 7%), linear-gradient(125deg, rgba(255, 255, 255, 0.14), transparent 32%, transparent 70%, rgba(0, 0, 0, 0.12)); }
+.featureNote:hover .noteCover,
+.coverRow:hover .noteCover { transform: translateY(-3px); box-shadow: 0 1px 1px rgba(20, 16, 8, 0.2), 0 3px 0 -1px #ebe6da, 0 4px 0 -1px rgba(20, 16, 8, 0.22), 0 22px 30px -12px rgba(20, 16, 8, 0.5); }
+:global(html[data-scheme='dark']) .noteCover { box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 0 -1px #cfc9bb, 0 4px 0 -1px rgba(0, 0, 0, 0.5), 0 16px 26px -12px rgba(0, 0, 0, 0.85); }
+:global(html[data-scheme='dark']) .featureNote:hover .noteCover,
+:global(html[data-scheme='dark']) .coverRow:hover .noteCover { box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 0 -1px #cfc9bb, 0 4px 0 -1px rgba(0, 0, 0, 0.5), 0 22px 30px -12px rgba(0, 0, 0, 0.9); }
+@media (prefers-reduced-motion: reduce) { .noteCover { transition: none; } }

@@ -51,6 +51,12 @@ export interface Publication {
   cover?: string;
   /** First page of the paper, shown behind the cover in lists. Path under public/papers/. */
   firstPage?: string;
+  /** One-line contribution shown beside the cover on the detail page. */
+  tldr?: string;
+  /** Key numbers on the detail page, from `stats={1.63× | speedup; 85.63 | NavScore}`. */
+  stats?: { value: string; label: string }[];
+  /** Caption of the `preview` figure on the detail page. */
+  figureCaption?: string;
   summary?: string;
   researchArea: ResearchArea;
   description?: string;

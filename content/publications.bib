@@ -1,4 +1,7 @@
 @article{li2026specwm,
+  tldr={Speculative inference for streaming world models: verify fast draft chunks with the target model, and repair rejected ones by short refinement instead of regenerating them.},
+  figure_caption={SpecWM drafts each chunk fast, verifies it against the target model, then accepts, refines or rejects it.},
+  stats={1.63× | speedup over the target model; 75.99 → 85.63 | NavScore on WBench Navigation},
   title={SpecWM: Turning Verification into Refinement for Streaming World Models},
   author={Li, Jiaming^{1,2*} and Li, Lingzhen^{1*} and Yang, Xiaze^1 and Zhu, Chenyu^1 and Liu, Kaiqi^3 and Zhao, Xiaotong^2 and Li, Songlian^2 and Li, Toyota^2 and Zhao, Alan^2 and Zhong, Haobin^2 and Ma, Yue^4 and Ma, Zhiyuan^{1\dag}},
   journal={arXiv:2611.26211},
@@ -17,6 +20,7 @@
 }
 
 @article{yu2026i2e,
+  tldr={Decompose-then-Action: turn an image into manipulable object layers, then let a physics-aware VLA agent edit it through atomic actions.},
   title={I2E: From Image Pixels to Actionable Interactive Environments for Text-Guided Image Editing},
   author={Yu, Jinghan^{1*} and Xiao, Junhao^{1*} and Zhu, Chenyu^1 and Li, Jiaming^1 and Li, Jia^1 and Deng, HanMing^1 and Wang, Xirui^1 and Jia, Guoli^2 and Li, Jianjun^1 and Ma, Zhiyuan^{1\dag} and Bai, Xiang^1 and Zhou, Bowen^{2,3}},
   booktitle={ACL 2026 main},
@@ -38,6 +42,9 @@
 }
 
 @article{li2026tmpo,
+  tldr={Match the reward distribution over whole trajectories instead of maximizing a scalar reward, so diffusion alignment keeps its diversity.},
+  stats={+9.1% | generative diversity},
+  figure_caption={TMPO training with dynamic tree sampling (top) and samples compared with Flux.1-Dev and FlowGRPO (bottom).},
   title={TMPO: Trajectory Matching Policy Optimization for Diverse and Efficient Diffusion Alignment},
   author={Li, Jiaming^{1,2*} and Zhu, Chenyu^{1*} and Yi, Nanxi^1 and Bao, Youjun^2 and Sun, Li^2 and Lv, Quanying^2 and Fang, Xiang^3 and Liu, Daizong^4 and Li, Jianjun^1 and He, Kun^1 and Zhou, Bowen^5 and Ma, Zhiyuan^{1\dag}},
   booktitle={NeurIPS 2026},
