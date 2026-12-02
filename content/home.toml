@@ -2,15 +2,15 @@
 # 链接 title 可选 hust、ustc、mair、butter、sky、mint、lilac，例如 [文字](/url "butter")。
 # {github} 和 {email} 会自动替换为站点配置中的地址。
 [hero]
-markdown = """**Hi👋, I'm Chenyu Zhu**, a 27 fall undergraduate at [**MAIR Lab**](https://github.com/MAIR-Lab-HUST "mair") of [**HUST**](https://www.hust.edu.cn/ "hust") and an incoming master's student at [**USTC Ren Lab**](https://www.ustc.edu.cn/ "ustc") of [**AGI Institute, USTC**](https://www.ustc.edu.cn/ "ustc"). I work on ==pushing the limits of machine intelligence and exploring simple paths toward AGI.== My research spans **Foundation Model Training, World Models, and AI Agents.** Feel free to explore my [**publications**](/publications "butter"), [**blog**](/blog "sky"), [**GitHub**]({github} "mint"). Collaborations & discussions are welcome via [**email**]({email} "lilac")."""
+markdown = """**Hi👋, I'm Chenyu Zhu**, a 27 fall undergraduate at [**MAIR Lab**](https://github.com/MAIR-Lab-HUST "mair") of [**HUST**](https://www.hust.edu.cn/ "hust") and an incoming master's student at [**USTC Ren Lab**](https://www.ustc.edu.cn/ "ustc") of [**AGI Institute, USTC**](https://www.ustc.edu.cn/ "ustc"). I work on ==pushing the limits of machine intelligence and exploring simple paths toward AGI.== My research spans **Model Architectures, Pre-training & Post-training, and AI Agents.** Feel free to explore my [**publications**](/publications "butter"), [**blog**](/blog "sky"), [**GitHub**]({github} "mint"). Collaborations & discussions are welcome via [**email**]({email} "lilac")."""
 
 # 个人详情卡片。
 [profile]
 institution_short = "HUST"
 profile_line_1 = "Undergraduate Student, HUST"
 profile_line_2 = "Incoming Master's Student, USTC"
-bio = "I explore continual learning and recursive self-improvement in foundation models and AI agents, spanning post-training, diffusion models, and adaptive agentic systems."
-collaboration = "I am seeking research collaborations and internship opportunities in Agentic AI and Foundation model training. If you have a collaboration or internship opportunity, feel free to "
+bio = "I'm thrilled by LLM architectures and how far intelligence can go. I explore new architectures, pre-training, and post-training methods that raise the ceiling of intelligence, and build interesting agent tools and applications along the way."
+collaboration = "I am seeking research collaborations and internship opportunities in foundation model training (architecture, pre-training, post-training) and agentic AI. If you have a collaboration or internship opportunity, feel free to "
 
 [[experiences]]
 organization = "USTC Ren Lab"
@@ -72,16 +72,16 @@ projects = 4
 
 # 研究方向，可自由增删并调整顺序。
 [[research_interests]]
-title = "Continual Learning & RSI"
-description = "Systems that learn from ongoing experience and recursively improve their own capabilities."
+title = "New Architectures"
+description = "Model designs that raise the ceiling of what intelligence can reach."
 
 [[research_interests]]
-title = "Foundation Model Post-Training"
-description = "Improving reasoning, alignment, and adaptability beyond pre-training."
+title = "Pre-training & Post-training"
+description = "Training methods that shape what models learn and unlock what they already know."
 
 [[research_interests]]
-title = "Diffusion Models & AI Agents"
-description = "Combining generative models with agents that perceive, reason, and act."
+title = "Agent Tools & Applications"
+description = "Building interesting tools and applications on top of today's models."
 
 # 首页 Blog 区块和右侧画廊共同使用的精选文章。
 [featured_blog]
