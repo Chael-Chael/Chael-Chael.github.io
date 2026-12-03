@@ -12,7 +12,7 @@
 .floor {
   width: min(760px, calc(100% - 32px));
   margin-inline: auto;
-  border-inline: 1px dashed var(--guide);
+  border-inline: 0 none;
 }
 
 .sky,
@@ -22,7 +22,7 @@
 }
 
 .sky { min-height: clamp(110px, 22vh, 220px); }
-.floor { min-height: 150px; border-top: 1px dashed var(--guide); }
+.floor { min-height: 150px; border-top: 0 none; }
 
 .header {
   position: relative;
@@ -31,7 +31,7 @@
   align-items: center;
   min-height: 54px;
   padding: 0 14px;
-  border-block: 1px dashed var(--guide);
+  border-block: 0 none;
 }
 
 .header a {
