@@ -182,6 +182,16 @@
   .wideFlow.wideFlow { width: min(clamp(720px, 62vw, 880px), calc(100% - 32px)); }
 }
 .heroSpacer { height: clamp(24px, 7svh, 64px); }
+/* subpage head: a shorter ascii sky than the homepage's, gone before the first section.
+   The column goes transparent so the sky shows behind the head; it already matches the page colour. */
+div.headSky {
+  --sky-faint: 140px;
+  height: 420px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 24px, rgb(0 0 0 / 0.32) 130px, rgb(0 0 0 / 0.12) 260px, transparent 400px);
+  mask-image: linear-gradient(to bottom, #000 24px, rgb(0 0 0 / 0.32) 130px, rgb(0 0 0 / 0.12) 260px, transparent 400px);
+}
+.skyFlow.skyFlow,
+:global(html[data-scheme='dark']) .skyFlow.skyFlow { position: relative; background-color: transparent; }
 /* article covers keep the image's own proportions; the frame hugs the image */
 .cover.articleCover { aspect-ratio: auto; height: auto; object-fit: initial; }
 .articleHead { display: grid; gap: 8px; }

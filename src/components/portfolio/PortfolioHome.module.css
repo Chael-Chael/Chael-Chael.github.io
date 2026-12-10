@@ -1008,7 +1008,7 @@
   --row-hover: #18181b;
   --primary: #e4e4e7;
   --primary-hover: #ffffff;
-  background-color: #121214;
+  background-color: #0e0e0f; /* same as the page: the column must not read as a card (design.md) */
 }
 
 :global(html[data-scheme='dark']) .schemeToggle { color: #9a9aa3; border-color: #34343a; background: #1f1f22; }
@@ -1046,14 +1046,14 @@
 :global(html[data-scheme='dark']) .viewAll,
 :global(html[data-scheme='dark']) .projectViewAll a {
   color: #141414;
-  box-shadow: 0 0 0 2px #121214, 0 0 0 3px var(--dash);
+  box-shadow: 0 0 0 2px var(--flow-bg), 0 0 0 3px var(--dash);
 }
 
 :global(html[data-scheme='dark']) .newsItem time { color: var(--title); }
 
 /* column background as a token, so sticky bars and button frames can match it */
 .flow { --flow-bg: #fff; }
-:global(html[data-scheme='dark']) .flow { --flow-bg: #121214; }
+:global(html[data-scheme='dark']) .flow { --flow-bg: #0e0e0f; }
 
 /* dark: logo tiles get a dark frame with a soft plate inside instead of a white block */
 :global(html[data-scheme='dark']) .experienceLogo { border-color: var(--dash); background: var(--muted-bg); }

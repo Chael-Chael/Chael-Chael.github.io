@@ -5,8 +5,8 @@ import { mountSky, type MountedSky } from '@/lib/ascii-sky';
 import type { Scheme } from './SchemeToggle';
 import styles from './PortfolioHome.module.css';
 
-/** Animated ASCII sky behind the homepage hero (vendored from unvalley/ascii-sky, MIT). */
-export default function AsciiSkyBackdrop({ scheme }: { scheme: Scheme }) {
+/** Animated ASCII sky behind the homepage hero and subpage heads (vendored from unvalley/ascii-sky, MIT). */
+export default function AsciiSkyBackdrop({ scheme, className }: { scheme: Scheme; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<MountedSky | undefined>(undefined);
   const schemeRef = useRef(scheme);
@@ -14,11 +14,19 @@ export default function AsciiSkyBackdrop({ scheme }: { scheme: Scheme }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const sky = mountSky(canvas, { theme: schemeRef.current, assets: '/ascii-sky/' });
-    sky.ready.catch(() => undefined); // assets failed: the page simply has no sky
-    skyRef.current = sky;
+    // start once the browser is idle, i.e. after a page transition has played: the canvas fades in
+    // anyway, and building the sky mid-transition would cost the transition frames
+    let sky: MountedSky | undefined;
+    const start = () => {
+      sky = mountSky(canvas, { theme: schemeRef.current, assets: '/ascii-sky/' });
+      sky.ready.catch(() => undefined); // assets failed: the page simply has no sky
+      skyRef.current = sky;
+    };
+    const idle = 'requestIdleCallback' in window;
+    const handle = idle ? window.requestIdleCallback(start, { timeout: 600 }) : window.setTimeout(start, 350);
     return () => {
-      sky.stop();
+      if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
+      sky?.stop();
       skyRef.current = undefined;
     };
   }, []);
@@ -29,7 +37,7 @@ export default function AsciiSkyBackdrop({ scheme }: { scheme: Scheme }) {
   }, [scheme]);
 
   return (
-    <div className={styles.skyBackdrop} aria-hidden="true">
+    <div className={`${styles.skyBackdrop} ${className ?? ''}`} aria-hidden="true">
       <canvas ref={canvasRef} />
     </div>
   );

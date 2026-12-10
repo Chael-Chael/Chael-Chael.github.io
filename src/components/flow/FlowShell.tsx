@@ -24,7 +24,8 @@ import { slugifyHeading } from '@/lib/heading';
 import { vtKey } from '@/lib/viewTransition';
 import home from '@/components/portfolio/PortfolioHome.module.css';
 import styles from './Flow.module.css';
-import SchemeToggle from '@/components/portfolio/SchemeToggle';
+import SchemeToggle, { type Scheme } from '@/components/portfolio/SchemeToggle';
+import AsciiSkyBackdrop from '@/components/portfolio/AsciiSkyBackdrop';
 import { VizFigure } from '@/components/viz/Viz';
 import { InlineReadMore } from '@/components/blog/ReadMore';
 
@@ -60,12 +61,14 @@ interface FlowShellProps {
  */
 export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, rail = true, children }: FlowShellProps) {
   const flowRef = useRef<HTMLDivElement>(null);
+  const [scheme, setScheme] = useState<Scheme>('light');
   return (
     <div className={home.root}>
-      <SchemeToggle />
+      <SchemeToggle onChange={setScheme} />
       <section className={home.left} data-scroll-root>
+        <AsciiSkyBackdrop scheme={scheme} className={styles.headSky} />
         <div className={styles.heroSpacer} aria-hidden="true" />
-        <div className={`${home.flow} ${wide ? styles.wideFlow : ''}`} ref={flowRef}>
+        <div className={`${home.flow} ${styles.skyFlow} ${wide ? styles.wideFlow : ''}`} ref={flowRef}>
           <header className={`${styles.pageHead} ${lead ? '' : styles.pageHeadCompact}`}>
             <Link className={styles.back} href={back.href} aria-label={back.label} title={back.label}>
               <ArrowLeft aria-hidden="true" />
