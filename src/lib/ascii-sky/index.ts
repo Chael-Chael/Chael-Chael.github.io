@@ -99,6 +99,21 @@ const loadSky = async (assets: SkyAssets, signal: AbortSignal): Promise<SkyCells
   });
 };
 
+// Decoding the four images and building the cells is the costly part of a mount; it is the same for
+// every page, so it runs once per asset set and later mounts (subpage navigations) reuse it.
+const loaded = new Map<string, Promise<SkyCells>>();
+const cachedSky = (assets: SkyAssets): Promise<SkyCells> => {
+  const key = typeof assets === "string" ? assets : JSON.stringify(assets);
+  const hit = loaded.get(key);
+  if (hit) {
+    return hit;
+  }
+  const load = loadSky(assets, new AbortController().signal);
+  load.catch(() => loaded.delete(key)); // a failed load is retried on the next mount
+  loaded.set(key, load);
+  return load;
+};
+
 const STILL_OPACITY: Record<SkyTheme, number> = { light: 0.4, dark: 0.33, sunset: 0.4 };
 
 export type StillSkyStyle = {
@@ -140,7 +155,7 @@ export const mountSky = (
 ): MountedSky => {
   const loading = new AbortController();
   const mounted: { theme: ThemeChoice; running: Sky | undefined } = { theme, running: undefined };
-  const ready = loadSky(assets, loading.signal).then(
+  const ready = cachedSky(assets).then(
     (cells) => {
       if (!loading.signal.aborted) {
         mounted.running = startSky(canvas, cells, SKY_WIDTH, CELL, {

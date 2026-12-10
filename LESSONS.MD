@@ -46,3 +46,15 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 页面的滚动容器是 `[data-scroll-root]`，不是 window。滚动监听和"当前区块"的计算都要挂在这个容器上。
 - Orca 内置浏览器在后台时 rAF、scroll 事件和 CSS 动画都暂停，而且 `orca viewport` 改不了布局宽度。在里面测不出滚动联动和窄屏效果，要改用无头 Edge：`msedge --headless=new --window-size=W,H --virtual-time-budget=8000 --screenshot=...`。无头 Edge 的窗口最小宽度约 500px，比这更窄时截图会被裁掉，看起来像溢出。
 - 时间线（News / Awards / Services）按年份分组。如果一组条目只有年份、没有月份，就隐藏日期列，避免留出一列空白。
+
+## 深色模式栏目底色
+
+- 中间栏 `.flow` 的深色底色曾写死成 `#121214`，页面是 `#0e0e0f`，于是栏目看起来像一张浮起的卡片，违背 design.md 里"不用卡片分段"。栏目底色必须等于页面底色；按钮外框等需要"挖空"栏目底色的地方用 `var(--flow-bg)`，不要再写死颜色。
+- 子页面抬头也用 ascii-sky（`FlowShell` 里挂 `AsciiSkyBackdrop`，样式 `.headSky`，比首页短，400px 内淡完）。为了让天空透到抬头后面，子页面的栏目背景设成透明（`.skyFlow`）；这依赖"栏目底色 = 页面底色"，两者若再分开，子页面会和首页不一致。
+
+## 页面切换动画
+
+- 原来的"一镜到底"（共享元素变形 + 两页整体平移 + 全屏 blur，760ms 慢起慢收）显得拖沓、发卡：开头 200ms 几乎不动，全屏 blur 每帧都要重新合成。现在改成快速淡出淡入：旧页 140ms 淡出，新页延迟 60ms 后 280ms 淡入并位移 12px，只动 opacity 和 transform。
+- 拖沓的另一半是点击后等新页面加载：View Transition 期间旧画面是冻住的。dev 模式下这段要 450–500ms，生产构建配合悬停预加载（`router.prefetch`）只要 50–80ms。测切换手感要用 `next build` 的产物，不要看 dev。
+- ascii-sky 每次挂载都要解码四张图、构建格子，现在按资源缓存一次，并且在浏览器空闲时才启动，不和切换动画抢主线程。
+- 无头 Edge 用的是软件渲染，测到的"最长一帧"偏大（进入 /publications 时约 390ms），不能代表真机，手感要在真实浏览器里看。
