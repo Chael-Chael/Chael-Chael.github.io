@@ -194,9 +194,10 @@ div.headSky {
 :global(html[data-scheme='dark']) .skyFlow.skyFlow { position: relative; background-color: transparent; }
 /* article covers keep the image's own proportions; the frame hugs the image */
 .cover.articleCover { aspect-ratio: auto; height: auto; object-fit: initial; }
-.articleHead { display: grid; gap: 8px; }
-.articleTitle { margin: 0; color: var(--title); font-size: clamp(24px, 2.4vw + 12px, 32px); font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
-.articleExcerpt { margin: 0; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.6; text-wrap: pretty; }
+.articleHead { display: grid; gap: 14px; }
+.articleTitle { margin: 0; color: var(--title); font-size: clamp(30px, 2.6vw + 14px, 44px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.articleExcerpt { margin: 0; color: var(--fg-muted); font-size: 19px; line-height: 1.5; text-wrap: pretty; }
+.detailHead:has(.articleHead) { gap: 20px; }
 
 .detailAuthors { margin: 0; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.5; }
 .detailAuthors strong { color: var(--title); font-weight: 700; }
@@ -207,7 +208,8 @@ div.headSky {
 
 .detailActions { padding: 0 !important; }
 
-.byline { display: flex; align-items: center; gap: 9px; color: var(--fg-muted); font-size: var(--type-caption); }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: var(--fg-muted); font-size: var(--type-small); }
+.byline .langSwitch { margin-left: auto; }
 .byline img { width: 24px; height: 24px; object-fit: cover; border: 1px solid var(--dash); border-radius: 6px; }
 .byline strong { color: var(--title); font-weight: 600; }
 
@@ -350,6 +352,35 @@ div.headSky {
 .prose details > summary:hover { color: var(--title); }
 .prose details > :not(summary) { font-size: var(--type-caption); }
 .prose details > :last-child { margin-bottom: 10px; }
+
+/* article: one continuous read (blog posts). Reading measure ~70ch in the 720px column, a real
+   heading scale, quiet links. Overrides .prose only inside posts; other pages keep the column scale. */
+.article { --text: #3c3c3a; font-size: 17px; line-height: 1.7; }
+:global(html[data-scheme='dark']) .article { --text: #cfcfd4; }
+.article:lang(zh) { line-height: 1.85; letter-spacing: 0.01em; }
+.article + .article { margin-top: 40px; }
+.article p { margin: 0 0 14px; }
+/* a list item that holds several paragraphs: same rhythm, slightly tighter */
+.article li > p + p { margin-top: 8px; }
+.article li { line-height: inherit; }
+.article ul, .article ol { margin-bottom: 18px; }
+.article h1, .article h2 { margin: 40px 0 12px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.article h3 { margin: 28px 0 8px; font-size: 21px; font-weight: 650; line-height: 1.3; }
+.article h4 { margin: 22px 0 6px; font-size: 17px; font-weight: 650; line-height: 1.4; }
+.article > :first-child { margin-top: 0; }
+/* section number before an article heading: muted, tabular, set off by a fixed gap */
+.secNum { margin-right: 0.55em; color: var(--fg-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.article a { font-weight: inherit; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--title) 28%, transparent); transition: text-decoration-color 200ms ease, color 200ms ease; }
+.article a:hover { text-decoration-color: currentColor; }
+.article blockquote { margin-bottom: 18px; }
+.article figure { margin: 28px 0; }
+.article .takeaways li { font-size: 17px; line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .article { font-size: 16.5px; }
+  .article h1, .article h2 { margin-top: 36px; font-size: 24px; }
+  .article h3 { font-size: 19px; }
+}
 
 /* takeaways up front */
 .takeaways { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: tk; }

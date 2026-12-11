@@ -28,6 +28,7 @@ import SchemeToggle, { type Scheme } from '@/components/portfolio/SchemeToggle';
 import AsciiSkyBackdrop from '@/components/portfolio/AsciiSkyBackdrop';
 import { VizFigure } from '@/components/viz/Viz';
 import { InlineReadMore } from '@/components/blog/ReadMore';
+import type { Heading, Paragraph, Parent, PhrasingContent, Root as MdRoot } from 'mdast';
 
 /** Custom Markdown tags: `<viz-figure data-src="/data/….json">` (components/viz/Viz.tsx) and `<read-more data-href="/experiments/…">` (components/blog/ReadMore.tsx). */
 const vizComponents = {
@@ -97,10 +98,10 @@ function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null>
   useEffect(() => {
     const flow = flowRef.current;
     if (!flow) return;
-    const headings = Array.from(flow.querySelectorAll<HTMLElement>(`h2.${styles.titled}[id]`));
+    const headings = Array.from(flow.querySelectorAll<HTMLElement>(`h2.${styles.titled}[id], h2[data-rail][id]`));
     setEntries(headings.map((h) => ({
       id: h.id,
-      label: h.firstChild?.textContent?.trim() || h.id,
+      label: h.dataset.label || h.firstChild?.textContent?.trim() || h.id,
       count: h.querySelector(`.${styles.sectionCount}`)?.textContent ?? undefined,
     })));
     if (headings.length < 2) return;
@@ -176,15 +177,84 @@ export function FlowFooter({ note }: { note: ReactNode }) {
 
 /* ------------------------------------------------------------ markdown */
 
-export function FlowMarkdown({ content }: { content: string }) {
+/**
+ * Articles are written one thought per line (Obsidian style). After remark-breaks turns those lines into
+ * `<br>`s, split each such paragraph at its breaks so every line is a real paragraph with paragraph spacing.
+ */
+function remarkLinesToParagraphs() {
+  return (tree: MdRoot) => {
+    const walk = (node: Parent) => {
+      const next: Parent['children'] = [];
+      for (const child of node.children) {
+        if (child.type === 'paragraph' && child.children.some((c) => c.type === 'break')) {
+          let run: PhrasingContent[] = [];
+          const flush = () => {
+            if (run.some((c) => c.type !== 'text' || c.value.trim())) next.push({ type: 'paragraph', children: run } as Paragraph);
+            run = [];
+          };
+          for (const c of child.children) {
+            if (c.type === 'break') flush(); else run.push(c);
+          }
+          flush();
+          continue;
+        }
+        if ('children' in child) walk(child as Parent);
+        next.push(child);
+      }
+      node.children = next as typeof node.children;
+    };
+    walk(tree);
+  };
+}
+
+/** Numbers an article's sections: `##` → 1, 2 …; `###` → 1.1, 1.2 … (none before the first `##`). */
+function remarkSectionNumbers() {
+  return (tree: MdRoot) => {
+    let major = 0;
+    let minor = 0;
+    for (const node of tree.children) {
+      if (node.type !== 'heading') continue;
+      const heading = node as Heading;
+      if (heading.depth === 2) { major += 1; minor = 0; }
+      else if (heading.depth === 3 && major > 0) minor += 1;
+      else continue;
+      heading.data = { ...heading.data, hProperties: { ...heading.data?.hProperties, dataNum: heading.depth === 2 ? String(major) : `${major}.${minor}` } };
+    }
+  };
+}
+
+/** Plain text of rendered children, for heading ids. */
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (node && typeof node === 'object' && 'props' in node) return textOf((node.props as { children?: ReactNode }).children);
+  return '';
+}
+
+/**
+ * Markdown as column prose. `article`: one continuous read (blog posts) — reading type scale from
+ * `.article`, and its `##` headings feed the section rail.
+ */
+export function FlowMarkdown({ content, article }: { content: string; article?: boolean }) {
   return (
-    <div className={styles.prose}>
+    <div className={article ? `${styles.prose} ${styles.article}` : styles.prose}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+        remarkPlugins={article ? [remarkGfm, remarkMath, remarkBreaks, remarkLinesToParagraphs, remarkSectionNumbers] : [remarkGfm, remarkMath, remarkBreaks]}
         rehypePlugins={[rehypeRaw, rehypeKatex]}
         components={{
-          h2: ({ children }) => <h2 id={slugifyHeading(String(children))}>{children}</h2>,
-          h3: ({ children }) => <h3 id={slugifyHeading(String(children))}>{children}</h3>,
+          h2: ({ node, children }) => {
+            const num = node?.properties?.dataNum;
+            const text = textOf(children);
+            return (
+              <h2 id={slugifyHeading(text)} data-rail={article ? '' : undefined} data-label={num ? `${num} ${text}` : undefined}>
+                {num && <span className={styles.secNum}>{String(num)}</span>}{children}
+              </h2>
+            );
+          },
+          h3: ({ node, children }) => {
+            const num = node?.properties?.dataNum;
+            return <h3 id={slugifyHeading(textOf(children))}>{num && <span className={styles.secNum}>{String(num)}</span>}{children}</h3>;
+          },
           p: ({ node, children }) => {
             const onlyImage = node?.children?.some((child) => child.type === 'element' && child.tagName === 'img');
             return onlyImage ? <>{children}</> : <p>{children}</p>;

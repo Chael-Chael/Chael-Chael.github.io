@@ -3,11 +3,9 @@
 import { useEffect, useState } from 'react';
 import { FlaskConical, NotebookPen } from 'lucide-react';
 import type { BlogPost } from '@/types/blog';
-import { extractMarkdownHeadings } from '@/lib/heading';
-import FlowShell, { FlowFooter, FlowSection, MarkdownSections } from '@/components/flow/FlowShell';
+import FlowShell, { FlowFooter, FlowMarkdown, FlowSection } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import { CopyBlock } from '@/components/flow/PublicationDetailPage';
-import ArticleScale from './ArticleScale';
 import { VizLang } from '@/components/viz/Viz';
 import { ReadMoreCard, RelatedContext } from './ReadMore';
 
@@ -78,37 +76,30 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
 
   const version = versions.find((v) => v.lang === lang);
   const post = version ? { ...base, ...version, language: version.lang } : base;
-  const headings = extractMarkdownHeadings(post.content).filter((heading) => heading.level === 2);
   const zh = post.language === 'zh';
   const related = base.relatedEntries ?? [];
 
   return (
-    <>
-      <ArticleScale key={lang} headings={headings} />
-      <FlowShell
-        title={isExp ? 'Experiments' : 'Blogs'}
-        icon={isExp ? FlaskConical : NotebookPen}
-        back={{ href: '/blog', label: 'All notes' }}
-        aside={isExp ? `${shortDate(post.date)} – ${post.end ? shortDate(post.end) : 'now'}` : shortDate(post.date)}
-        barKey={section}
-        wide
-        rail={false}
-      >
-        <FlowSection>
-          <div className={flow.detailHead}>
-            {post.image && <img className={`${flow.cover} ${flow.articleCover}`} src={post.image} alt="" data-vt={`${isExp ? 'experiments' : 'blog'}:${post.slug}`} />}
-            <div className={flow.articleHead}>
-              <p className={flow.articleTitle} role="heading" aria-level={1}>{post.title}</p>
-              {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
-            </div>
-            <div className={flow.byline}>
-              <img src="/avatar.png" alt="" />
-              <strong>{post.author || 'Chenyu Zhu'}</strong>
-              <span>·</span>
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              {isExp && <span>– {post.end ? formatDate(post.end) : (zh ? '至今' : 'now')}</span>}
-              {isExp && post.status && <span className={flow.statusTag}>{statusLabel(post.status, zh)}</span>}
-            </div>
+    <FlowShell
+      title={isExp ? 'Experiments' : 'Blogs'}
+      icon={isExp ? FlaskConical : NotebookPen}
+      back={{ href: '/blog', label: 'All notes' }}
+      aside={isExp ? `${shortDate(post.date)} – ${post.end ? shortDate(post.end) : 'now'}` : shortDate(post.date)}
+      barKey={section}
+    >
+      <FlowSection>
+        <div className={flow.detailHead}>
+          <div className={flow.articleHead}>
+            <p className={flow.articleTitle} role="heading" aria-level={1}>{post.title}</p>
+            {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
+          </div>
+          <div className={flow.byline}>
+            <img src="/avatar.png" alt="" />
+            <strong>{post.author || 'Chenyu Zhu'}</strong>
+            <span>·</span>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            {isExp && <span>– {post.end ? formatDate(post.end) : (zh ? '至今' : 'now')}</span>}
+            {isExp && post.status && <span className={flow.statusTag}>{statusLabel(post.status, zh)}</span>}
             {versions.length > 1 && (
               <div className={flow.langSwitch} role="group" aria-label="Language">
                 {versions.map((v) => (
@@ -118,29 +109,35 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
                 ))}
               </div>
             )}
-            {post.tags && post.tags.length > 0 && <div className={flow.tagList}>{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
           </div>
-          {related.map((entry) => <ReadMoreCard key={entry.href} entry={entry} lang={post.language ?? 'en'} />)}
-        </FlowSection>
+          {post.tags && post.tags.length > 0 && <div className={flow.tagList}>{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+          {post.image && <img className={`${flow.cover} ${flow.articleCover}`} src={post.image} alt="" data-vt={`${section}:${post.slug}`} />}
+        </div>
+        {related.map((entry) => <ReadMoreCard key={entry.href} entry={entry} lang={post.language ?? 'en'} />)}
+      </FlowSection>
 
-        {post.takeaways && post.takeaways.length > 0 && (
-          <FlowSection title={post.language === 'zh' ? '要点' : 'Takeaways'} id="takeaways">
-            <ol className={flow.takeaways}>{post.takeaways.map((item) => <li key={item}>{item}</li>)}</ol>
-          </FlowSection>
-        )}
+      {/* one continuous read: takeaways, the post, the citation; their ## headings feed the rail */}
+      <FlowSection>
+        <article lang={post.language ?? 'en'}>
+          {post.takeaways && post.takeaways.length > 0 && (
+            <div className={`${flow.prose} ${flow.article}`}>
+              <h2 id="takeaways" data-rail="">{zh ? '要点' : 'Takeaways'}</h2>
+              <ol className={flow.takeaways}>{post.takeaways.map((item) => <li key={item}>{item}</li>)}</ol>
+            </div>
+          )}
+          <RelatedContext.Provider value={{ entries: related, lang: post.language ?? 'en' }}>
+            <VizLang.Provider value={post.language ?? 'en'}>
+              <FlowMarkdown key={lang} content={post.content} article />
+            </VizLang.Provider>
+          </RelatedContext.Provider>
+          <div className={`${flow.prose} ${flow.article}`}>
+            <h2 id="cite" data-rail="">{zh ? '引用' : 'Cite'}</h2>
+            <CopyBlock text={bibtex(post, section)} />
+          </div>
+        </article>
+      </FlowSection>
 
-        <RelatedContext.Provider value={{ entries: related, lang: post.language ?? 'en' }}>
-          <VizLang.Provider value={post.language ?? 'en'}>
-            <MarkdownSections key={lang} content={post.content} />
-          </VizLang.Provider>
-        </RelatedContext.Provider>
-
-        <FlowSection title={post.language === 'zh' ? '引用' : 'Cite'} id="cite">
-          <CopyBlock text={bibtex(post, section)} />
-        </FlowSection>
-
-        <FlowFooter note="Thanks for reading." />
-      </FlowShell>
-    </>
+      <FlowFooter note="Thanks for reading." />
+    </FlowShell>
   );
 }
