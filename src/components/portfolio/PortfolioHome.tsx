@@ -258,38 +258,14 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             </div>
           </section>
           <section className={styles.flowSection}>
-            <h2 className={styles.sectionTitle}>Experiences</h2>
-            <div className={styles.experienceList}>
-              {experiences.map((item) => {
-                const expanded = expandedExperience === item.organization;
-                return <article className={styles.experienceItem} data-open={expanded} key={item.organization}>
-                  <button className={styles.experienceRow} type="button" aria-expanded={expanded} onClick={() => setExpandedExperience(expanded ? null : item.organization)}>
-                    <span className={styles.experienceLogo}><img src={item.image} alt="" /></span>
-                    <span className={styles.experienceMain}><strong>{item.organization}</strong><small>{item.role}</small></span>
-                    <span className={styles.experienceMeta}><strong>{item.period}</strong><small>{item.location}</small></span>
-                    <ChevronDown aria-hidden="true" />
-                  </button>
-                  <div className={styles.experienceDetailsClip} aria-hidden={!expanded}>
-                    <div className={styles.experienceDetailsInner} inert={!expanded}>
-                      <div className={styles.experienceDetails}>
-                        <ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-                        <div className={styles.experienceTags}>{item.tags.map((tag) => <span key={tag}>{tag}</span>)}<a href={item.href} target="_blank" rel="noreferrer">Visit <ArrowUpRight aria-hidden="true" /></a></div>
-                      </div>
-                    </div>
-                  </div>
-                </article>;
-              })}
-            </div>
-          </section>
-
-          <section className={styles.flowSection}>
-            <h2 className={styles.sectionTitle}>News</h2>
-            <div className={styles.newsList}>
-              {(news?.items ?? []).slice(0, 3).map((item) => <article className={styles.newsItem} id={item.id} key={item.id}>
-                <time dateTime={item.meta}>{item.meta}</time>
-                <p>{item.description || item.title}</p>
-              </article>)}
-              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>
+            <h2 className={styles.sectionTitle} data-vt="blog">Blogs</h2>
+            <div className={styles.workList}>
+              <Link className={`${styles.workRow} ${styles.coverRow}`} href={featuredBlog.href}>
+                <NoteCover src={featuredBlog.image} vt={featuredBlog.href.startsWith('/blog/') ? vtKey(featuredBlog.href) : undefined} />
+                <span className={styles.workCopy}><strong>{featuredBlog.title}</strong><small>{featuredBlog.meta}</small></span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+              <Link className={styles.viewAll} href={blogs?.href || '/blog'}>View all blogs <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>
           <section className={`${styles.flowSection} ${styles.projectsSection}`}>
@@ -320,16 +296,38 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <Link href={openSource?.href || '/open-source'}>View all projects <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>
-
           <section className={styles.flowSection}>
-            <h2 className={styles.sectionTitle} data-vt="blog">Blogs</h2>
-            <div className={styles.workList}>
-              <Link className={`${styles.workRow} ${styles.coverRow}`} href={featuredBlog.href}>
-                <NoteCover src={featuredBlog.image} vt={featuredBlog.href.startsWith('/blog/') ? vtKey(featuredBlog.href) : undefined} />
-                <span className={styles.workCopy}><strong>{featuredBlog.title}</strong><small>{featuredBlog.meta}</small></span>
-                <ArrowRight aria-hidden="true" />
-              </Link>
-              <Link className={styles.viewAll} href={blogs?.href || '/blog'}>View all blogs <ArrowRight aria-hidden="true" /></Link>
+            <h2 className={styles.sectionTitle}>Experiences</h2>
+            <div className={styles.experienceList}>
+              {experiences.map((item) => {
+                const expanded = expandedExperience === item.organization;
+                return <article className={styles.experienceItem} data-open={expanded} key={item.organization}>
+                  <button className={styles.experienceRow} type="button" aria-expanded={expanded} onClick={() => setExpandedExperience(expanded ? null : item.organization)}>
+                    <span className={styles.experienceLogo}><img src={item.image} alt="" /></span>
+                    <span className={styles.experienceMain}><strong>{item.organization}</strong><small>{item.role}</small></span>
+                    <span className={styles.experienceMeta}><strong>{item.period}</strong><small>{item.location}</small></span>
+                    <ChevronDown aria-hidden="true" />
+                  </button>
+                  <div className={styles.experienceDetailsClip} aria-hidden={!expanded}>
+                    <div className={styles.experienceDetailsInner} inert={!expanded}>
+                      <div className={styles.experienceDetails}>
+                        <ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+                        <div className={styles.experienceTags}>{item.tags.map((tag) => <span key={tag}>{tag}</span>)}<a href={item.href} target="_blank" rel="noreferrer">Visit <ArrowUpRight aria-hidden="true" /></a></div>
+                      </div>
+                    </div>
+                  </div>
+                </article>;
+              })}
+            </div>
+          </section>
+          <section className={styles.flowSection}>
+            <h2 className={styles.sectionTitle}>News</h2>
+            <div className={styles.newsList}>
+              {(news?.items ?? []).slice(0, 3).map((item) => <article className={styles.newsItem} id={item.id} key={item.id}>
+                <time dateTime={item.meta}>{item.meta}</time>
+                <p>{item.description || item.title}</p>
+              </article>)}
+              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>
           <footer className={styles.visitorCounter}>
