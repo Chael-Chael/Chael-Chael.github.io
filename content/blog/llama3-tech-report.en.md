@@ -87,7 +87,7 @@ GQA splits the attention heads into x groups, and heads in a group share the sam
 The GQA implementation flow looks like this:
 
 <div align='center'>
-    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/llama2-attention.png" alt="alt text" width="50%">
+    <img src="/images/blog/llama3-tech-report/remote/llama2-attention.webp" alt="alt text" width="50%">
 </div>
 
 Looking at the GQA code, the main difference from MHA is in the projection: Q keeps the full number of heads, but K and V are projected to only kv_head heads, and those new K and V are what gets cached. In the forward pass, after adding the positional encoding, the K and V matrices are repeated along the kv_head dimension to fill in the missing heads.
@@ -97,7 +97,7 @@ Llama 3 uses GQA with 8 key-value heads, i.e. all heads are split into 8 groups,
 The report doesn't show the Llama 2 architecture, so let's recap it:
 
 <div align='center'>
-    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/LLama2.png" alt="alt text" width="100%">
+    <img src="/images/blog/llama3-tech-report/remote/LLama2.webp" alt="alt text" width="100%">
 </div>
 
 Llama 2 is a decoder-only model. The notable parts of each decoder layer are GQA attention, RMSNorm and RoPE.
@@ -180,39 +180,39 @@ To answer this I dug into parallelism, which I didn't know much about before. I 
 Before explaining FSDP, it helps to define some communication primitives:
 **(1) Broadcast**
 Send data from the main node to the other nodes in the cluster. Below, device 1 broadcasts a 1×N tensor to the other devices, and every card ends up with the 1×N tensor:
-<img src="https://s3.51cto.com/oss/202409/13/e9112de90d3784679ce5517ca47c376b650053.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/e9112de90d3784679ce5517ca47c376b650053.webp" alt="" />
 **(2) Scatter**
 The main node splits a large block of data into pieces and sends each piece to a different node. Below, device 1 splits a 1×N tensor into 4 sub-tensors and sends one to each device:
-<img src="https://s9.51cto.com/oss/202409/13/d94d5ba34ae7315dcbd6085ccffa430dc09350.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/d94d5ba34ae7315dcbd6085ccffa430dc09350.webp" alt="" />
 **(3) Reduce**
 Aggregate results from different nodes. There are several kinds — SUM, MIN, MAX, PROD, LOR (logical or), etc. — each a different aggregation. Below, Reduce Sum adds up the data on all devices and returns the result to device 1:
-<img src="https://s8.51cto.com/oss/202409/13/a92850d367e6bf60fcf8177937c40075d40b09.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/a92850d367e6bf60fcf8177937c40075d40b09.webp" alt="" />
 **(4) All Reduce**
 Perform the same reduce (sum, min, max, ...) on all nodes. It can be done as a Reduce on one node followed by a Broadcast.
 Below, All Reduce Sum adds up the data on all nodes and broadcasts the sum to every node:
-<img src="https://s6.51cto.com/oss/202409/13/f6fce0e382cd79e63bf868f99da3cc4f0624d7.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/f6fce0e382cd79e63bf868f99da3cc4f0624d7.webp" alt="" />
 **(5) Gather**
 Collect the data from all nodes onto a single node — the inverse of Scatter.
 Below, Gather collects the data from all devices onto device 1:
 
-<img src="https://s9.51cto.com/oss/202409/13/9946ae986c93890ab7e49580a03224ae14d927.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/9946ae986c93890ab7e49580a03224ae14d927.webp" alt="" />
 **(6) All Gather**
 Every node collects the data of all other nodes, so each ends up with the complete set. It's Gather combined with Broadcast. Below, All Gather collects the data from all devices onto every device.
-<img src="https://s2.51cto.com/oss/202409/13/e6fb91d14badad23a846997505fc310377ef30.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/e6fb91d14badad23a846997505fc310377ef30.webp" alt="" />
 **(7) Reduce Scatter**
 Split each node's tensor into blocks, send each block to a different node, then reduce (sum, average, ...) on each node. Below, Reduce Scatter splits each device's tensor into 4 blocks, sends them to the 4 devices, and each device Reduce-Sums the blocks it receives.
-<img src="https://s8.51cto.com/oss/202409/13/b15e2391448b28b3b2f474da35bddb87dcf3b8.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/b15e2391448b28b3b2f474da35bddb87dcf3b8.webp" alt="" />
 **(8) All to All**
 Split each node's data into blocks and send the blocks to different nodes.
 Below, All to All splits each device's tensor into 4 blocks and sends them to the 4 different devices.
-<img src="https://s2.51cto.com/oss/202409/13/d2ef159354cd90cb90e900548674fba25a706e.webp" alt="" referrerpolicy="no-referrer" />
+<img src="/images/blog/llama3-tech-report/remote/d2ef159354cd90cb90e900548674fba25a706e.webp" alt="" />
 
 FSDP evolved from DP and DDP. Data parallelism was invented because **the training data is too large**: memory runs out and the batch size can't be increased. The simplest DP splits a big batch into small batches for different GPUs, replicates the model parameters on every GPU, and runs the forward pass for each small batch on its GPU.
 
 Next, with DP, each GPU's output is sent to a main GPU that computes the loss gradient, which is sent back to all GPUs for backprop; the gradients are then gathered on the main GPU, which updates the parameters and broadcasts them. With DDP (Distributed Data Parallelism), each GPU runs forward and backward to compute its gradients, an All-Reduce averages the gradients across all GPUs, and each GPU updates its own parameters with the averaged gradient (all copies stay identical). DDP is clearly more efficient than DP, with no single-card bottleneck.
 
 Then comes FSDP. DDP allows larger batches, but besides data, the model parameters, optimizer states and gradients also take up much of GPU memory, and DDP needs a full model copy on every GPU. FSDP borrows ZeRO's sharding idea and shards the optimizer states, gradients and model weights:
-![DeepSpeed Architecture|600](https://www.microsoft.com/en-us/research/uploads/prod/2020/02/DeepSpeed-Image-1.png)
+![DeepSpeed Architecture|600](/images/blog/llama3-tech-report/remote/DeepSpeed-Image-1.webp)
 
 The core of FSDP is splitting DDP's All-Reduce into separate Reduce-Scatter and All-Gather operations. This lets the model parameters be spread across GPUs too: gather them for a computation, then free them, saving a lot of GPU memory.
 ![600](/images/blog/llama3-tech-report/attachments/Pasted%20image%2020250922211715.png)
