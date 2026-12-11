@@ -58,3 +58,9 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 拖沓的另一半是点击后等新页面加载：View Transition 期间旧画面是冻住的。dev 模式下这段要 450–500ms，生产构建配合悬停预加载（`router.prefetch`）只要 50–80ms。测切换手感要用 `next build` 的产物，不要看 dev。
 - ascii-sky 每次挂载都要解码四张图、构建格子，现在按资源缓存一次，并且在浏览器空闲时才启动，不和切换动画抢主线程。
 - 无头 Edge 用的是软件渲染，测到的"最长一帧"偏大（进入 /publications 时约 390ms），不能代表真机，手感要在真实浏览器里看。
+
+## 首页 hero 灰字可读性
+
+- 灰字原来是 `#a6a6a0`，压在 ascii 天空上几乎看不清。光加深颜色效果有限：灰字是 500 字重，笔画细，大部分像素是抗锯齿边缘，会和背景混在一起。现在三管齐下：灰色 `#55554f`、文字加页面底色的光晕（`text-shadow` 用 `var(--page)`，深色模式自动跟随）、`.skyBackdrop` 遮罩在 hero 区域淡得更快（150px 处 0.16，420px 处 0.06）。
+- `.shimmer` 用 `background-clip: text` + 透明填充，继承的 `text-shadow` 会从字形里透出来变成白块；彩色胶囊里光晕会在底色上留白边。这两类要单独 `text-shadow: none`。
+- 无头 Edge 截 hero：加 `--force-prefers-reduced-motion` 跳过打字动画，否则 `--virtual-time-budget` 再长也只截到一半。hero 字号用了 `3.5vh`，窗口高度太矮（如 400px）时字会变得很小，截图要用正常高度。
