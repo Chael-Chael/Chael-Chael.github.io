@@ -81,7 +81,7 @@ interface BarsSpec extends BaseSpec {
   rows: { label: L10n; sub?: L10n; v: number; color?: string; note?: L10n }[];
 }
 
-interface Axis { label: L10n; min: number; max: number; ticks: number[] }
+interface Axis { label: L10n; min: number; max: number; ticks: number[]; log?: boolean }
 interface LineSpec extends BaseSpec {
   type: 'line';
   x: Axis;
@@ -189,7 +189,8 @@ function Bars({ spec, t, tip }: ChartProps<BarsSpec>) {
 
 function Line({ spec, t, tip }: ChartProps<LineSpec>) {
   const W = 720, H = 340, mL = 54, mR = 24, mT = 14, mB = 50, pw = W - mL - mR, ph = H - mT - mB;
-  const X = (v: number) => mL + ((v - spec.x.min) / (spec.x.max - spec.x.min)) * pw;
+  const sx = (v: number) => (spec.x.log ? Math.log(v) : v);
+  const X = (v: number) => mL + ((sx(v) - sx(spec.x.min)) / (sx(spec.x.max) - sx(spec.x.min))) * pw;
   const Y = (v: number) => mT + ((spec.y.max - v) / (spec.y.max - spec.y.min)) * ph;
   const xs = Array.from(new Set(spec.series.flatMap((sr) => sr.pts.map((p) => p[0])))).sort((a, b) => a - b);
   const fmt = (v: number) => v.toFixed(spec.digits ?? 2);
