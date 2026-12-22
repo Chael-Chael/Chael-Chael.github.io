@@ -87,15 +87,17 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  color: var(--title);
-  border: 1px solid var(--dash);
+  color: #fff;
+  border: 0;
   border-radius: 8px;
-  background: transparent;
+  background: #000;
   text-decoration: none;
-  transition: border-color 300ms ease;
+  transition: background-color 300ms ease;
 }
 
-.back:hover { border-color: var(--title); }
+.back:hover { background: #2a2a2a; }
+:global(html[data-scheme='dark']) .back { color: #000; background: #fff; }
+:global(html[data-scheme='dark']) .back:hover { background: #e0e0e0; }
 .back svg { width: 14px; height: 14px; transition: transform var(--motion-link) var(--motion-ease); }
 .back:hover svg { transform: translateX(-2px); }
 

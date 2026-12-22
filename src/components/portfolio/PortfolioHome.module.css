@@ -1090,9 +1090,10 @@
 .featureNote .cover { aspect-ratio: 16 / 9; }
 @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) {
   .workRow.coverRow > .cover { grid-column: 1 / -1; }
-  .publicationEntry .workRow { grid-template-columns: minmax(0, 1fr) 16px; }
-  .publicationPreview { grid-column: 1 / -1; width: 140px; }
-  .publicationActions { padding-left: 0; }
+  .publicationEntry .workRow { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .publicationEntry .workRow > svg { display: none; }
+  .publicationPreview { width: 72px; }
+  .publicationActions { padding-left: 98px; }
 }
 .workList > .featureNote { margin-inline: 0; }
 
