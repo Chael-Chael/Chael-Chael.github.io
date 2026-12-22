@@ -78,3 +78,12 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 ## 经历 logo 框
 
 - logo 原来是双框（外框加一层 `::after` 内框），已改成单框，不要再加内框。
+
+## 项目动态封面
+
+- dsh-reference-anything 的封面来自其 README 的 `images/demo.gif`。原 gif 有 29 MB，不要直接外链，要转成动态 WebP（约 2.7 MB）放进 `public/images/open-source/`。README 的 gif 更新后需重新转码：`ffmpeg -i demo.gif -vf "fps=10,scale=800:-2:flags=lanczos" -c:v libwebp_anim -quality 50 -loop 0 dsh-reference-anything-demo.webp`。
+
+## 博客目录（section rail）
+- 文章切换语言时 `FlowMarkdown key={lang}` 会整段重挂，目录只在挂载时收集一次标题会拿着已脱离 DOM 的旧标题：标签是旧语言、高亮不动、点击不跳。目录用 MutationObserver 监听正文变化重新收集。
+- 可滚动的 grid 列表里放 `white-space: nowrap` 的长标签，grid 轨道会被撑到标签的 max-content 宽，行内其他元素被挤出并裁掉。用 `grid-template-columns: minmax(0, 1fr)` + 子项 `min-width: 0`。
+- 目录自动跟随高亮项时只滚目录本身（`list.scrollTo`），不要用 `scrollIntoView`，它会连带滚动整页。

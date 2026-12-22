@@ -57,23 +57,47 @@
 .pageHeadCompact .back, .pageHeadCompact .headAside { margin-top: 0; padding-top: 0; }
 
 /* ------------------------------------------------------------ section rail */
-/* wide: sticky beside the column, taking no room in it; narrow: a row of chips under the head */
+/* bars beside the column: one per section, the one in view long and dark; hover reveals the titles */
 .rail { position: sticky; z-index: 5; top: 28px; height: 0; }
-.rail ul { position: absolute; top: 14px; right: calc(100% + 24px); display: grid; gap: 2px; width: 168px; margin: 0; padding: 0; list-style: none; }
+.rail ul {
+  position: absolute;
+  top: 14px;
+  right: calc(100% + 20px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 220px;
+  max-height: min(70vh, 640px);
+  margin: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  list-style: none;
+  border-radius: 12px;
+  transition: background-color 200ms ease;
+}
+.rail ul::-webkit-scrollbar { display: none; }
+.rail ul:hover, .rail ul:focus-within { background: var(--flow-bg, #fff); }
 .rail a {
   display: flex;
-  justify-content: space-between;
+  flex-direction: row-reverse;
+  align-items: center;
   gap: 10px;
-  padding: 5px 10px;
+  height: 18px;
+  padding: 0 8px;
   color: var(--fg-muted);
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: 13px;
   text-decoration: none;
-  border-radius: 8px;
-  transition: color var(--motion-link) var(--motion-ease), background-color var(--motion-link) var(--motion-ease);
 }
-.rail a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rail a small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.rail i { flex: none; width: 14px; height: 2px; border-radius: 2px; background: var(--dash); transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease; }
+.rail li[data-level='3'] i { width: 8px; }
+.rail a:hover i { width: 20px; background: var(--fg-muted); }
+.rail a[aria-current] i { width: 26px; background: var(--title); }
+.rail a span,
+.rail a small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rail a small { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rail li[data-level='3'] a { font-size: 12px; }
+.rail ul:hover a span, .rail ul:hover a small,
+.rail ul:focus-within a span, .rail ul:focus-within a small { opacity: 1; transform: none; }
 .rail a:hover { color: var(--title); }
 .rail a[aria-current] { color: var(--title); font-weight: 600; }
 

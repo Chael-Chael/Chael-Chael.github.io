@@ -77,48 +77,70 @@ export default function FlowShell({ lead, intro, title, back = { href: '/', labe
   );
 }
 
-interface RailEntry { id: string; label: string; count?: string }
+interface RailEntry { id: string; label: string; level: 2 | 3; count?: string }
 
-/** Jump links to the column's titled sections; the one in view is marked. Hidden with fewer than two. */
+/**
+ * Bar table of contents beside the column: one short bar per section (### shorter), the one in view
+ * long and dark; hovering the bars reveals the titles. Hidden with fewer than two entries.
+ * Re-reads the headings whenever the column's DOM changes, since an article swaps its whole body on a
+ * language switch (keeping old, detached headings was what made the rail go stale).
+ */
 function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null> }) {
   const [entries, setEntries] = useState<RailEntry[]>([]);
   const [active, setActive] = useState('');
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const flow = flowRef.current;
-    if (!flow) return;
-    const headings = Array.from(flow.querySelectorAll<HTMLElement>(`h2.${styles.titled}[id], h2[data-rail][id]`));
-    setEntries(headings.map((h) => ({
-      id: h.id,
-      label: h.dataset.label || h.firstChild?.textContent?.trim() || h.id,
-      count: h.querySelector(`.${styles.sectionCount}`)?.textContent ?? undefined,
-    })));
-    if (headings.length < 2) return;
+    const root = flow?.closest<HTMLElement>('[data-scroll-root]');
+    if (!flow || !root) return;
+    let headings: HTMLElement[] = [];
     // the marked section is the last one whose title has passed a line near the top of the stage;
     // at the very bottom the last section is marked, since short sections can never reach the line
-    const root = flow.closest<HTMLElement>('[data-scroll-root]');
-    if (!root) return;
-    // a handful of rect reads per scroll event: cheap enough to run directly
     const update = () => {
+      if (!headings.length) return;
       const line = root.getBoundingClientRect().top + Math.min(root.clientHeight * 0.3, 180);
       let current = headings[0].id;
       for (const h of headings) if (h.getBoundingClientRect().top <= line) current = h.id;
       if (root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2) current = headings[headings.length - 1].id;
       setActive(current);
     };
-    update();
+    const collect = () => {
+      headings = Array.from(flow.querySelectorAll<HTMLElement>(`h2.${styles.titled}[id], h2[data-rail][id], h3[data-rail][id]`));
+      setEntries(headings.map((h) => ({
+        id: h.id,
+        label: h.dataset.label || h.firstChild?.textContent?.trim() || h.id,
+        level: h.tagName === 'H3' ? 3 : 2,
+        count: h.querySelector(`.${styles.sectionCount}`)?.textContent ?? undefined,
+      })));
+      update();
+    };
+    let frame = 0;
+    const observer = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(collect); });
+    observer.observe(flow, { childList: true, subtree: true });
+    collect();
     root.addEventListener('scroll', update, { passive: true });
-    return () => root.removeEventListener('scroll', update);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); root.removeEventListener('scroll', update); };
   }, [flowRef]);
+
+  // keep the marked bar in view inside a long rail, moving only the rail (never the page)
+  useEffect(() => {
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>('[aria-current]');
+    if (!list || !item || list.scrollHeight <= list.clientHeight) return;
+    const target = item.offsetTop - list.clientHeight / 2 + item.offsetHeight / 2;
+    list.scrollTo({ top: target, behavior: 'smooth' });
+  }, [active]);
 
   if (entries.length < 2) return null;
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <nav className={styles.rail} aria-label="Sections">
-      <ul>
+      <ul ref={listRef}>
         {entries.map((entry) => (
-          <li key={entry.id}>
+          <li key={entry.id} data-level={entry.level}>
             <a href={`#${entry.id}`} aria-current={entry.id === active ? 'true' : undefined} onClick={(event) => { event.preventDefault(); jump(entry.id); }}>
+              <i aria-hidden="true" />
               <span>{entry.label}</span>
               {entry.count && <small>{entry.count}</small>}
             </a>
@@ -246,7 +268,8 @@ export function FlowMarkdown({ content, article }: { content: string; article?: 
           },
           h3: ({ node, children }) => {
             const num = node?.properties?.dataNum;
-            return <h3 id={slugifyHeading(textOf(children))}>{num && <span className={styles.secNum}>{String(num)}</span>}{children}</h3>;
+            const text = textOf(children);
+            return <h3 id={slugifyHeading(text)} data-rail={article ? '' : undefined} data-label={num ? `${num} ${text}` : undefined}>{num && <span className={styles.secNum}>{String(num)}</span>}{children}</h3>;
           },
           p: ({ node, children }) => {
             const onlyImage = node?.children?.some((child) => child.type === 'element' && child.tagName === 'img');
