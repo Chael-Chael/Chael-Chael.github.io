@@ -87,3 +87,7 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 文章切换语言时 `FlowMarkdown key={lang}` 会整段重挂，目录只在挂载时收集一次标题会拿着已脱离 DOM 的旧标题：标签是旧语言、高亮不动、点击不跳。目录用 MutationObserver 监听正文变化重新收集。
 - 可滚动的 grid 列表里放 `white-space: nowrap` 的长标签，grid 轨道会被撑到标签的 max-content 宽，行内其他元素被挤出并裁掉。用 `grid-template-columns: minmax(0, 1fr)` + 子项 `min-width: 0`。
 - 目录自动跟随高亮项时只滚目录本身（`list.scrollTo`），不要用 `scrollIntoView`，它会连带滚动整页。
+
+## 中文正文排版
+- 字体链是 Hanken 在前、思源黑体在后，中文里的 “ ” — … 会被 Hanken 渲染成窄的西文形状，贴着汉字很挤。中文文章用 unicode-range 的 `CJK Punct`（系统中文字体）先接管这几个标点。
+- 中文行距 1.8、字距 0.04em、段距约 1em，正文色比英文略深；开启 `text-autospace` 让中西文之间自动留空。

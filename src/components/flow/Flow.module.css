@@ -380,7 +380,26 @@ div.headSky {
    heading scale, quiet links. Overrides .prose only inside posts; other pages keep the column scale. */
 .article { --text: #3c3c3a; font-size: 17px; line-height: 1.7; }
 :global(html[data-scheme='dark']) .article { --text: #cfcfd4; }
-.article:lang(zh) { line-height: 1.85; letter-spacing: 0.01em; }
+/* in Chinese, curly quotes, dashes and ellipses take the full-width CJK form (system CJK font) */
+@font-face {
+  font-family: 'CJK Punct';
+  src: local('PingFang SC'), local('Microsoft YaHei'), local('Noto Sans CJK SC'), local('Source Han Sans SC');
+  unicode-range: U+2018-2019, U+201C-201D, U+2014, U+2026;
+}
+.article:lang(zh) { font-family: 'CJK Punct', var(--font-sans); }
+.article:lang(zh) {
+  /* CJK reads as dense even strokes: a touch darker, more tracking, taller paragraph gaps,
+     and automatic space where Chinese meets Latin/digits */
+  --text: #2f2f2d;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+}
+.article:lang(zh) p { margin-bottom: 1.05em; }
+.article:lang(zh) li { margin-bottom: 0.4em; }
+.article:lang(zh) code, .article:lang(zh) pre { letter-spacing: 0; }
+:global(html[data-scheme='dark']) .article:lang(zh) { --text: #d6d6db; }
 .article + .article { margin-top: 40px; }
 .article p { margin: 0 0 14px; }
 /* a list item that holds several paragraphs: same rhythm, slightly tighter */
