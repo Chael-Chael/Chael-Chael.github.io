@@ -1121,3 +1121,7 @@
 :global(html[data-scheme='dark']) .projectViewAll a { box-shadow: none; }
 :global(html:not([data-scheme="dark"])) .viewAll, :global(html:not([data-scheme="dark"])) .projectViewAll a { background: #000; }
 :global(html:not([data-scheme="dark"])) .viewAll:hover, :global(html:not([data-scheme="dark"])) .projectViewAll a:hover { background: #2a2a2a; }
+:global(html[data-scheme='dark']) .viewAll,
+:global(html[data-scheme='dark']) .projectViewAll a { color: #000; background: #fff; }
+:global(html[data-scheme='dark']) .viewAll:hover,
+:global(html[data-scheme='dark']) .projectViewAll a:hover { background: #e0e0e0; }
