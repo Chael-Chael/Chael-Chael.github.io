@@ -15,7 +15,7 @@ collaboration = "I am seeking research collaborations and internship opportuniti
 [[experiences]]
 organization = "USTC Ren Lab"
 role = "Member"
-period = "Sep 2027 - Jun 2030 (expected)"
+period = "2027.09 - 2030.06 (expected)"
 location = "Hefei & Shanghai, China"
 image = "/ascii-logo/USTC-wiki.svg"
 href = "https://www.ustc.edu.cn/"
@@ -28,7 +28,7 @@ tags = ["Agents", "World Models"]
 [[experiences]]
 organization = "University of Science and Technology of China"
 role = "Master's Student"
-period = "Sep 2027 - Jun 2030 (expected)"
+period = "2027.09 - 2030.06 (expected)"
 location = "Hefei & Shanghai, China"
 image = "/ascii-logo/USTC-wiki.svg"
 href = "https://www.ustc.edu.cn/"
@@ -41,7 +41,7 @@ tags = ["Master", "AGI Institute"]
 [[experiences]]
 organization = "MAIR Lab"
 role = "Research Intern"
-period = "Oct 2025 - Oct 2026"
+period = "2025.10 - 2026.10"
 location = "Wuhan, China"
 image = "/ascii-logo/MAIR_logo.png"
 href = "https://mair-lab-hust.github.io/"
@@ -55,7 +55,7 @@ tags = ["RL Post-training", "Diffusion", "Agentic Image Editing"]
 [[experiences]]
 organization = "Huazhong University of Science and Technology"
 role = "Undergraduate Student"
-period = "Sep 2023 - Jun 2027"
+period = "2023.09 - 2027.06"
 location = "Wuhan, China"
 image = "/ascii-logo/HUST.png"
 href = "https://www.hust.edu.cn/"

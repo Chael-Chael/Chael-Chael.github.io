@@ -13,13 +13,12 @@ export function Cover({ src, alt = '', vt, className, lazy = true }: {
   return <img className={`${styles.cover} ${className ?? ''}`} src={src} alt={alt} loading={lazy ? 'lazy' : undefined} {...vt} />;
 }
 
-/** A publication's thumbnail in the homepage list: its cover, with the date under it. */
+/** A publication's thumbnail in the homepage list: its cover. */
 export default function PublicationThumb({ item, vt }: { item: ShowcaseItem; vt?: Record<string, string | undefined> }): ReactNode {
   if (!item.image) return null;
   return (
     <span className={styles.publicationPreview}>
       <Cover src={item.image} vt={vt} />
-      <small>{item.date}</small>
     </span>
   );
 }

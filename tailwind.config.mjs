@@ -11,10 +11,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          'Styrene B',
-          ...defaultTheme.fontFamily.sans,
-        ],
+        sans: ['var(--font-sans)'],
         tiempos: ['var(--font-tiempos)', ...defaultTheme.fontFamily.serif],
         'tiempos-headline': ['var(--font-tiempos-headline)', ...defaultTheme.fontFamily.serif],
       },

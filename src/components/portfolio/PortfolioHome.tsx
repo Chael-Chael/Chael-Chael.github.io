@@ -5,9 +5,9 @@ import { cloneElement, useEffect, useMemo, useState, type ComponentProps } from 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GitHubCalendar } from 'react-github-calendar';
 import { Tooltip } from 'react-tooltip';
-import { FaEnvelope, FaGithub, FaGraduationCap, FaXTwitter } from 'react-icons/fa6';
+import { PiEnvelopeSimple, PiGithubLogo, PiGraduationCap, PiXLogo } from 'react-icons/pi';
 import { SiXiaohongshu } from 'react-icons/si';
-import { ArrowRight, ArrowUpRight, ChevronDown, X } from 'lucide-react';
+import { PiArrowRight as ArrowRight, PiArrowUpRight as ArrowUpRight, PiCaretDown as ChevronDown, PiX as X } from 'react-icons/pi';
 import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown';
 import type { Element, ElementContent, Root } from 'hast';
 import type { HomeFeaturedItem, ShowcaseHomeLocaleData } from '@/types/showcase';
@@ -188,7 +188,6 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <img className={styles.avatar} src={githubAvatar} alt={`${data.author.name} on GitHub`} />
               <div>
                 <h1>{data.author.name}</h1>
-                <p className={styles.profileStatus}><span>{profile.profile_line_1}</span><span>{profile.profile_line_2}</span></p>
               </div>
             </header>
 
@@ -197,16 +196,15 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <p className={styles.profileCollaboration}>{profile.collaboration.replace(/email me\.$/, '')}<a href={email}>email me</a>.</p>
 
               <div className={styles.socialPills}>
-                <a href={github} target="_blank" rel="noreferrer" aria-label={`GitHub: ${githubHandle}`}><FaGithub aria-hidden="true" /><span>{githubHandle}</span></a>
-                {scholar && <a href={scholar} target="_blank" rel="noreferrer" aria-label={`Google Scholar: ${data.author.name}`}><FaGraduationCap aria-hidden="true" /><span>{data.author.name}</span></a>}
-                <a href={email} aria-label={`Email: ${data.social.email}`}><FaEnvelope aria-hidden="true" /><span>{data.social.email}</span></a>
-                {x && xLabel && <a href={x} target="_blank" rel="noreferrer" aria-label={`X: ${xLabel}`}><FaXTwitter aria-hidden="true" /><span>{xLabel}</span></a>}
+                <a href={github} target="_blank" rel="noreferrer" aria-label={`GitHub: ${githubHandle}`}><PiGithubLogo aria-hidden="true" /><span>{githubHandle}</span></a>
+                {scholar && <a href={scholar} target="_blank" rel="noreferrer" aria-label={`Google Scholar: ${data.author.name}`}><PiGraduationCap aria-hidden="true" /><span>{data.author.name}</span></a>}
+                <a href={email} aria-label={`Email: ${data.social.email}`}><PiEnvelopeSimple aria-hidden="true" /><span>{data.social.email}</span></a>
+                {x && xLabel && <a href={x} target="_blank" rel="noreferrer" aria-label={`X: ${xLabel}`}><PiXLogo aria-hidden="true" /><span>{xLabel}</span></a>}
                 {xiaohongshu && xiaohongshuLabel && <a href={xiaohongshu} target="_blank" rel="noreferrer" aria-label={`小红书: ${xiaohongshuLabel}`}><SiXiaohongshu aria-hidden="true" /><span>{xiaohongshuLabel}</span></a>}
               </div>
 
               <div className={styles.commitHead}>
                 <strong>{githubHandle} on GitHub</strong>
-                <a href={github} target="_blank" rel="noreferrer">View profile <ArrowRight aria-hidden="true" /></a>
               </div>
               <div className={styles.contributionScroll}>
                 {mounted && <GitHubCalendar
@@ -218,7 +216,8 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                   blockMargin={2.5}
                   blockRadius={2}
                   fontSize={12}
-                  labels={{ totalCount: '{{count}} activities in {{year}}' }}
+                  showTotalCount={false}
+                  showColorLegend={false}
                   className={styles.githubCalendar}
                   renderBlock={(block, activity) => cloneElement(block, {
                     'data-tooltip-id': 'github-contribution-tooltip',
@@ -291,7 +290,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                       </span>
                       <span className={styles.projectDescription}>{item.description}</span>
                       <span className={styles.projectFooter}>
-                        <span className={styles.projectCta}>View Project <ArrowUpRight aria-hidden="true" /></span>
+                        
                         <em>{language}</em>
                       </span>
                     </span>
@@ -331,7 +330,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             <h2 className={styles.sectionTitle}>News</h2>
             <div className={styles.newsList}>
               {(news?.items ?? []).slice(0, 3).map((item) => <article className={styles.newsItem} id={item.id} key={item.id}>
-                <time dateTime={item.meta}>{item.meta}</time>
+                <time dateTime={item.meta}>{item.meta?.replace(/-/g, '.')}</time>
                 <p>{item.description || item.title}</p>
               </article>)}
               <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>

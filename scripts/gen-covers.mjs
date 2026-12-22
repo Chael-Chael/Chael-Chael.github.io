@@ -1,7 +1,7 @@
-// Generates flat 16:9 blog covers: a white page, the title in a grotesk at the top left, a small
-// mono label at the top right, and one line-art figure in black with a single orange accent.
+// Generates flat 16:9 blog covers: a white page, the
+// title and subtitle in Hanken Grotesk at the top left, and one line-art figure in black with a single orange accent.
 //
-//   content/blog/<slug>.toml   [cover] motif = "grid", title, subtitle, label, labels
+//   content/blog/<slug>.toml   [cover] motif = "grid", title, subtitle, labels
 //   -> public/images/blog/<slug>/cover.svg
 //
 // Motifs: bars | surface | scatter | tree | blocks | grid. Output is deterministic. Runs before dev/build.
@@ -13,10 +13,9 @@ const ROOT = process.cwd();
 const W = 1600, H = 900;
 const INK = '#141414', MUTED = '#8a8a86', LINE = '#d9d8d2', PAGE = '#ffffff', ACCENT = '#ff5a1f';
 
-// Space Grotesk is embedded: an SVG loaded through <img> cannot fetch web fonts.
-const SG = fs.readFileSync(path.join(ROOT, 'public', 'fonts', 'space-grotesk', 'SpaceGrotesk-Latin.woff2')).toString('base64');
-const SANS = "SG, 'Helvetica Neue', Arial, sans-serif";
-const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+// Hanken Grotesk is embedded: an SVG loaded through <img> cannot fetch web fonts.
+const FONT = fs.readFileSync(path.join(ROOT, 'public', 'fonts', 'hanken', 'HankenGrotesk-Latin.woff2')).toString('base64');
+const SANS = "HG, 'Helvetica Neue', Arial, sans-serif";
 
 // ---------- helpers ----------
 const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -115,7 +114,6 @@ const MOTIFS = {
     labels.forEach((label, i) => {
       const bx = x + i * (bw + gap), on = i === hot;
       out.push(`<rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="14" fill="${on ? ACCENT : '#fff'}" stroke="${INK}" stroke-width="2.5"/>`);
-      out.push(`<text x="${f(bx + 24)}" y="${f(by + 38)}" font-family="${MONO}" font-size="20" letter-spacing="2" fill="${on ? '#fff' : MUTED}">${String(i + 1).padStart(2, '0')}</text>`);
       out.push(`<text x="${f(bx + 24)}" y="${f(by + bh - 28)}" font-family="${SANS}" font-weight="600" font-size="34" fill="${on ? '#fff' : INK}">${esc(label)}</text>`);
       if (i < n - 1) out.push(`<line x1="${f(bx + bw + 8)}" y1="${f(by + bh / 2)}" x2="${f(bx + bw + gap - 8)}" y2="${f(by + bh / 2)}" stroke="${INK}" stroke-width="2.5" marker-end="url(#ar)"/>`);
       const kids = 2 + Math.floor(r() * 3), ky = by + bh + 70;
@@ -148,12 +146,11 @@ function cover(id, c) {
   const motif = MOTIFS[c.motif] ? c.motif : Object.keys(MOTIFS)[hash(id) % 6];
   const r = rng(hash(`${id}#${c.seed ?? 0}`)), pad = 110;
   const head = [
-    `<text x="${pad}" y="${pad + 64}" font-family="${SANS}" font-weight="600" font-size="88" letter-spacing="-2" fill="${INK}">${esc(c.title)}</text>`,
+    `<text x="${pad}" y="${pad + 64}" font-family="${SANS}" font-weight="600" font-size="88" letter-spacing="-1" fill="${INK}">${esc(c.title)}</text>`,
     c.subtitle ? `<text x="${pad}" y="${pad + 134}" font-family="${SANS}" font-weight="400" font-size="44" letter-spacing="-0.5" fill="${MUTED}">${esc(c.subtitle)}</text>` : '',
-    c.label ? `<text x="${W - pad}" y="${pad + 20}" text-anchor="end" font-family="${MONO}" font-size="24" letter-spacing="4" fill="${MUTED}">${esc(c.label.toUpperCase())}</text>` : '',
   ].join('');
   const art = MOTIFS[motif](r, { x: pad, y: 340, w: W - pad * 2, h: H - 340 - 90 }, { ...c, id });
-  return { motif, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><style>@font-face{font-family:'SG';font-weight:300 700;src:url(data:font/woff2;base64,${SG}) format('woff2');}</style></defs><rect width="${W}" height="${H}" fill="${PAGE}"/>${head}${art}</svg>` };
+  return { motif, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><style>@font-face{font-family:'HG';font-weight:100 900;src:url(data:font/woff2;base64,${FONT}) format('woff2');}</style></defs><rect width="${W}" height="${H}" fill="${PAGE}"/>${head}${art}</svg>` };
 }
 
 function write(dir, id, cfg, tag) {
@@ -176,7 +173,7 @@ for (const top of fs.readdirSync(ROOT).filter((d) => d === 'content' || d.starts
       if (!meta.cover || typeof meta.cover !== 'object') continue;
       done.add(slug);
       const c = meta.cover;
-      write(path.join(ROOT, 'public', 'images', 'blog', slug), slug, { motif: c.motif, title: c.title || slug, subtitle: c.subtitle, label: c.label ?? String(meta.date ?? '').slice(0, 7).replace('-', '.'), labels: c.labels, seed: c.seed }, 'blog');
+      write(path.join(ROOT, 'public', 'images', 'blog', slug), slug, { motif: c.motif, title: c.title || slug, subtitle: c.subtitle, labels: c.labels, seed: c.seed }, 'blog');
     }
   }
 }

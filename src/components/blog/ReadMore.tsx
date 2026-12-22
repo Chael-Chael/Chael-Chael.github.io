@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { PiArrowRight as ArrowRight } from 'react-icons/pi';
 import type { RelatedEntry } from '@/types/blog';
 import styles from './ReadMore.module.css';
 

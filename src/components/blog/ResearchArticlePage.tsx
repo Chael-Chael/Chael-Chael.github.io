@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FlaskConical, NotebookPen } from 'lucide-react';
+import { PiFlask as FlaskConical, PiNotePencil as NotebookPen } from 'react-icons/pi';
 import type { BlogPost } from '@/types/blog';
 import FlowShell, { FlowFooter, FlowMarkdown, FlowSection } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';

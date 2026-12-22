@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Code2, FlaskConical, NotebookPen } from 'lucide-react';
+import { PiArrowRight as ArrowRight, PiArrowUpRight as ArrowUpRight, PiBookOpen as BookOpen, PiCalendarBlank as CalendarDays, PiCode as Code2, PiFlask as FlaskConical, PiNotePencil as NotebookPen } from 'react-icons/pi';
 import type { ShowcaseItem } from '@/types/showcase';
 import FlowShell, { FlowSection, vtAttr } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';

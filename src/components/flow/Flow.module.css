@@ -344,7 +344,7 @@ div.headSky {
 .prose details { margin: -6px 0 16px; border-top: 0 none; }
 .prose details > summary { display: flex; align-items: center; gap: 6px; padding: 8px 0; color: var(--fg-muted); font-size: var(--type-caption); font-weight: 600; cursor: pointer; list-style: none; }
 .prose details > summary::-webkit-details-marker { display: none; }
-.prose details > summary::before { content: '+'; width: 1em; font-family: ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+.prose details > summary::before { content: '+'; width: 1em; text-align: center; }
 .prose details[open] > summary::before { content: '−'; }
 .prose details > summary:hover { color: var(--title); }
 .prose details > :not(summary) { font-size: var(--type-caption); }
@@ -382,7 +382,7 @@ div.headSky {
 /* takeaways up front */
 .takeaways { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: tk; }
 .takeaways li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; color: var(--title); font-size: var(--type-body); line-height: 1.55; counter-increment: tk; }
-.takeaways li::before { content: counter(tk); color: var(--fg-muted); font: 600 var(--type-caption) ui-monospace, Menlo, Consolas, monospace; padding-top: 2px; }
+.takeaways li::before { content: counter(tk); color: var(--fg-muted); font-size: var(--type-caption); font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .prose .inlineLogo { display: inline-block; height: 1em; vertical-align: -0.15em; }
 
 .prose table { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: var(--type-body); }

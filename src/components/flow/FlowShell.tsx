@@ -8,18 +8,8 @@ import rehypeKatex from 'rehype-katex';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
-import {
-  ArrowLeft,
-  Award,
-  BookOpen,
-  BriefcaseBusiness,
-  FileText,
-  GraduationCap,
-  Hash,
-  Lightbulb,
-  type LucideIcon,
-  Wrench,
-} from 'lucide-react';
+import { PiArrowLeft as ArrowLeft, PiMedal as Award, PiBookOpen as BookOpen, PiBriefcase as BriefcaseBusiness, PiFileText as FileText, PiGraduationCap as GraduationCap, PiHash as Hash, PiLightbulb as Lightbulb, PiWrench as Wrench } from 'react-icons/pi';
+import type { IconType } from 'react-icons';
 import { slugifyHeading } from '@/lib/heading';
 import { vtKey } from '@/lib/viewTransition';
 import home from '@/components/portfolio/PortfolioHome.module.css';
@@ -43,7 +33,7 @@ interface FlowShellProps {
   lead?: ReactNode;
   intro?: ReactNode;
   title: string;
-  icon: LucideIcon;
+  icon: IconType;
   back?: { href: string; label: string };
   /** Small note at the end of the head: a count, a date. */
   aside?: ReactNode;
@@ -143,7 +133,7 @@ function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null>
 
 interface FlowSectionProps {
   title?: string;
-  icon?: LucideIcon;
+  icon?: IconType;
   id?: string;
   count?: ReactNode;
   flush?: boolean;
@@ -317,7 +307,7 @@ export function splitMarkdownSections(content: string): MarkdownPart[] {
   return parts.filter((part) => part.title || part.body.trim());
 }
 
-const SECTION_ICONS: Array<[RegExp, LucideIcon]> = [
+const SECTION_ICONS: Array<[RegExp, IconType]> = [
   [/educat|school|degree/i, GraduationCap],
   [/experience|work|intern|employ/i, BriefcaseBusiness],
   [/skill|tool|stack/i, Wrench],
@@ -327,7 +317,7 @@ const SECTION_ICONS: Array<[RegExp, LucideIcon]> = [
   [/why|idea|interest|research/i, Lightbulb],
 ];
 
-export function iconForHeading(title: string): LucideIcon {
+export function iconForHeading(title: string): IconType {
   return SECTION_ICONS.find(([pattern]) => pattern.test(title))?.[1] ?? Hash;
 }
 

@@ -48,20 +48,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&display=swap" />
-        <link
-          rel="preload"
-          as="font"
-          type="font/otf"
-          href="/fonts/custom/StyreneB-Regular.otf"
-          crossOrigin=""
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/otf"
-          href="/fonts/Copernicus/OTF/CopernicusTrial-Book.otf"
-          crossOrigin=""
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `

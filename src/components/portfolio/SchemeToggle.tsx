@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { PiMonitor as Monitor, PiMoon as Moon, PiSun as Sun } from 'react-icons/pi';
 import styles from './PortfolioHome.module.css';
 
 export type Scheme = 'light' | 'dark';

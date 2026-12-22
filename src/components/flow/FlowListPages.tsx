@@ -1,17 +1,18 @@
 'use client';
 
-import { Award, FileText, HandHeart, LayoutList, type LucideIcon } from 'lucide-react';
+import { PiMedal as Award, PiFileText as FileText, PiHandHeart as HandHeart, PiListBullets as LayoutList } from 'react-icons/pi';
+import type { IconType } from 'react-icons';
 import type { CardItem } from '@/types/page';
 import FlowShell, { FlowSection, MarkdownSections, vtAttr } from './FlowShell';
 import styles from './Flow.module.css';
 
-const PAGE_ICONS: Array<[RegExp, LucideIcon]> = [
+const PAGE_ICONS: Array<[RegExp, IconType]> = [
   [/award|honou?r/i, Award],
   [/service/i, HandHeart],
   [/cv|resume|curriculum/i, FileText],
 ];
 
-function iconFor(title: string): LucideIcon {
+function iconFor(title: string): IconType {
   return PAGE_ICONS.find(([pattern]) => pattern.test(title))?.[1] ?? LayoutList;
 }
 

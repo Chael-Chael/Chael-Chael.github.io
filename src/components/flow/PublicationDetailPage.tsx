@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, BookOpen, Check, Copy, FileText, Image as ImageIcon, Info, Quote, X } from 'lucide-react';
+import { PiArrowUpRight as ArrowUpRight, PiBookOpen as BookOpen, PiCheck as Check, PiCopy as Copy, PiFileText as FileText, PiImage as ImageIcon, PiInfo as Info, PiQuotes as Quote, PiX as X } from 'react-icons/pi';
 import type { Publication } from '@/types/publication';
 import type { DetailLink, DetailPair } from '@/types/showcase';
 import home from '@/components/portfolio/PortfolioHome.module.css';
