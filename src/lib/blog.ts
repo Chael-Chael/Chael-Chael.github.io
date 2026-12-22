@@ -16,9 +16,11 @@ export type Collection = 'blog' | 'experiments';
 const LANGS = ['en', 'zh'] as const;
 const LANG_SUFFIX = /\.[a-z]{2}\.toml$/;
 
-/** A post with a [cover] table uses the generated cover from scripts/gen-covers.mjs. */
+/** A post with a [cover] table uses `cover.image` if set, else the generated cover from scripts/gen-covers.mjs. */
 function withCover<T extends BlogPostMeta>(meta: T): T {
-  return meta.cover ? { ...meta, image: `/images/blog/${meta.slug}/cover.svg` } : meta;
+  if (!meta.cover) return meta;
+  const image = meta.cover !== true && meta.cover.image ? meta.cover.image : `/images/blog/${meta.slug}/cover.svg`;
+  return { ...meta, image };
 }
 
 function blogDir(collection: Collection = 'blog') {

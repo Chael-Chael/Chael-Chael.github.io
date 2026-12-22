@@ -9,7 +9,7 @@ export interface BlogPostMeta {
   language?: string;
   /** Conclusions shown before the body, 1-5 lines. */
   takeaways?: string[];
-  /** Generated Mono Dither cover (scripts/gen-covers.mjs). When set, it replaces `image`. */
+  /** Flat cover (scripts/gen-covers.mjs, or `cover.image`). When set, it replaces `image`. */
   cover?: BlogCover | true;
   /** Pages this one links to as "Read more" cards: "/experiments/<slug>" or "/blog/<slug>". */
   related?: string[];
@@ -27,15 +27,13 @@ export interface RelatedEntry {
 }
 
 export interface BlogCover {
-  shape?: 'beam' | 'trails' | 'flare' | 'horizon';
-  color?: string;
+  motif?: 'bars' | 'surface' | 'scatter' | 'tree' | 'blocks' | 'grid';
+  title?: string;
+  subtitle?: string;
+  labels?: string[];
   seed?: number;
-  /** Big serif word on the cover, default: first English word of the title + "." */
-  word?: string;
-  /** Corner date, default: post date as M.DD */
-  date?: string;
-  /** Bottom-right small text, default: first two tags (use \n for two lines) */
-  caption?: string;
+  /** A hand-made cover under public/ (e.g. an animated gif); it replaces the generated svg. */
+  image?: string;
 }
 
 /** One language of a post: `<slug>.<lang>.md` (+ optional `<slug>.<lang>.toml` overriding title/excerpt/takeaways). */

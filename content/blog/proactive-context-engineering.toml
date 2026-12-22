@@ -7,6 +7,7 @@ author = "Chenyu Zhu"
 language = "zh"
 
 [cover]
+image = "/images/blog/proactive-context-engineering/cover.gif"   # scripts/gen-pce-cover.py
 motif = "blocks"
 title = "Proactive Context"
 subtitle = "propagation between agents"
