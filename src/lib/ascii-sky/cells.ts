@@ -218,9 +218,10 @@ const palette = (...colours: string[]): Rgb[] => colours.map(hex);
 export const THEMES: Record<SkyTheme, ThemeStyle> = {
   light: {
     inside: codes(" .:;o8%@"),
-    tile: palette("#ffffff", "#f5f8fc", "#ebf1f8", "#dfe8f2"),
-    glyph: palette("#b8cee0", "#a0bbd3", "#8aa8c6", "#7496b9"),
-    edge: palette("#b8cee0", "#a0bbd3", "#8aa8c6", "#7496b9"),
+    // muted to 40% chroma so the sky stays out of the way of the copy in daylight
+    tile: palette("#ffffff", "#f7f8f9", "#eef1f3", "#e4e7eb"),
+    glyph: palette("#c3ccd3", "#aeb9c2", "#99a5b1", "#8693a1"),
+    edge: palette("#c3ccd3", "#aeb9c2", "#99a5b1", "#8693a1"),
     wash: { thin: 0.2, dense: 0.5 },
     smallestCloud: 0,
     clouds: true,
