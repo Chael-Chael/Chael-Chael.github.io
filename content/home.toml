@@ -84,13 +84,6 @@ title = "Agent Tools & Applications"
 description = "Building interesting tools and applications on top of today's models."
 
 # 首页 Blog 区块和右侧画廊共同使用的精选文章。
-[featured_blog]
-id = "llama3-tech-report"
-title = "Notes on the Llama 3 Technical Report"
-href = "/blog/llama3-tech-report"
-image = "/images/blog/llama3-tech-report/banner.png"
-meta = "2025.09 / Llama 3"
-external = false
 
 # 右侧画廊的固定内容；论文和开源项目会自动追加在后面。
 [[gallery]]

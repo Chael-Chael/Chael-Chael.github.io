@@ -6,7 +6,7 @@ import { ArrowUpRight, BookOpen, Check, Copy, FileText, Image as ImageIcon, Info
 import type { Publication } from '@/types/publication';
 import type { DetailLink, DetailPair } from '@/types/showcase';
 import home from '@/components/portfolio/PortfolioHome.module.css';
-import { Book } from '@/components/portfolio/PublicationThumb';
+import { Cover } from '@/components/portfolio/PublicationThumb';
 import FlowShell, { FlowMarkdown, FlowSection } from './FlowShell';
 import styles from './Flow.module.css';
 
@@ -101,7 +101,7 @@ export default function PublicationDetailPage({ publication, coverKey, venue, co
       <FlowSection>
         {book?.image ? (
           <div className={styles.bookHead}>
-            <Book cover={book.image} page={book.page} alt={publication.title} vt={{ 'data-vt': coverKey }} className={styles.detailBook} lazy={false} />
+            <Cover src={book.image} alt={publication.title} vt={{ 'data-vt': coverKey }} className={styles.detailBook} lazy={false} />
             <div className={styles.detailHead}>{info}</div>
           </div>
         ) : (

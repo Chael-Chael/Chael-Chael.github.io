@@ -17,11 +17,13 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 性能：引擎会在画布离开视口或标签页隐藏时停掉 rAF，DPR 有上限，平静时降帧；`--sky-faint` 以下的行隔帧绘制。所以 `--sky-faint` 要设在天空已经淡掉的高度（现在是 160px）。
 - 在 `PortfolioHome.module.css` 里加新类名之前，先 grep 一下有没有重名。hero 链接的颜色效果（`sky` / `mint` / `butter` …）就是按 `styles[effect]` 取的类名，当初我把天空容器也叫 `.sky`，结果 `[blog](/blog "sky")` 被套上了绝对定位和 693px 高度，跑到了 hero 左上角。现在天空容器叫 `.skyBackdrop`。
 
-## 论文封面（书本样式）
+## 封面（扁平，2026-12 改版）
 
-- 论文到列表项的映射原来有两份：首页用的是 `src/lib/showcase.ts`，`/publications` 页面用的是 `DynamicPageClient.tsx` 里的 `publicationToShowcaseItem`。之前只改了一份，`/publications` 就一直显示旧图。现在两处都调用 `src/lib/publicationImages.ts`，以后改封面路径只改这一个文件。
-- `PortfolioHome.module.css` 后面有一条旧规则 `.publicationPreview img { width:105px; height:140px }`，会把写在它前面的新尺寸覆盖掉，封面被裁成了 72×140。书本相关的 CSS 必须写在这条规则之后。改完要截图核对实际渲染尺寸。
-- 封面 SVG 由 `scripts/gen-paper-covers.mjs` 生成，`predev` 和 `prebuild` 时会自动重跑。字体以 base64 内嵌，所以每个文件有 160–340KB。图片设置了 `loading="lazy"`；论文多了以后要考虑改成栅格化的 webp。
+- 书本、软件盒子、精装书这类拟物封面已整体删除，用户明确否决，不要再加阴影、书脊、反光之类的装饰。现在所有封面都走 `PublicationThumb.tsx` 里的 `Cover` 组件（`.cover`：圆角 8px，1px 淡描边，白底）。
+- 论文：直接用论文首页（bib 里的 `first_page`），竖版 3:4。项目：用 `open-source.toml` 里的 `image`（用户上传的 logo/banner）。只有博客用生成的封面。
+- 博客封面由 `scripts/gen-covers.mjs` 生成（在 toml 里写 `[cover]` 表），风格参考 Wenhao Chai 的博客：纯白底（不要米黄）、黑色 grotesk 标题、等宽小标签、黑色线稿配一种橙色强调。中文标题要在 `[cover] title` 里另写一个英文短标题，因为嵌入的 Space Grotesk 没有中文字形。
+- 论文到列表项的映射仍然有两份（`src/lib/showcase.ts` 和 `DynamicPageClient.tsx`），都调用 `src/lib/publicationImages.ts`，改封面来源只改这一个文件。
+- `.workRow > img` 有一条旧规则把图片固定成 94×68，博客行的封面要单独覆盖 `width:100%; height:auto`。
 
 ## 论文详情页
 
@@ -29,10 +31,9 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 详情页的共享元素（`data-vt`）必须和列表缩略图是同一张图、同一个比例，否则点开时的放大动画会从竖版书封变成横版配图，看起来是坏的。
 - `tldr` / `stats` / `figure_caption` 都写在 bib 里（`stats={值 | 说明; 值 | 说明}`），而且只用论文里真实存在的数字。
 
-## 开源项目盒子
+## 开源项目卡片
 
 - `DynamicPageClient.tsx` 的 `cardToShowcaseItem` 和 `src/lib/showcase.ts` 的 `cardToItem` 又是两份映射。`accent` 只加在后者，`/open-source` 页面上书脊颜色就一直不生效。卡片新增字段时两处都要加。
-- 盒子封面不另做风格，直接复用论文封面的 STYLES（在 `open-source.toml` 里写 `box = "beams"` 等字段），只是按 400×500 画布绘制，尺寸由 `k = W / PW` 缩放。蒸汽波、霓虹之类的另起风格，和书本放在一起显得廉价，已被否决。
 - 卡片交换动效用 `z-index` 过渡加延迟（`z-index 0s linear 220ms`）：先移开，再在中途换层级。
 
 ## 验证方式
@@ -42,7 +43,7 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 
 ## 子页面外壳（FlowShell）
 
-- 子页面统一用 FlowShell：页头只出现一次，左栏目录 FlowRail 会自动收集带 `id` 的 `h2`（FlowSection 没传 `id` 时按标题自动生成）。标题区块少于 2 个时不显示左栏。博客文章传 `rail={false}`，因为它有自己的 ArticleScale。
+- 子页面统一用 FlowShell：页头只出现一次，左栏目录 FlowRail（窄于 1140px 时整个隐藏，不再变成横排胶囊）会自动收集带 `id` 的 `h2`（FlowSection 没传 `id` 时按标题自动生成）。标题区块少于 2 个时不显示左栏。博客文章传 `rail={false}`，因为它有自己的 ArticleScale。
 - 页面的滚动容器是 `[data-scroll-root]`，不是 window。滚动监听和"当前区块"的计算都要挂在这个容器上。
 - Orca 内置浏览器在后台时 rAF、scroll 事件和 CSS 动画都暂停，而且 `orca viewport` 改不了布局宽度。在里面测不出滚动联动和窄屏效果，要改用无头 Edge：`msedge --headless=new --window-size=W,H --virtual-time-budget=8000 --screenshot=...`。无头 Edge 的窗口最小宽度约 500px，比这更窄时截图会被裁掉，看起来像溢出。
 - 时间线（News / Awards / Services）按年份分组。如果一组条目只有年份、没有月份，就隐藏日期列，避免留出一列空白。
@@ -73,3 +74,7 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 ## 博客外链图片
 
 - Llama 3 那篇有 11 张图原来外链 51cto（还有 GitHub raw、microsoft.com）。51cto 对非浏览器请求返回 567，图片加载失败时，文章里的 figure 只剩一条带边框的空框，看起来像一条分隔线。现在都下载到 `public/images/blog/<slug>/remote/`，大图转成 webp 并缩到 2000px 宽以内。以后文章里不要外链图片，搬进仓库再引用。
+
+## 经历 logo 框
+
+- logo 原来是双框（外框加一层 `::after` 内框），已改成单框，不要再加内框。

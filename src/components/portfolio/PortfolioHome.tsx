@@ -111,7 +111,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const openSource = data.sections.find((section) => section.id === 'open-source');
   const blogs = data.sections.find((section) => section.id === 'blog');
   const news = data.sections.find((section) => section.id === 'news');
-  const { hero, profile, experiences, limits, featured_blog: featuredBlog } = data.home;
+  const { hero, profile, experiences, limits } = data.home;
 
   const [scheme, setScheme] = useState<Scheme>('light');
 
@@ -260,11 +260,18 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
           <section className={styles.flowSection}>
             <h2 className={styles.sectionTitle} data-vt="blog">Blogs</h2>
             <div className={styles.workList}>
-              <Link className={`${styles.workRow} ${styles.coverRow}`} href={featuredBlog.href}>
-                <NoteCover src={featuredBlog.image} vt={featuredBlog.href.startsWith('/blog/') ? vtKey(featuredBlog.href) : undefined} />
-                <span className={styles.workCopy}><strong>{featuredBlog.title}</strong><small>{featuredBlog.meta}</small></span>
-                <ArrowRight aria-hidden="true" />
-              </Link>
+              {(blogs?.items ?? []).slice(0, 3).map((item, index) => index === 0 ? (
+                <Link className={styles.featureNote} href={item.href} key={item.id}>
+                  {item.image && <NoteCover src={item.image} vt={vtKey(item.href)} />}
+                  <span className={styles.featureCopy}><strong>{item.title}</strong>{item.description && <span>{item.description}</span>}{item.meta && <small>{item.meta}</small>}</span>
+                </Link>
+              ) : (
+                <Link className={`${styles.workRow} ${styles.coverRow}`} href={item.href} key={item.id}>
+                  {item.image ? <NoteCover src={item.image} vt={vtKey(item.href)} /> : <span />}
+                  <span className={styles.workCopy}><strong>{item.title}</strong>{item.meta && <small>{item.meta}</small>}</span>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              ))}
               <Link className={styles.viewAll} href={blogs?.href || '/blog'}>View all blogs <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>

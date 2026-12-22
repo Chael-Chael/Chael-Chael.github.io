@@ -1,15 +1,12 @@
-title = "圈与圈之间该传什么：把注意力取代 RNN 的那一步，搬到深度方向上"
+title = "循环 Transformer 在深度上重造了 RNN，注意力再救它一次"
 date = "2026-12-02"
-excerpt = "在序列方向上，可查询的 KV 注意力取代了 RNN 的单一状态。循环 Transformer 圈与圈之间只靠一条残差流传递，在深度方向上又造出了同一个瓶颈。这篇文章梳理深度方向的“注意力”有哪些做法，分析 MoLT 的圈间 KV 为什么能让每个词只走一遍网络，并用几个玩具实验检验这些机理。"
+excerpt = "注意力用可查询的 KV 取代了 RNN 的单一状态，循环 Transformer 却在深度上重造了这个瓶颈，而圈间传 KV 能用同样的办法把它拆掉。"
+image = "/images/blog/loop-kv-memory/collage.webp"
 tags = ["Architecture", "Looped Transformer", "Attention", "Paper Reading"]
 author = "Chenyu Zhu"
 language = "zh"
-takeaways = [
-  "TAKEAWAYS_PENDING",
-]
 
-# Generated cover. shape: beam | trails | flare | horizon.
 [cover]
-shape = "trails"
-word = "loop KV."
-caption = "Architecture\nReview + Toy Experiments"
+motif = "grid"
+title = "Loop KV Memory"
+subtitle = "attention across depth"

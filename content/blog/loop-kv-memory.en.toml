@@ -1,0 +1,2 @@
+title = "Looped Transformers Reinvented the RNN. Attention Fixes It Again."
+excerpt = "Attention replaced the RNN's single state with queryable KV; looped Transformers rebuilt that bottleneck in depth, and passing KV between loops removes it the same way."

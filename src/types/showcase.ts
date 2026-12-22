@@ -78,7 +78,6 @@ export interface HomeContentConfig {
     title: string;
     description: string;
   }>;
-  featured_blog: HomeFeaturedItem;
   gallery: HomeFeaturedItem[];
 }
 

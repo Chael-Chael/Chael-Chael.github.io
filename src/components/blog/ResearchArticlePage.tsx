@@ -46,11 +46,6 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
 }
 
-function shortDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-}
 
 export default function ResearchArticlePage({ post: base, kind = 'blog' }: ResearchArticlePageProps) {
   const isExp = kind === 'experiment';
@@ -84,21 +79,15 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
       title={isExp ? 'Experiments' : 'Blogs'}
       icon={isExp ? FlaskConical : NotebookPen}
       back={{ href: '/blog', label: 'All notes' }}
-      aside={isExp ? `${shortDate(post.date)} – ${post.end ? shortDate(post.end) : 'now'}` : shortDate(post.date)}
       barKey={section}
     >
       <FlowSection>
         <div className={flow.detailHead}>
-          <div className={flow.articleHead}>
-            <p className={flow.articleTitle} role="heading" aria-level={1}>{post.title}</p>
-            {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
-          </div>
-          <div className={flow.byline}>
-            <img src="/avatar.png" alt="" />
-            <strong>{post.author || 'Chenyu Zhu'}</strong>
-            <span>·</span>
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-            {isExp && <span>– {post.end ? formatDate(post.end) : (zh ? '至今' : 'now')}</span>}
+          <div className={flow.articleTop}>
+            <time dateTime={post.date}>
+              {formatDate(post.date)}
+              {isExp && <> – {post.end ? formatDate(post.end) : (zh ? '至今' : 'now')}</>}
+            </time>
             {isExp && post.status && <span className={flow.statusTag}>{statusLabel(post.status, zh)}</span>}
             {versions.length > 1 && (
               <div className={flow.langSwitch} role="group" aria-label="Language">
@@ -110,7 +99,14 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
               </div>
             )}
           </div>
-          {post.tags && post.tags.length > 0 && <div className={flow.tagList}>{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+          <div className={flow.articleHead}>
+            <p className={flow.articleTitle} role="heading" aria-level={1}>{post.title}</p>
+            {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
+          </div>
+          <div className={flow.byline}>
+            <img src="/avatar.png" alt="" />
+            <span>{zh ? '作者' : 'By'} <strong>{post.author || 'Chenyu Zhu'}</strong></span>
+          </div>
           {post.image && <img className={`${flow.cover} ${flow.articleCover}`} src={post.image} alt="" data-vt={`${section}:${post.slug}`} />}
         </div>
         {related.map((entry) => <ReadMoreCard key={entry.href} entry={entry} lang={post.language ?? 'en'} />)}

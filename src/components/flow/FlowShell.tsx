@@ -76,7 +76,6 @@ export default function FlowShell({ lead, intro, title, back = { href: '/', labe
             </Link>
             <h1 className={styles.headTitle} data-vt={barKey}>
               <strong>{lead ?? title}</strong>
-              {lead && intro && <> {intro}</>}
             </h1>
             {aside && <span className={styles.headAside}>{aside}</span>}
           </header>
@@ -207,9 +206,13 @@ function remarkLinesToParagraphs() {
   };
 }
 
-/** Numbers an article's sections: `##` → 1, 2 …; `###` → 1.1, 1.2 … (none before the first `##`). */
+/** Numbers an article's sections: `##` → 1, 2 …; `###` → 1.1, 1.2 … (none before the first `##`).
+ *  Skipped when the author already numbered the headings ("## 1. Intro"), so the two never stack. */
 function remarkSectionNumbers() {
   return (tree: MdRoot) => {
+    const leadText = (h: Heading) => { const first = h.children[0]; return first?.type === 'text' ? first.value : ''; };
+    const manual = tree.children.some((n) => n.type === 'heading' && (n as Heading).depth <= 3 && /^\d+(\.\d+)*\.?\s/.test(leadText(n as Heading)));
+    if (manual) return;
     let major = 0;
     let minor = 0;
     for (const node of tree.children) {

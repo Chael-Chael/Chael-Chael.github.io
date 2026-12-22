@@ -297,13 +297,6 @@ export function getShowcaseHomeData(locale?: string): ShowcaseHomeLocaleData {
     .map((target) => buildHomeSection(target, locale))
     .filter((item): item is ShowcaseSection => Boolean(item));
 
-  // featured_blog only names the post; title, cover and meta come from the post itself so they never drift.
-  const featuredPost = home.featured_blog && getAllPosts(locale).find((post) => post.slug === home.featured_blog.id);
-  if (featuredPost) {
-    const item = blogToItem(featuredPost);
-    home.featured_blog = { ...home.featured_blog, title: item.title, href: item.href, image: item.image ?? home.featured_blog.image, meta: item.meta };
-  }
-
   return {
     author: config.author,
     social: config.social,

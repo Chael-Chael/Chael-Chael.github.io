@@ -53,7 +53,7 @@ export function CardListPage({ title, description, items, barKey }: CardListPage
   }
 
   return (
-    <FlowShell lead={`${title}.`} intro={description} title={title} icon={iconFor(title)} aside={count} barKey={barKey}>
+    <FlowShell lead={title} intro={description} title={title} icon={iconFor(title)} aside={count} barKey={barKey}>
       {Array.from(years.entries()).sort(([a], [b]) => b.localeCompare(a)).map(([year, group], groupIndex) => (
         <FlowSection key={year} title={year} count={group.length}>
           <ol className={`${styles.timeline} ${group.some((entry) => entry.label) ? '' : styles.undated}`}>
@@ -92,7 +92,7 @@ interface TextFlowPageProps {
 /** Markdown pages (the CV): every `##` heading opens a titled band of the column. */
 export function TextFlowPage({ title, description, content, barKey }: TextFlowPageProps) {
   return (
-    <FlowShell lead={`${title}.`} intro={description} title={title} icon={iconFor(title)} barKey={barKey}>
+    <FlowShell lead={title} intro={description} title={title} icon={iconFor(title)} barKey={barKey}>
       <MarkdownSections content={content} />
     </FlowShell>
   );

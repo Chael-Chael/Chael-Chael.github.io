@@ -7,7 +7,7 @@ import type { ShowcaseItem } from '@/types/showcase';
 import FlowShell, { FlowSection, vtAttr } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import homeStyles from './PortfolioHome.module.css';
-import { Book } from './PublicationThumb';
+import { Cover } from './PublicationThumb';
 import ProjectBox from './ProjectBox';
 import NoteCover from './NoteCover';
 
@@ -35,9 +35,9 @@ function ShelfBook({ item }: { item: ShowcaseItem }) {
   return (
     <Link className={homeStyles.shelfBook} href={item.href} title={item.title}>
       {item.image ? (
-        <Book cover={item.image} page={item.page} vt={vtAttr(item.href)} />
+        <Cover src={item.image} vt={vtAttr(item.href)} />
       ) : (
-        <span className={`${homeStyles.publicationBook} ${homeStyles.plainBook}`} {...vtAttr(item.href)}><span>{name}</span></span>
+        <span className={`${homeStyles.cover} ${homeStyles.plainCover}`} {...vtAttr(item.href)}>{name}</span>
       )}
       <strong>{subtitle ? name : item.title}</strong>
       {subtitle && <span className={homeStyles.shelfSubtitle}>{subtitle}</span>}
@@ -85,7 +85,7 @@ export default function PortfolioIndexPage({ title, description, variant, items 
   const count = `${items.length} ${items.length === 1 ? config.noun[0] : config.noun[1]}`;
 
   return (
-    <FlowShell lead={`${title}.`} intro={description} title={config.bar} icon={config.icon} aside={count} barKey={config.key}>
+    <FlowShell lead={title} intro={description} title={config.bar} icon={config.icon} aside={count} barKey={config.key}>
       {variant === 'projects' && (
         <section className={`${homeStyles.flowSection} ${homeStyles.projectsSection}`}>
           <div className={homeStyles.projectGrid}>

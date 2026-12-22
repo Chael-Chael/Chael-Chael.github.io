@@ -74,16 +74,12 @@
 }
 .rail a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail a small { font-size: 12px; font-variant-numeric: tabular-nums; }
-.rail a:hover { color: var(--title); background: var(--muted-bg); }
-.rail a[aria-current] { color: var(--title); font-weight: 600; background: var(--muted-bg); }
+.rail a:hover { color: var(--title); }
+.rail a[aria-current] { color: var(--title); font-weight: 600; }
 
+/* narrow screens: no table of contents (the left rail only shows when there is room for it) */
 @media (max-width: 1139px) {
-  .rail { position: relative; top: auto; height: auto; padding: 10px 12px; }
-  .rail::after { content: ''; position: absolute; bottom: 0; left: calc(50% - 50vw); width: 100vw; height: var(--hair, 1px); background: var(--dash-h); pointer-events: none; }
-  .rail ul { position: static; display: flex; gap: 6px; width: auto; overflow-x: auto; scrollbar-width: none; }
-  .rail ul::-webkit-scrollbar { display: none; }
-  .rail a { gap: 6px; padding: 4px 12px; white-space: nowrap; border: 1px solid var(--dash); border-radius: 999px; }
-  .rail a[aria-current] { border-color: transparent; }
+  .rail { display: none; }
 }
 
 .back {
@@ -94,12 +90,12 @@
   color: var(--title);
   border: 1px solid var(--dash);
   border-radius: 8px;
-  background: var(--muted-bg);
+  background: transparent;
   text-decoration: none;
-  transition: background-color 300ms ease;
+  transition: border-color 300ms ease;
 }
 
-.back:hover { background: var(--muted-bg-hover); }
+.back:hover { border-color: var(--title); }
 .back svg { width: 14px; height: 14px; transition: transform var(--motion-link) var(--motion-ease); }
 .back:hover svg { transform: translateX(-2px); }
 
@@ -197,7 +193,7 @@ div.headSky {
 .articleHead { display: grid; gap: 14px; }
 .articleTitle { margin: 0; color: var(--title); font-size: clamp(30px, 2.6vw + 14px, 44px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 .articleExcerpt { margin: 0; color: var(--fg-muted); font-size: 19px; line-height: 1.5; text-wrap: pretty; }
-.detailHead:has(.articleHead) { gap: 20px; }
+.detailHead:has(.articleHead) { gap: 22px; }
 
 .detailAuthors { margin: 0; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.5; }
 .detailAuthors strong { color: var(--title); font-weight: 700; }
@@ -208,10 +204,11 @@ div.headSky {
 
 .detailActions { padding: 0 !important; }
 
-.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: var(--fg-muted); font-size: var(--type-small); }
-.byline .langSwitch { margin-left: auto; }
-.byline img { width: 24px; height: 24px; object-fit: cover; border: 1px solid var(--dash); border-radius: 6px; }
-.byline strong { color: var(--title); font-weight: 600; }
+.articleTop { display: flex; align-items: center; gap: 10px; min-height: 32px; color: var(--fg-muted); font-size: var(--type-small); font-weight: 600; }
+.articleTop .langSwitch { margin-left: auto; }
+.byline { display: flex; align-items: center; gap: 12px; color: var(--title); font-size: var(--type-body); }
+.byline img { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; }
+.byline strong { font-weight: 500; }
 
 /* chips, same as the homepage tags */
 .tagList { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -405,7 +402,7 @@ div.headSky {
 
 /* publication detail: book cover on the left, the paper's facts beside it */
 .bookHead { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
-.bookHead .detailBook { --book-w: 200px; }
+.bookHead .detailBook { width: 200px; aspect-ratio: 3 / 4; object-position: top; }
 .tldr { margin: 0; color: var(--title); font-size: var(--type-body); line-height: 1.55; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 2px 0 0; }
 .stats dt { color: var(--title); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -420,7 +417,7 @@ div.headSky {
 
 @media (max-width: 640px) {
   .bookHead { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .bookHead .detailBook { --book-w: 170px; }
+  .bookHead .detailBook { width: 170px; }
 }
 
 /* ------------------------------------------------------------ timeline (news, awards, services) */
