@@ -188,7 +188,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <img className={styles.avatar} src={githubAvatar} alt={`${data.author.name} on GitHub`} />
               <div>
                 <h1>{data.author.name}</h1>
-                <p className={styles.profileStatus}>{[profile.profile_line_1, profile.profile_line_2].filter(Boolean).join(" · ")}</p>
+                <p className={styles.profileStatus}><span>{profile.profile_line_1}</span><span>{profile.profile_line_2}</span></p>
               </div>
             </header>
 
