@@ -72,12 +72,11 @@ const pixelsOf = async (url: string, signal: AbortSignal): Promise<CloudLayer> =
   return { pixels: ctx.getImageData(0, 0, width, height).data, width, height };
 };
 
-// Light theme reads behind body copy, so its blue is muted: keep luminance, keep 40% of the chroma.
-const LIGHT_SATURATION = 0.4;
-const muted = (pixels: Uint8ClampedArray): Uint8ClampedArray => {
+// Light theme reads behind body copy, so it is lifted toward white: same blue hue, paler.
+const LIGHT_LIFT = 0.45;
+const pale = (pixels: Uint8ClampedArray): Uint8ClampedArray => {
   for (let i = 0; i < pixels.length; i += 4) {
-    const y = 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
-    for (let c = 0; c < 3; c += 1) pixels[i + c] = y + (pixels[i + c] - y) * LIGHT_SATURATION;
+    for (let c = 0; c < 3; c += 1) pixels[i + c] += (255 - pixels[i + c]) * LIGHT_LIFT;
   }
   return pixels;
 };
@@ -98,7 +97,7 @@ const loadSky = async (assets: SkyAssets, signal: AbortSignal): Promise<SkyCells
       cellHeight: sky.cellHeight,
       text,
       rgb: {
-        light: muted(light.pixels),
+        light: pale(light.pixels),
         dark: dark.pixels,
         sunset: sunsetColours(sky.columns, sky.rows, sky.cellHeight, text),
       },
