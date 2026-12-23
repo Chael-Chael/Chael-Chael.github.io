@@ -1,0 +1,353 @@
+{
+ "type": "graph",
+ "w": 720,
+ "h": 366,
+ "title": {
+  "zh": "一切皆插件：拆分前后",
+  "en": "Everything is a plugin: before and after the split"
+ },
+ "dek": {
+  "zh": "拆分前，来源之间互相读设置、开关只管菜单；拆分后，每个来源只依赖核心。",
+  "en": "Before, sources read each other's settings and switches only hid menus; after, each source depends on the core alone."
+ },
+ "groups": [
+  {
+   "id": "before",
+   "x": 4,
+   "y": 4,
+   "w": 334,
+   "h": 356,
+   "label": {
+    "zh": "拆分前：一个包，来源互相依赖",
+    "en": "Before: one package, tangled sources"
+   },
+   "tone": "bad"
+  },
+  {
+   "id": "after",
+   "x": 382,
+   "y": 4,
+   "w": 334,
+   "h": 356,
+   "label": {
+    "zh": "拆分后：核心 + 来源插件",
+    "en": "After: core + source plugins"
+   },
+   "tone": "c1"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "SW0",
+   "x": 20,
+   "y": 46,
+   "w": 120,
+   "h": 36,
+   "label": {
+    "zh": "设置开关",
+    "en": "Settings switch"
+   },
+   "step": 0
+  },
+  {
+   "id": "T0",
+   "x": 20,
+   "y": 120,
+   "w": 120,
+   "h": 50,
+   "label": {
+    "zh": "模型工具",
+    "en": "Model tools"
+   },
+   "sub": {
+    "zh": "按来源名分支",
+    "en": "branch on source name"
+   },
+   "step": 0
+  },
+  {
+   "id": "WEB0",
+   "x": 20,
+   "y": 250,
+   "w": 120,
+   "h": 44,
+   "label": {
+    "zh": "设置页后端",
+    "en": "Settings backend"
+   },
+   "step": 0
+  },
+  {
+   "id": "LA0",
+   "x": 196,
+   "y": 46,
+   "w": 124,
+   "h": 36,
+   "label": {
+    "zh": "本地 Agent",
+    "en": "Local Agent"
+   },
+   "step": 1
+  },
+  {
+   "id": "CD0",
+   "x": 196,
+   "y": 127,
+   "w": 124,
+   "h": 36,
+   "label": {
+    "zh": "网盘",
+    "en": "Cloud drive"
+   },
+   "step": 1
+  },
+  {
+   "id": "WC0",
+   "x": 196,
+   "y": 214,
+   "w": 124,
+   "h": 36,
+   "label": {
+    "zh": "网页 AI",
+    "en": "Web AI"
+   },
+   "step": 1
+  },
+  {
+   "id": "OL0",
+   "x": 196,
+   "y": 298,
+   "w": 124,
+   "h": 36,
+   "label": {
+    "zh": "OpenList",
+    "en": "OpenList"
+   },
+   "step": 1
+  },
+  {
+   "id": "CORE",
+   "x": 412,
+   "y": 152,
+   "w": 276,
+   "h": 64,
+   "label": {
+    "zh": "核心",
+    "en": "Core"
+   },
+   "sub": {
+    "zh": "来源登记 · 权限 · reference 工具\n菜单外壳 · 设置存储",
+    "en": "source registry · permissions · reference\nmenu shell · settings storage"
+   },
+   "tone": "c1",
+   "step": 4
+  },
+  {
+   "id": "LA1",
+   "x": 398,
+   "y": 52,
+   "w": 140,
+   "h": 38,
+   "label": {
+    "zh": "本地 Agent 插件",
+    "en": "Local Agent plugin"
+   },
+   "step": 5,
+   "icon": "agent"
+  },
+  {
+   "id": "WC1",
+   "x": 562,
+   "y": 52,
+   "w": 140,
+   "h": 38,
+   "label": {
+    "zh": "网页 AI 插件",
+    "en": "Web AI plugin"
+   },
+   "step": 5,
+   "icon": "doc"
+  },
+  {
+   "id": "CD1",
+   "x": 398,
+   "y": 258,
+   "w": 140,
+   "h": 44,
+   "label": {
+    "zh": "网盘插件",
+    "en": "Cloud drive plugin"
+   },
+   "sub": {
+    "zh": "含 OpenList",
+    "en": "incl. OpenList"
+   },
+   "step": 5,
+   "icon": "disk"
+  },
+  {
+   "id": "LP1",
+   "x": 562,
+   "y": 258,
+   "w": 140,
+   "h": 44,
+   "label": {
+    "zh": "本地插件来源",
+    "en": "Local plugin source"
+   },
+   "step": 5,
+   "icon": "plug"
+  },
+  {
+   "id": "TP1",
+   "x": 480,
+   "y": 314,
+   "w": 142,
+   "h": 36,
+   "label": {
+    "zh": "第三方来源",
+    "en": "Third-party source"
+   },
+   "tone": "c3",
+   "step": 5,
+   "icon": "link"
+  }
+ ],
+ "edges": [
+  {
+   "from": "SW0",
+   "to": "LA0",
+   "style": "bad",
+   "label": {
+    "zh": "只管菜单显示",
+    "en": "menu only"
+   },
+   "at": [
+    168,
+    38
+   ]
+  },
+  {
+   "from": "T0",
+   "to": "LA0",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "T0",
+   "to": "CD0",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "T0",
+   "to": "WC0",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "LA0",
+   "to": "WC0",
+   "fromSide": "right",
+   "toSide": "right",
+   "via": [
+    [
+     330,
+     64
+    ],
+    [
+     330,
+     232
+    ]
+   ],
+   "style": "bad",
+   "label": {
+    "zh": "读取启用列表",
+    "en": "reads enabled list"
+   },
+   "at": [
+    290,
+    104
+   ]
+  },
+  {
+   "from": "WEB0",
+   "to": "WC0",
+   "fromSide": "right",
+   "toSide": "bottom",
+   "style": "bad",
+   "label": {
+    "zh": "强依赖",
+    "en": "hard dep"
+   },
+   "at": [
+    205,
+    264
+   ]
+  },
+  {
+   "from": "WEB0",
+   "to": "OL0",
+   "fromSide": "bottom",
+   "toSide": "left",
+   "style": "bad",
+   "label": {
+    "zh": "强依赖",
+    "en": "hard dep"
+   },
+   "at": [
+    140,
+    330
+   ]
+  },
+  {
+   "from": "before",
+   "to": "after",
+   "style": "thick",
+   "tone": "c1",
+   "fromSide": "right",
+   "toSide": "left",
+   "step": 3
+  },
+  {
+   "from": "LA1",
+   "to": "CORE",
+   "style": "flow",
+   "tone": "c1",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "WC1",
+   "to": "CORE",
+   "style": "flow",
+   "tone": "c1",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "CD1",
+   "to": "CORE",
+   "style": "flow",
+   "tone": "c1",
+   "fromSide": "top",
+   "toSide": "bottom"
+  },
+  {
+   "from": "LP1",
+   "to": "CORE",
+   "style": "flow",
+   "tone": "c1",
+   "fromSide": "top",
+   "toSide": "bottom"
+  },
+  {
+   "from": "TP1",
+   "to": "CORE",
+   "style": "flow",
+   "tone": "c1",
+   "fromSide": "top",
+   "toSide": "bottom"
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "type": "stack",
+ "num": "5.4",
+ "title": {
+  "en": "How agents handled 14 changed answers",
+  "zh": "14 道变化题中，接手方如何处理更正？"
+ },
+ "dek": {
+  "zh": "完整 PCE 在每个模型上都通过了 14 次更新检查。两种颜色分别表示采纳新值和指出更正但未采纳。",
+  "en": "Full PCE passed all 14 update checks on each model. The colors distinguish adoption from explicit acknowledgment without adoption."
+ },
+ "metric": {
+  "en": "Cases (of 14)",
+  "zh": "用例数（共 14）"
+ },
+ "rowHeader": {
+  "en": "Model · condition",
+  "zh": "模型 · 条件"
+ },
+ "max": 14,
+ "ticks": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14
+ ],
+ "segs": [
+  {
+   "label": {
+    "en": "Adopted new value",
+    "zh": "采纳新值"
+   },
+   "color": "c1"
+  },
+  {
+   "label": {
+    "en": "Flagged only",
+    "zh": "仅察觉"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "en": "Old value, no mention",
+    "zh": "旧值且未提变化"
+   },
+   "color": "bad"
+  }
+ ],
+ "rows": [
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": {
+    "en": "Original",
+    "zh": "原版"
+   },
+   "v": [
+    0,
+    0,
+    14
+   ],
+   "note": "0/14"
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE",
+   "v": [
+    9,
+    5,
+    0
+   ],
+   "note": "14/14",
+   "best": true
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": {
+    "en": "Original",
+    "zh": "原版"
+   },
+   "v": [
+    0,
+    0,
+    14
+   ],
+   "note": "0/14"
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE",
+   "v": [
+    9,
+    5,
+    0
+   ],
+   "note": "14/14",
+   "best": true
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": {
+    "en": "Original",
+    "zh": "原版"
+   },
+   "v": [
+    0,
+    0,
+    14
+   ],
+   "note": "0/14"
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE",
+   "v": [
+    4,
+    10,
+    0
+   ],
+   "note": "14/14",
+   "best": true
+  }
+ ],
+ "source": {
+  "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+  "zh": "正式运行，2026-12-22；Sonnet 盲判"
+ },
+ "caption": {
+  "en": "Each row covers the 14 changed answers. The text reports a separate paired test on 11 cases.",
+  "zh": "每行只统计答案变化的 14 题。正文另列 11 对的统计检验。"
+ }
+}

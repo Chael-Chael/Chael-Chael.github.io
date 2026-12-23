@@ -1,0 +1,205 @@
+{
+  "type": "line",
+  "num": 5.7,
+  "title": {
+    "en": "Cumulative cost of handoff and ten corrections",
+    "zh": "交接与十轮更正的累计成本"
+  },
+  "dek": {
+    "en": "Source plus reader, mean of 8 cases (DeepSeek); weighted = miss + 0.1 × cache read + 2 × output. Round 0 is the hand-off; each round is one correction and one question.",
+    "zh": "来源加读者，8 个用例的平均（DeepSeek）；加权 = 未命中 + 0.1 × 命中 + 2 × 输出。第 0 轮是交接，之后每轮是一次更正加一次提问。"
+  },
+  "x": {
+    "label": {
+      "en": "Correction round",
+      "zh": "更正轮次"
+    },
+    "min": 0,
+    "max": 10,
+    "ticks": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ]
+  },
+  "y": {
+    "label": {
+      "en": "Cumulative weighted tokens (k)",
+      "zh": "累计加权 token（千）"
+    },
+    "min": 0,
+    "max": 140,
+    "ticks": [
+      0,
+      35,
+      70,
+      105,
+      140
+    ]
+  },
+  "digits": 1,
+  "series": [
+    {
+      "label": {
+        "en": "Ours (Diff+Verify in the tree)",
+        "zh": "本方法（树内 Diff+Verify）"
+      },
+      "color": "c1",
+      "pts": [
+        [
+          0,
+          28.0
+        ],
+        [
+          1,
+          36.0
+        ],
+        [
+          2,
+          41.4
+        ],
+        [
+          3,
+          46.5
+        ],
+        [
+          4,
+          51.1
+        ],
+        [
+          5,
+          56.6
+        ],
+        [
+          6,
+          63.7
+        ],
+        [
+          7,
+          68.6
+        ],
+        [
+          8,
+          74.0
+        ],
+        [
+          9,
+          79.1
+        ],
+        [
+          10,
+          84.2
+        ]
+      ]
+    },
+    {
+      "label": {
+        "en": "Source notifies",
+        "zh": "来源主动通知"
+      },
+      "color": "c2",
+      "pts": [
+        [
+          0,
+          22.8
+        ],
+        [
+          1,
+          40.0
+        ],
+        [
+          2,
+          46.5
+        ],
+        [
+          3,
+          53.8
+        ],
+        [
+          4,
+          63.5
+        ],
+        [
+          5,
+          71.6
+        ],
+        [
+          6,
+          77.9
+        ],
+        [
+          7,
+          85.2
+        ],
+        [
+          8,
+          91.6
+        ],
+        [
+          9,
+          99.1
+        ],
+        [
+          10,
+          105.7
+        ]
+      ]
+    },
+    {
+      "label": {
+        "en": "Source notifies, told who read what",
+        "zh": "主动通知 + 告诉谁读过什么"
+      },
+      "color": "c3",
+      "pts": [
+        [
+          0,
+          20.8
+        ],
+        [
+          1,
+          39.6
+        ],
+        [
+          2,
+          50.7
+        ],
+        [
+          3,
+          60.9
+        ],
+        [
+          4,
+          71.0
+        ],
+        [
+          5,
+          81.7
+        ],
+        [
+          6,
+          91.3
+        ],
+        [
+          7,
+          103.3
+        ],
+        [
+          8,
+          115.2
+        ],
+        [
+          9,
+          125.6
+        ],
+        [
+          10,
+          135.8
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+ "type": "strips",
+ "num": "4.1",
+ "scale": 94,
+ "title": {
+  "zh": "来源发生变化后，四组接手方分别能看到什么？",
+  "en": "What reaches the receiving agent in each of the four conditions?"
+ },
+ "dek": {
+  "zh": "从左向右读。前三组依靠接手方回查原文。PCE 直接附上差异，并在回合结束前核对版本。",
+  "en": "Read from left to right. The first three conditions rely on the receiving agent to retrieve the change. PCE includes the diff and checks versions before the turn ends."
+ },
+ "rows": [
+  {
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "sub": {
+    "zh": "原有回查工具",
+    "en": "old lookup tool"
+   },
+   "segs": [
+    {
+     "label": {
+      "zh": "系统",
+      "en": "System"
+     },
+     "w": 11,
+     "tone": "c5"
+    },
+    {
+     "label": {
+      "zh": "工具",
+      "en": "Tools"
+     },
+     "w": 15,
+     "tone": "c5"
+    },
+    {
+     "label": {
+      "zh": "已读来源与对话",
+      "en": "Source and history"
+     },
+     "w": 32,
+     "tone": "c3"
+    },
+    {
+     "label": {
+      "zh": "问题",
+      "en": "Question"
+     },
+     "w": 14,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "无提醒",
+      "en": "No notice"
+     },
+     "w": 16,
+     "kind": "base",
+     "tone": "c5"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "w/o Push, Verify",
+    "en": "w/o Push, Verify"
+   },
+   "sub": {
+    "zh": "仅换工具",
+    "en": "Updated tools only"
+   },
+   "segs": [
+    {
+     "label": {
+      "zh": "系统",
+      "en": "System"
+     },
+     "w": 11,
+     "tone": "c5"
+    },
+    {
+     "label": {
+      "zh": "新工具",
+      "en": "New tools"
+     },
+     "w": 15,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "已读来源与对话",
+      "en": "Source and history"
+     },
+     "w": 32,
+     "tone": "c3"
+    },
+    {
+     "label": {
+      "zh": "问题",
+      "en": "Question"
+     },
+     "w": 14,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "无提醒",
+      "en": "No notice"
+     },
+     "w": 16,
+     "kind": "base",
+     "tone": "c5"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "w/o Diff, Verify",
+    "en": "w/o Diff, Verify"
+   },
+   "sub": {
+    "zh": "只发提醒",
+    "en": "Notice only"
+   },
+   "segs": [
+    {
+     "label": {
+      "zh": "系统",
+      "en": "System"
+     },
+     "w": 11,
+     "tone": "c5"
+    },
+    {
+     "label": {
+      "zh": "新工具",
+      "en": "New tools"
+     },
+     "w": 15,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "已读来源与对话",
+      "en": "Source and history"
+     },
+     "w": 32,
+     "tone": "c3"
+    },
+    {
+     "label": {
+      "zh": "问题",
+      "en": "Question"
+     },
+     "w": 14,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "回查入口",
+      "en": "Lookup link"
+     },
+     "w": 16,
+     "kind": "pointer",
+     "tone": "c2",
+     "tip": {
+      "zh": "通知来源有更新，附上可直接调用的回查入口。",
+      "en": "An alert with a ready-to-use lookup call."
+     }
+    }
+   ]
+  },
+  {
+   "label": "PCE",
+   "sub": {
+    "zh": "差异推送与交付前核对",
+    "en": "Diff and final check"
+   },
+   "segs": [
+    {
+     "label": {
+      "zh": "系统",
+      "en": "System"
+     },
+     "w": 11,
+     "tone": "c5"
+    },
+    {
+     "label": {
+      "zh": "新工具",
+      "en": "New tools"
+     },
+     "w": 15,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "已读来源与对话",
+      "en": "Source and history"
+     },
+     "w": 32,
+     "tone": "c3"
+    },
+    {
+     "label": {
+      "zh": "问题",
+      "en": "Question"
+     },
+     "w": 14,
+     "tone": "c1"
+    },
+    {
+     "label": {
+      "zh": "差异",
+      "en": "Diff"
+     },
+     "w": 11,
+     "kind": "event",
+     "tone": "c2",
+     "tip": {
+      "zh": "直接附上新增的用户原话或编辑差异",
+      "en": "The new user words or the edit diff itself"
+     }
+    },
+    {
+     "label": {
+      "zh": "核对",
+      "en": "Check"
+     },
+     "w": 11,
+     "kind": "event",
+     "tone": "c4",
+     "tip": {
+      "zh": "回合结束前核对依赖，发现遗漏的更正时再推理一步。",
+      "en": "Check dependencies before the turn closes. An outstanding correction triggers another step."
+     }
+    }
+   ]
+  }
+ ]
+}

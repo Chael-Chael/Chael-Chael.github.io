@@ -1,0 +1,150 @@
+{
+  "type": "seq",
+  "num": 5.4,
+  "title": {
+    "en": "Replaying an installation handoff",
+    "zh": "重放一次安装任务的交接"
+  },
+  "dek": {
+    "en": "First DeepSeek replay. Steps 5–7 show when the correction entered the reader’s context.",
+    "zh": "DeepSeek 第一次重放。对照第 5–7 步，看更正何时进入读者的上下文。"
+  },
+  "lanes": [
+    {
+      "en": "User",
+      "zh": "用户"
+    },
+    {
+      "en": "Main agent (A)",
+      "zh": "主 Agent（来源 A）"
+    },
+    {
+      "en": "Plugin",
+      "zh": "插件"
+    },
+    {
+      "en": "Sub-agent (B)",
+      "zh": "子 Agent（读者 B）"
+    }
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": {
+        "en": "Wire DSH into Orca",
+        "zh": "把 DSH 接入 Orca"
+      },
+      "sub": {
+        "en": "records #1–16",
+        "zh": "会话 #1–16"
+      }
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": {
+        "en": "Hand off: install the dsh CLI",
+        "zh": "转交：安装 dsh 命令行这部分"
+      },
+      "sub": {
+        "en": "B reads #1–16; the lockfile pins A@16",
+        "zh": "读者读到 #1–16，锁文件记下 A@16"
+      }
+    },
+    {
+      "from": 3,
+      "label": {
+        "en": "Plan only, no final command yet",
+        "zh": "先列计划，不给最终命令"
+      },
+      "sub": {
+        "en": "turn 1 ends",
+        "zh": "第 1 轮结束"
+      },
+      "kind": "note"
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": {
+        "en": "\"Did we install the wrong one?\"",
+        "zh": "“是不是装错了？这个是正版”"
+      },
+      "sub": {
+        "en": "A gains #17–21",
+        "zh": "来源新增 #17–21"
+      }
+    },
+    {
+      "from": 2,
+      "label": {
+        "en": "Detect: A moved 16 → 21",
+        "zh": "察觉：来源 16 → 21 条"
+      },
+      "sub": {
+        "en": "B read A; B's pin is now behind",
+        "zh": "读者读过的来源变了，锁文件落后"
+      },
+      "kind": "note"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "push",
+      "label": {
+        "en": "Push the diff · 1,050 bytes",
+        "zh": "推送 diff · 1,050 字节"
+      },
+      "sub": {
+        "en": "pre-step of turn 2, before its first request",
+        "zh": "第 2 轮第 1 步之前，第一次请求之前"
+      }
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": {
+        "en": "reference read #17–21",
+        "zh": "reference read #17–21"
+      },
+      "sub": {
+        "en": "reads the correction in full",
+        "zh": "读完更正原文"
+      }
+    },
+    {
+      "from": 3,
+      "to": 1,
+      "kind": "done",
+      "label": {
+        "en": "Return commands to remove the old package and install the new one",
+        "zh": "给出卸载旧包与安装新包的命令"
+      },
+      "sub": {
+        "en": "9/9 runs across three models",
+        "zh": "三个模型 9/9 次"
+      }
+    },
+    {
+      "from": 3,
+      "kind": "miss",
+      "label": {
+        "en": "Original: no steps 5–7",
+        "zh": "原版：没有第 5–7 步"
+      },
+      "sub": {
+        "en": "This run recommended dsh@latest",
+        "zh": "此次建议安装 dsh@latest"
+      }
+    }
+  ],
+  "source": {
+    "en": "Session log, formal run 2026-12-22",
+    "zh": "会话日志，正式运行 2026-12-22"
+  },
+  "caption": {
+    "en": "The update arrived before the first request in turn two. The reader then checked the source once.",
+    "zh": "第二轮首次请求前，读者收到更新，随后回查了一次原文。"
+  }
+}

@@ -1,0 +1,200 @@
+{
+ "type": "stack",
+ "digits": 1,
+ "dense": true,
+ "title": {
+  "en": "Where the tokens go",
+  "zh": "Token 花在了哪里"
+ },
+ "dek": {
+  "zh": "按 36 次运行取平均值，单位为千 token。与第 4.6 节的校正方法一致，首个请求的缓存读取计入未命中输入。",
+  "en": "Mean usage per run in thousands of tokens, over 36 runs. First-request cache reads count as misses, as in the adjusted input calculation in Section 4.6."
+ },
+ "metric": {
+  "en": "Tokens per run (k)",
+  "zh": "每次运行的 token（千）"
+ },
+ "rowHeader": {
+  "en": "Model · condition",
+  "zh": "模型 · 条件"
+ },
+ "max": 18,
+ "ticks": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15,
+  18
+ ],
+ "segs": [
+  {
+   "label": {
+    "en": "Cache hit",
+    "zh": "缓存命中"
+   },
+   "color": "c3"
+  },
+  {
+   "label": {
+    "en": "Cache miss",
+    "zh": "未命中"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "en": "Output",
+    "zh": "输出"
+   },
+   "color": "c5"
+  }
+ ],
+ "rows": [
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    2.4,
+    5.8,
+    0.3
+   ]
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "v": [
+    4.6,
+    4.6,
+    0.4
+   ]
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "v": [
+    10.5,
+    5.6,
+    0.8
+   ]
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE",
+   "v": [
+    6.7,
+    5.2,
+    0.7
+   ]
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    6.8,
+    5.2,
+    0.4
+   ]
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "v": [
+    4.9,
+    4.8,
+    0.4
+   ]
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "v": [
+    10.8,
+    5.8,
+    0.7
+   ]
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE",
+   "v": [
+    7.2,
+    5.3,
+    0.6
+   ]
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    0.1,
+    7.6,
+    0.2
+   ]
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "v": [
+    1.5,
+    6.7,
+    0.2
+   ]
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "v": [
+    5.6,
+    7.1,
+    0.4
+   ]
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE",
+   "v": [
+    1.9,
+    6.8,
+    0.3
+   ]
+  }
+ ],
+ "source": {
+  "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+  "zh": "正式运行，2026-12-22；Sonnet 盲判"
+ },
+ "caption": {
+  "zh": "未命中部分对应校正后的输入量。与只发提醒相比，PCE 在三个模型上读入的缓存内容都更少。",
+  "en": "The miss segment represents adjusted input. All three models read fewer cached tokens with PCE than with a notice alone."
+ },
+ "num": "5.6b"
+}

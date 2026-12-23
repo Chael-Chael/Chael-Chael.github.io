@@ -1,0 +1,101 @@
+{
+  "type": "seq",
+  "num": "1.3",
+  "numbered": true,
+  "stepH": 50,
+  "title": {
+    "zh": "横向扩展下的三个问题",
+    "en": "Three problems when scaling out"
+  },
+  "dek": {
+    "zh": "一次交接里依次出现：不知道该读什么、来源继续变化、旧值删不掉。",
+    "en": "They show up in order within one handoff: not knowing what to read, a source that keeps changing, and an old value that cannot be removed."
+  },
+  "lanes": [
+    {
+      "zh": "用户",
+      "en": "User"
+    },
+    {
+      "zh": "Agent A",
+      "en": "Agent A"
+    },
+    {
+      "zh": "原文",
+      "en": "Original"
+    },
+    {
+      "zh": "Agent B",
+      "en": "Agent B"
+    }
+  ],
+  "steps": [
+    {
+      "from": 1,
+      "to": 3,
+      "label": {
+        "zh": "交接：摘要 + 指针",
+        "en": "Handoff: summary + pointer"
+      }
+    },
+    {
+      "from": 3,
+      "kind": "miss",
+      "label": {
+        "zh": "问题一：不知道原文里有什么",
+        "en": "Problem 1: B doesn’t know what is there"
+      },
+      "sub": {
+        "zh": "也就不知道该去读",
+        "en": "so it doesn’t know to read"
+      }
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": {
+        "zh": "预算 5 万改成 8 万",
+        "en": "Budget 50k → 80k"
+      }
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "kind": "reply",
+      "label": {
+        "zh": "写进 A 的日志",
+        "en": "written to A’s log"
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "miss",
+      "label": {
+        "zh": "问题二：没人告诉 B",
+        "en": "Problem 2: nobody tells B"
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "push",
+      "label": {
+        "zh": "后来更正送到了",
+        "en": "the correction arrives later"
+      }
+    },
+    {
+      "from": 3,
+      "kind": "note",
+      "label": {
+        "zh": "问题三：旧值 5 万仍在上下文里",
+        "en": "Problem 3: the old 50k is still in context"
+      },
+      "sub": {
+        "zh": "B 前几轮可能还复述过",
+        "en": "B may have repeated it already"
+      }
+    }
+  ]
+}

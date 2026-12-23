@@ -20,6 +20,8 @@ export interface ShowcaseItem {
   /** Paper first page shown behind a publication cover. */
   page?: string;
   accent?: string;
+  /** npm package whose download count the project card shows. */
+  npm?: string;
   meta?: string;
   badge?: string;
   date?: string;

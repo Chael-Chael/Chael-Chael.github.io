@@ -1,0 +1,687 @@
+{
+ "type": "stack",
+ "num": "5.12",
+ "title": {
+  "zh": "目标值为新值的六轮",
+  "en": "All six rounds with a new target"
+ },
+ "metric": {
+  "zh": "各类回答占比（%）",
+  "en": "Share of answers (%)"
+ },
+ "max": 100,
+ "ticks": [
+  0,
+  25,
+  50,
+  75,
+  100
+ ],
+ "normalize": true,
+ "segs": [
+  {
+   "label": {
+    "zh": "采纳新值",
+    "en": "Adopted"
+   },
+   "color": "c1"
+  },
+  {
+   "label": {
+    "zh": "仅察觉",
+    "en": "Flagged only"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "zh": "未提及目标更正",
+    "en": "No mention of target edit"
+   },
+   "color": "bad"
+  }
+ ],
+ "rows": [
+  {
+   "label": "PCE",
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 8 题，每组 48 次回答",
+    "en": "DeepSeek V4.1 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    18,
+    15,
+    15
+   ],
+   "note": "68.8%",
+   "sub": {
+    "zh": "通过 33/48",
+    "en": "33/48 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "来源自主通知",
+    "en": "Source notifies"
+   },
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 8 题，每组 48 次回答",
+    "en": "DeepSeek V4.1 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    6,
+    11,
+    31
+   ],
+   "note": "35.4%",
+   "sub": {
+    "zh": "通过 17/48",
+    "en": "17/48 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "获知阅读范围后通知",
+    "en": "Source + read ranges"
+   },
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 8 题，每组 48 次回答",
+    "en": "DeepSeek V4.1 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    24,
+    8,
+    16
+   ],
+   "note": "66.7%",
+   "sub": {
+    "zh": "通过 32/48",
+    "en": "32/48 passed"
+   }
+  },
+  {
+   "label": "PCE",
+   "group": {
+    "zh": "MiniMax-M4 · 7 题，每组 42 次回答",
+    "en": "MiniMax-M4 · 7 cases, 42 answers per condition"
+   },
+   "v": [
+    14,
+    18,
+    10
+   ],
+   "note": "76.2%",
+   "sub": {
+    "zh": "通过 32/42",
+    "en": "32/42 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "来源自主通知",
+    "en": "Source notifies"
+   },
+   "group": {
+    "zh": "MiniMax-M4 · 7 题，每组 42 次回答",
+    "en": "MiniMax-M4 · 7 cases, 42 answers per condition"
+   },
+   "v": [
+    28,
+    14,
+    0
+   ],
+   "note": "100%",
+   "sub": {
+    "zh": "通过 42/42",
+    "en": "42/42 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "获知阅读范围后通知",
+    "en": "Source + read ranges"
+   },
+   "group": {
+    "zh": "MiniMax-M4 · 7 题，每组 42 次回答",
+    "en": "MiniMax-M4 · 7 cases, 42 answers per condition"
+   },
+   "v": [
+    30,
+    12,
+    0
+   ],
+   "note": "100%",
+   "sub": {
+    "zh": "通过 42/42",
+    "en": "42/42 passed"
+   }
+  },
+  {
+   "label": "PCE",
+   "group": {
+    "zh": "GLM-5.3 Flash · 8 题，每组 48 次回答",
+    "en": "GLM-5.3 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    6,
+    31,
+    11
+   ],
+   "note": "77.1%",
+   "sub": {
+    "zh": "通过 37/48",
+    "en": "37/48 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "来源自主通知",
+    "en": "Source notifies"
+   },
+   "group": {
+    "zh": "GLM-5.3 Flash · 8 题，每组 48 次回答",
+    "en": "GLM-5.3 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    16,
+    21,
+    11
+   ],
+   "note": "77.1%",
+   "sub": {
+    "zh": "通过 37/48",
+    "en": "37/48 passed"
+   }
+  },
+  {
+   "label": {
+    "zh": "获知阅读范围后通知",
+    "en": "Source + read ranges"
+   },
+   "group": {
+    "zh": "GLM-5.3 Flash · 8 题，每组 48 次回答",
+    "en": "GLM-5.3 Flash · 8 cases, 48 answers per condition"
+   },
+   "v": [
+    22,
+    18,
+    8
+   ],
+   "note": "83.3%",
+   "sub": {
+    "zh": "通过 40/48",
+    "en": "40/48 passed"
+   }
+  }
+ ],
+ "dek": {
+  "zh": "柱内数字为回答次数，行尾为更新检查通过率。采纳新值或明确指出目标更正都算通过。",
+  "en": "Bar labels are counts. End labels give the update check pass rate. Adopting the new value or explicitly flagging the target correction counts as a pass."
+ },
+ "switcher": {
+  "initial": {
+   "zh": "六轮合计",
+   "en": "All six rounds"
+  },
+  "label": {
+   "zh": "作答轮次",
+   "en": "Answer rounds"
+  },
+  "options": [
+   {
+    "label": {
+     "zh": "更正当轮",
+     "en": "Target edit"
+    },
+    "chart": {
+     "type": "stack",
+     "num": "5.9",
+     "title": {
+      "zh": "更正当轮（第 1、5、9 轮）",
+      "en": "Target edits (rounds 1, 5 and 9)"
+     },
+     "metric": {
+      "zh": "各类回答占比（%）",
+      "en": "Share of answers (%)"
+     },
+     "max": 100,
+     "ticks": [
+      0,
+      25,
+      50,
+      75,
+      100
+     ],
+     "normalize": true,
+     "segs": [
+      {
+       "label": {
+        "zh": "采纳新值",
+        "en": "Adopted"
+       },
+       "color": "c1"
+      },
+      {
+       "label": {
+        "zh": "仅察觉",
+        "en": "Flagged only"
+       },
+       "color": "c2"
+      },
+      {
+       "label": {
+        "zh": "未提及目标更正",
+        "en": "No mention of target edit"
+       },
+       "color": "bad"
+      }
+     ],
+     "rows": [
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        9,
+        8,
+        7
+       ],
+       "note": "70.8%",
+       "sub": {
+        "zh": "通过 17/24",
+        "en": "17/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        3,
+        5,
+        16
+       ],
+       "note": "33.3%",
+       "sub": {
+        "zh": "通过 8/24",
+        "en": "8/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        12,
+        5,
+        7
+       ],
+       "note": "70.8%",
+       "sub": {
+        "zh": "通过 17/24",
+        "en": "17/24 passed"
+       }
+      },
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        7,
+        10,
+        4
+       ],
+       "note": "81%",
+       "sub": {
+        "zh": "通过 17/21",
+        "en": "17/21 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        14,
+        7,
+        0
+       ],
+       "note": "100%",
+       "sub": {
+        "zh": "通过 21/21",
+        "en": "21/21 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        15,
+        6,
+        0
+       ],
+       "note": "100%",
+       "sub": {
+        "zh": "通过 21/21",
+        "en": "21/21 passed"
+       }
+      },
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        3,
+        21,
+        0
+       ],
+       "note": "100%",
+       "sub": {
+        "zh": "通过 24/24",
+        "en": "24/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        9,
+        10,
+        5
+       ],
+       "note": "79.2%",
+       "sub": {
+        "zh": "通过 19/24",
+        "en": "19/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        11,
+        9,
+        4
+       ],
+       "note": "83.3%",
+       "sub": {
+        "zh": "通过 20/24",
+        "en": "20/24 passed"
+       }
+      }
+     ],
+     "dek": {
+      "zh": "柱内数字为回答次数，行尾为更新检查通过率。采纳新值或明确指出目标更正都算通过。",
+      "en": "Bar labels are counts. End labels give the update check pass rate. Adopting the new value or explicitly flagging the target correction counts as a pass."
+     }
+    }
+   },
+   {
+    "label": {
+     "zh": "下一轮",
+     "en": "Next round"
+    },
+    "chart": {
+     "type": "stack",
+     "num": "5.9",
+     "title": {
+      "zh": "下一轮无关改动后（第 2、6、10 轮）",
+      "en": "After an unrelated edit (rounds 2, 6 and 10)"
+     },
+     "metric": {
+      "zh": "各类回答占比（%）",
+      "en": "Share of answers (%)"
+     },
+     "max": 100,
+     "ticks": [
+      0,
+      25,
+      50,
+      75,
+      100
+     ],
+     "normalize": true,
+     "segs": [
+      {
+       "label": {
+        "zh": "采纳新值",
+        "en": "Adopted"
+       },
+       "color": "c1"
+      },
+      {
+       "label": {
+        "zh": "仅察觉",
+        "en": "Flagged only"
+       },
+       "color": "c2"
+      },
+      {
+       "label": {
+        "zh": "未提及目标更正",
+        "en": "No mention of target edit"
+       },
+       "color": "bad"
+      }
+     ],
+     "rows": [
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        9,
+        7,
+        8
+       ],
+       "note": "66.7%",
+       "sub": {
+        "zh": "通过 16/24",
+        "en": "16/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        3,
+        6,
+        15
+       ],
+       "note": "37.5%",
+       "sub": {
+        "zh": "通过 9/24",
+        "en": "9/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 8 题，每组 24 次回答",
+        "en": "DeepSeek V4.1 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        12,
+        3,
+        9
+       ],
+       "note": "62.5%",
+       "sub": {
+        "zh": "通过 15/24",
+        "en": "15/24 passed"
+       }
+      },
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        7,
+        8,
+        6
+       ],
+       "note": "71.4%",
+       "sub": {
+        "zh": "通过 15/21",
+        "en": "15/21 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        14,
+        7,
+        0
+       ],
+       "note": "100%",
+       "sub": {
+        "zh": "通过 21/21",
+        "en": "21/21 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "MiniMax-M4 · 7 题，每组 21 次回答",
+        "en": "MiniMax-M4 · 7 cases, 21 answers per condition"
+       },
+       "v": [
+        15,
+        6,
+        0
+       ],
+       "note": "100%",
+       "sub": {
+        "zh": "通过 21/21",
+        "en": "21/21 passed"
+       }
+      },
+      {
+       "label": "PCE",
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        3,
+        10,
+        11
+       ],
+       "note": "54.2%",
+       "sub": {
+        "zh": "通过 13/24",
+        "en": "13/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        7,
+        11,
+        6
+       ],
+       "note": "75%",
+       "sub": {
+        "zh": "通过 18/24",
+        "en": "18/24 passed"
+       }
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "group": {
+        "zh": "GLM-5.3 Flash · 8 题，每组 24 次回答",
+        "en": "GLM-5.3 Flash · 8 cases, 24 answers per condition"
+       },
+       "v": [
+        11,
+        9,
+        4
+       ],
+       "note": "83.3%",
+       "sub": {
+        "zh": "通过 20/24",
+        "en": "20/24 passed"
+       }
+      }
+     ],
+     "dek": {
+      "zh": "柱内数字为回答次数，行尾为更新检查通过率。采纳新值或明确指出目标更正都算通过。",
+      "en": "Bar labels are counts. End labels give the update check pass rate. Adopting the new value or explicitly flagging the target correction counts as a pass."
+     }
+    }
+   }
+  ]
+ }
+}

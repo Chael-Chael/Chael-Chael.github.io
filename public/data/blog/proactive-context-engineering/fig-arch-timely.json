@@ -1,0 +1,120 @@
+{
+ "type": "card",
+ "num": "3.3",
+ "title": {
+  "zh": "更正只追加在请求末尾，前面的缓存前缀一个字节不动",
+  "en": "The correction is appended at the end; the cached prefix does not change"
+ },
+ "dek": {
+  "zh": "右边是 B 下一次请求里的内容，从上到下按请求顺序排列。",
+  "en": "Right: B’s next request, top to bottom in request order."
+ },
+ "panels": [
+  {
+   "title": {
+    "zh": "插件",
+    "en": "Plugin"
+   },
+   "tone": "c2",
+   "lines": [
+    {
+     "text": {
+      "zh": "检测：A 新增 2 条（session/event）",
+      "en": "Detect: A added 2 records (session/event)"
+     },
+     "at": 1
+    },
+    {
+     "text": {
+      "zh": "判断：是用户原话 → 与 B 有关",
+      "en": "Judge: user words → relevant to B"
+     },
+     "kind": "hl",
+     "at": 2
+    },
+    {
+     "text": {
+      "zh": "送达：B 下一步请求之前追加",
+      "en": "Deliver: append before B’s next step"
+     },
+     "at": 3
+    },
+    {
+     "text": {
+      "zh": "交答案前再核对一次（Verify）",
+      "en": "Check again before the answer (Verify)"
+     },
+     "kind": "muted",
+     "at": 4
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "B 的下一次请求",
+    "en": "B’s next request"
+   },
+   "sub": {
+    "zh": "从上到下",
+    "en": "top to bottom"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "系统提示",
+      "en": "System prompt"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "工具说明",
+      "en": "Tool definitions"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "来源快照 A@16",
+      "en": "Source snapshot A@16"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "任务与工作记录",
+      "en": "Task and work so far"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "<reference-event> update 16 → 18\n+ #17 用户  我们是不是装错了？\n+ #18 用户  这个是正版",
+      "en": "<reference-event> update 16 → 18\n+ #17 user  did we install the wrong one?\n+ #18 user  This is the real one"
+     },
+     "kind": "push",
+     "at": 3
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "zh": "检测：同一进程里的来源每加一条都会发事件",
+   "en": "Detect: a source in the same process emits an event per record"
+  },
+  {
+   "zh": "判断：只看结构，不用词表",
+   "en": "Judge: by structure, no word lists"
+  },
+  {
+   "zh": "送达：追加在末尾，前缀照样命中缓存",
+   "en": "Deliver: appended at the end, so the prefix still hits the cache"
+  },
+  {
+   "zh": "交答案前若仍过期，打回一次",
+   "en": "If still stale at answer time, bounce once"
+  }
+ ]
+}

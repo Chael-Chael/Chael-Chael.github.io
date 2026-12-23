@@ -1,0 +1,185 @@
+{
+ "type": "dumbbell",
+ "num": "5.2",
+ "title": {
+  "zh": "换用完整 PCE 后，更新检查通过次数和输入量如何变化？",
+  "en": "How does full PCE affect update checks and input use?"
+ },
+ "dek": {
+  "zh": "左图从对照组指向完整 PCE。每个模型有 18 次需要改变答案，采纳新值或明确指出更正都算通过。右图以各自的对照组为基准，按全部 36 次运行计算平均校正后输入量的变化。",
+  "en": "The left panel compares each baseline with full PCE. Adopting or explicitly acknowledging the correction counts as a pass in the 18 runs requiring a different answer. The right panel compares mean adjusted input across all 36 runs per condition."
+ },
+ "caption": {
+  "zh": "右侧负值表示换用 PCE 后输入量减少，正值表示增加。校正方法见第 4.6 节。",
+  "en": "Negative values mean less adjusted input with PCE. Positive values mean more. Section 4.6 explains the adjustment."
+ },
+ "axis": {
+  "label": {
+   "zh": "更新检查通过次数（共 18 次）",
+   "en": "Update checks passed (of 18)"
+  },
+  "min": 0,
+  "max": 18,
+  "ticks": [
+   0,
+   6,
+   12,
+   18
+  ]
+ },
+ "ends": [
+  {
+   "label": {
+    "zh": "对照组",
+    "en": "Baseline"
+   },
+   "color": "bad"
+  },
+  {
+   "label": {
+    "zh": "完整 PCE",
+    "en": "Full PCE"
+   },
+   "color": "c2"
+  }
+ ],
+ "rows": [
+  {
+   "group": {
+    "zh": "原版 → 完整 PCE",
+    "en": "Original → Full PCE"
+   },
+   "label": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek"
+   },
+   "a": 0,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "原版 → 完整 PCE",
+    "en": "Original → Full PCE"
+   },
+   "label": {
+    "zh": "MiniMax",
+    "en": "MiniMax"
+   },
+   "a": 0,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "原版 → 完整 PCE",
+    "en": "Original → Full PCE"
+   },
+   "label": {
+    "zh": "GLM",
+    "en": "GLM"
+   },
+   "a": 0,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "仅换工具 → 完整 PCE",
+    "en": "Tools only → Full PCE"
+   },
+   "label": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek"
+   },
+   "a": 0,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "仅换工具 → 完整 PCE",
+    "en": "Tools only → Full PCE"
+   },
+   "label": {
+    "zh": "MiniMax",
+    "en": "MiniMax"
+   },
+   "a": 2,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "仅换工具 → 完整 PCE",
+    "en": "Tools only → Full PCE"
+   },
+   "label": {
+    "zh": "GLM",
+    "en": "GLM"
+   },
+   "a": 0,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "只发提醒 → 完整 PCE",
+    "en": "Notice only → Full PCE"
+   },
+   "label": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek"
+   },
+   "a": 18,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "只发提醒 → 完整 PCE",
+    "en": "Notice only → Full PCE"
+   },
+   "label": {
+    "zh": "MiniMax",
+    "en": "MiniMax"
+   },
+   "a": 18,
+   "b": 18
+  },
+  {
+   "group": {
+    "zh": "只发提醒 → 完整 PCE",
+    "en": "Notice only → Full PCE"
+   },
+   "label": {
+    "zh": "GLM",
+    "en": "GLM"
+   },
+   "a": 15,
+   "b": 18
+  }
+ ],
+ "side": {
+  "label": {
+   "zh": "校正后输入量变化（%）",
+   "en": "Adjusted input change (%)"
+  },
+  "unit": "%",
+  "digits": 1,
+  "min": -20,
+  "max": 20,
+  "ticks": [
+   -20,
+   -10,
+   0,
+   10,
+   20
+  ],
+  "v": [
+   -10.1,
+   3.3,
+   -10.0,
+   12.5,
+   11.1,
+   1.9,
+   -7.5,
+   -7.9,
+   -4.4
+  ],
+  "best": 0
+ }
+}

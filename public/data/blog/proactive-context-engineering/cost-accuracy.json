@@ -1,0 +1,202 @@
+{
+ "num": "5.6a",
+ "type": "scatter",
+ "title": {
+  "en": "Mean adjusted input per task passed",
+  "zh": "每通过一次任务的平均校正后输入量"
+ },
+ "dek": {
+  "zh": "箭头从原版指向 PCE。空心点表示两组消融。",
+  "en": "Arrows connect Original to PCE. Hollow points show the two ablations."
+ },
+ "x": {
+  "label": {
+   "en": "Adjusted input per task passed (k tokens)",
+   "zh": "每通过一次任务的校正后输入量（千 token）"
+  },
+  "min": 4,
+  "max": 16,
+  "ticks": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16
+  ]
+ },
+ "y": {
+  "label": {
+   "en": "Update check pass rate",
+   "zh": "更新检查通过率"
+  },
+  "min": 0,
+  "max": 100,
+  "ticks": [
+   0,
+   25,
+   50,
+   75,
+   100
+  ]
+ },
+ "xUnit": "k",
+ "yUnit": "%",
+ "series": [
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "color": "c1",
+   "arrow": [
+    0,
+    3
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 11.6,
+     "y": 0,
+     "hl": true
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Push, Verify)",
+      "en": "PCE (w/o Push, Verify)"
+     },
+     "x": 9.3,
+     "y": 0,
+     "hl": false
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Diff, Verify)",
+      "en": "PCE (w/o Diff, Verify)"
+     },
+     "x": 5.6,
+     "y": 100,
+     "hl": false
+    },
+    {
+     "name": "PCE",
+     "x": 5.2,
+     "y": 100,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "label": "MiniMax-M4",
+   "color": "c2",
+   "arrow": [
+    0,
+    3
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 10.3,
+     "y": 0,
+     "hl": true
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Push, Verify)",
+      "en": "PCE (w/o Push, Verify)"
+     },
+     "x": 8.6,
+     "y": 11,
+     "hl": false
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Diff, Verify)",
+      "en": "PCE (w/o Diff, Verify)"
+     },
+     "x": 5.8,
+     "y": 100,
+     "hl": false
+    },
+    {
+     "name": "PCE",
+     "x": 5.3,
+     "y": 100,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "label": "GLM-5.3 Flash",
+   "color": "c3",
+   "arrow": [
+    0,
+    3
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 15.1,
+     "y": 0,
+     "hl": true
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Push, Verify)",
+      "en": "PCE (w/o Push, Verify)"
+     },
+     "x": 13.3,
+     "y": 0,
+     "hl": false
+    },
+    {
+     "name": {
+      "zh": "PCE (w/o Diff, Verify)",
+      "en": "PCE (w/o Diff, Verify)"
+     },
+     "x": 7.8,
+     "y": 83,
+     "hl": false
+    },
+    {
+     "name": "PCE",
+     "x": 6.8,
+     "y": 100,
+     "hl": true
+    }
+   ]
+  }
+ ],
+ "source": {
+  "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+  "zh": "正式运行，2026-12-22；Sonnet 盲判"
+ },
+ "notes": [
+  {
+   "x": 13.3,
+   "y": 7,
+   "text": {
+    "en": "Original",
+    "zh": "原版"
+   },
+   "anchor": "middle"
+  },
+  {
+   "x": 7.6,
+   "y": 93,
+   "text": "PCE",
+   "anchor": "start"
+  }
+ ],
+ "caption": {
+  "en": "The x-axis divides total adjusted input across all 36 runs by the number of tasks passed. The y-axis covers only the 18 runs that required a different answer.",
+  "zh": "横轴用全部 36 次运行的校正后输入总量除以任务通过次数。纵轴只统计其中 18 次需要改答的运行。"
+ }
+}

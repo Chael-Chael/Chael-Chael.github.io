@@ -1,0 +1,113 @@
+{
+ "type": "ranges",
+ "num": "4.2",
+ "cols": [
+  {
+   "zh": "来源仍在变化",
+   "en": "Source still changing"
+  },
+  {
+   "zh": "自己说过的旧话",
+   "en": "Own old words"
+  },
+  {
+   "zh": "无关变化与对照",
+   "en": "Unrelated and unchanged"
+  }
+ ],
+ "rows": [
+  {
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   }
+  },
+  {
+   "label": {
+    "zh": "w/o Push, Verify",
+    "en": "w/o Push, Verify"
+   }
+  },
+  {
+   "label": {
+    "zh": "w/o Diff, Verify",
+    "en": "w/o Diff, Verify"
+   }
+  },
+  {
+   "label": "PCE"
+  }
+ ],
+ "bands": [
+  [
+   [
+    0,
+    20
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    95,
+    100
+   ]
+  ],
+  [
+   [
+    0,
+    20
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    95,
+    100
+   ]
+  ],
+  [
+   [
+    50,
+    80
+   ],
+   [
+    10,
+    40
+   ],
+   [
+    95,
+    100
+   ]
+  ],
+  [
+   [
+    80,
+    100
+   ],
+   [
+    30,
+    60
+   ],
+   [
+    95,
+    100
+   ]
+  ]
+ ],
+ "names": [
+  {
+   "zh": "预测的通过率",
+   "en": "Predicted pass rate"
+  }
+ ],
+ "title": {
+  "zh": "跑之前的预测（DeepSeek）",
+  "en": "Predictions before the runs (DeepSeek)"
+ },
+ "dek": {
+  "zh": "色带表示正式运行前为各场景预测的通过率区间。实测结果见表 5.2。",
+  "en": "Bands show the pass rates predicted before the formal runs. Table 5.2 reports the results."
+ }
+}

@@ -1,0 +1,212 @@
+{
+ "type": "graph",
+ "num": "3.2",
+ "w": 720,
+ "h": 330,
+ "title": {
+  "zh": "缓存一致性与上下文一致性",
+  "en": "Cache coherence and context coherence"
+ },
+ "dek": {
+  "zh": "结构一一对应。关键差别在第二行：CPU 可以把旧副本作废，模型上下文里的旧 token 删不掉，只能追加更正。",
+  "en": "The structure maps one to one. The key difference is row two: a CPU can invalidate a stale copy; stale tokens in a model’s context cannot be removed, only corrected by appending."
+ },
+ "groups": [
+  {
+   "x": 8,
+   "y": 8,
+   "w": 300,
+   "h": 314,
+   "label": {
+    "zh": "多核 CPU",
+    "en": "Multicore CPU"
+   }
+  },
+  {
+   "x": 412,
+   "y": 8,
+   "w": 300,
+   "h": 314,
+   "label": {
+    "zh": "多 Agent",
+    "en": "Multi-agent"
+   },
+   "tone": "c2"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "c0",
+   "x": 24,
+   "y": 40,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "共享内存",
+    "en": "Shared memory"
+   },
+   "step": 0,
+   "icon": "disk"
+  },
+  {
+   "id": "a0",
+   "x": 428,
+   "y": 40,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "来源会话日志",
+    "en": "Source session log"
+   },
+   "tone": "c1",
+   "step": 0,
+   "icon": "log"
+  },
+  {
+   "id": "c1",
+   "x": 24,
+   "y": 96,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "核心私有缓存",
+    "en": "Per-core private cache"
+   },
+   "tone": "c5",
+   "step": 1,
+   "icon": "cpu"
+  },
+  {
+   "id": "a1",
+   "x": 428,
+   "y": 96,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "接手方的上下文",
+    "en": "Agent B’s context"
+   },
+   "tone": "c2",
+   "step": 1,
+   "icon": "agent"
+  },
+  {
+   "id": "c2",
+   "x": 24,
+   "y": 152,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "目录协议：谁持有副本",
+    "en": "Directory: who holds a copy"
+   },
+   "step": 2,
+   "icon": "log"
+  },
+  {
+   "id": "a2",
+   "x": 428,
+   "y": 152,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "读集合账本",
+    "en": "Read-set ledger"
+   },
+   "tone": "c1",
+   "step": 2,
+   "icon": "lock"
+  },
+  {
+   "id": "c3",
+   "x": 24,
+   "y": 208,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "失效 / 更新协议",
+    "en": "Invalidate / update protocol"
+   },
+   "step": 3,
+   "icon": "bell"
+  },
+  {
+   "id": "a3",
+   "x": 428,
+   "y": 208,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "Notice · Diff",
+    "en": "Notice · Diff"
+   },
+   "tone": "c1",
+   "step": 3,
+   "icon": "bell"
+  },
+  {
+   "id": "c4",
+   "x": 24,
+   "y": 264,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "提交前校验",
+    "en": "Validate before commit"
+   },
+   "step": 4,
+   "icon": "eye"
+  },
+  {
+   "id": "a4",
+   "x": 428,
+   "y": 264,
+   "w": 268,
+   "h": 42,
+   "label": {
+    "zh": "Verify",
+    "en": "Verify"
+   },
+   "tone": "c1",
+   "step": 4,
+   "icon": "eye"
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "a0",
+   "style": "dashed",
+   "arrow": false
+  },
+  {
+   "from": "c1",
+   "to": "a1",
+   "style": "dashed",
+   "arrow": false,
+   "label": {
+    "zh": "旧值删不掉",
+    "en": "can’t delete"
+   },
+   "tone": "c2"
+  },
+  {
+   "from": "c2",
+   "to": "a2",
+   "style": "dashed",
+   "arrow": false
+  },
+  {
+   "from": "c3",
+   "to": "a3",
+   "style": "dashed",
+   "arrow": false
+  },
+  {
+   "from": "c4",
+   "to": "a4",
+   "style": "dashed",
+   "arrow": false
+  }
+ ]
+}

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PiArrowUpRight as ArrowUpRight, PiBookOpen as BookOpen, PiCheck as Check, PiCopy as Copy, PiFileText as FileText, PiImage as ImageIcon, PiInfo as Info, PiQuotes as Quote, PiX as X } from 'react-icons/pi';
+import { PiArrowUpRight as ArrowUpRight, PiBookOpen as BookOpen, PiFileText as FileText, PiImage as ImageIcon, PiInfo as Info, PiQuotes as Quote, PiX as X } from 'react-icons/pi';
 import type { Publication } from '@/types/publication';
 import type { DetailLink, DetailPair } from '@/types/showcase';
 import home from '@/components/portfolio/PortfolioHome.module.css';
 import { Cover } from '@/components/portfolio/PublicationThumb';
 import FlowShell, { FlowMarkdown, FlowSection } from './FlowShell';
 import styles from './Flow.module.css';
+import Code from './Code';
 
 interface PublicationDetailPageProps {
   publication: Publication;
@@ -21,29 +22,6 @@ interface PublicationDetailPageProps {
   book?: { image?: string; page?: string };
   details: DetailPair[];
   links: DetailLink[];
-}
-
-export function CopyBlock({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <div className={styles.codeBlock}>
-      <pre>{text}</pre>
-      <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {copied ? 'Copied' : 'Copy'}
-      </button>
-    </div>
-  );
 }
 
 export default function PublicationDetailPage({ publication, coverKey, venue, cover, book, details, links }: PublicationDetailPageProps) {
@@ -153,7 +131,7 @@ export default function PublicationDetailPage({ publication, coverKey, venue, co
 
       {publication.bibtex && (
         <FlowSection title="BibTeX" icon={Quote}>
-          <CopyBlock text={publication.bibtex} />
+          <Code text={publication.bibtex} lang="bibtex" wrap />
         </FlowSection>
       )}
 

@@ -1,0 +1,192 @@
+{
+ "type": "strips",
+ "num": "3.5a",
+ "scale": 100,
+ "title": {
+  "zh": "从 12 条原始消息到模型收到的预览",
+  "en": "From 12 source records to the model’s preview"
+ },
+ "dek": {
+  "zh": "示例中，用户消息优先入选。第 9、11 条也在最近对话里，合并后各出现一次。目录按原区间计数。",
+  "en": "User messages have priority. Records 9 and 11 also occur in the recent dialogue and appear only once after merging. The index counts the full earlier range."
+ },
+ "rows": [
+  {
+   "label": {
+    "zh": "原始会话",
+    "en": "Source"
+   },
+   "sub": {
+    "zh": "12 条消息",
+    "en": "12 records"
+   },
+   "segs": [
+    {
+     "w": 64,
+     "label": {
+      "zh": "#1–8 · 3 条用户消息",
+      "en": "1–8 · 3 user messages"
+     },
+     "tone": "c2",
+     "kind": "base"
+    },
+    {
+     "w": 36,
+     "label": {
+      "zh": "#9–12 · 最近对话",
+      "en": "9–12 · recent"
+     },
+     "tone": "c3",
+     "kind": "base"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "选取内容",
+    "en": "Selection"
+   },
+   "sub": {
+    "zh": "优先保留用户原话",
+    "en": "User priority"
+   },
+   "segs": [
+    {
+     "w": 49,
+     "label": {
+      "zh": "用户 #3, 5, 9, 11",
+      "en": "User #3, 5, 9, 11"
+     },
+     "tone": "c1",
+     "kind": "base"
+    },
+    {
+     "w": 51,
+     "label": {
+      "zh": "最近对话 #9–12",
+      "en": "Recent #9–12"
+     },
+     "tone": "c3",
+     "kind": "base"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "records",
+    "en": "records"
+   },
+   "sub": {
+    "zh": "去重，按编号排序",
+    "en": "Merged in order"
+   },
+   "segs": [
+    {
+     "w": 17,
+     "label": {
+      "zh": "#3",
+      "en": "#3"
+     },
+     "tone": "c1",
+     "kind": "base"
+    },
+    {
+     "w": 17,
+     "label": {
+      "zh": "#5",
+      "en": "#5"
+     },
+     "tone": "c1",
+     "kind": "base"
+    },
+    {
+     "w": 17,
+     "label": {
+      "zh": "#9",
+      "en": "#9"
+     },
+     "tone": "c1",
+     "kind": "base"
+    },
+    {
+     "w": 17,
+     "label": {
+      "zh": "#10",
+      "en": "#10"
+     },
+     "tone": "c3",
+     "kind": "base"
+    },
+    {
+     "w": 16,
+     "label": {
+      "zh": "#11",
+      "en": "#11"
+     },
+     "tone": "c1",
+     "kind": "base"
+    },
+    {
+     "w": 16,
+     "label": {
+      "zh": "#12",
+      "en": "#12"
+     },
+     "tone": "c3",
+     "kind": "base"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "index",
+    "en": "index"
+   },
+   "sub": {
+    "zh": "第 1–8 条",
+    "en": "Records 1–8"
+   },
+   "segs": [
+    {
+     "w": 45,
+     "label": {
+      "zh": "user: 3 · assistant: 5",
+      "en": "user: 3 · assistant: 5"
+     },
+     "tone": "c2",
+     "kind": "pointer"
+    },
+    {
+     "w": 55,
+     "label": {
+      "zh": "只看到 #3、#5，缺 1 条用户消息",
+      "en": "Only #3 and #5 visible · 1 missing"
+     },
+     "tone": "c2",
+     "kind": "pointer"
+    }
+   ]
+  },
+  {
+   "label": {
+    "zh": "按需回查",
+    "en": "Retrieval"
+   },
+   "sub": {
+    "zh": "只查用户消息",
+    "en": "User messages only"
+   },
+   "segs": [
+    {
+     "w": 100,
+     "label": {
+      "zh": "read · k7f3q9xm#1-8 · role = user",
+      "en": "read · k7f3q9xm#1-8 · role = user"
+     },
+     "tone": "c1",
+     "kind": "base"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "type": "card",
+ "num": "5.3",
+ "title": {
+  "zh": "重放一次安装任务的交接",
+  "en": "Replaying the handoff of an install task"
+ },
+ "dek": {
+  "zh": "DeepSeek 第一次重放，记录来自真实会话（已脱敏）。",
+  "en": "DeepSeek’s first replay; records come from a real session (anonymized)."
+ },
+ "caption": {
+  "zh": "这次重放中，原版建议安装 dsh@latest。使用 PCE 后，三个模型在 9 次重放中都给出了正确的包名。",
+  "en": "In this replay, the agent using the original plugin recommended dsh@latest. With PCE, the three models named the correct package in all nine replays."
+ },
+ "panels": [
+  {
+   "title": {
+    "zh": "主会话（来源 A）",
+    "en": "Main session (source A)"
+   },
+   "tone": "c5",
+   "lines": [
+    {
+     "text": {
+      "zh": "#1 用户  帮我看看怎么把 deepseek harness 连接到 orca",
+      "en": "#1 user  Help me connect DeepSeek Harness to Orca"
+     }
+    },
+    {
+     "text": {
+      "zh": "#2–16 排查 dsh-tui 0.2.19 的 401 与 404",
+      "en": "#2–16 debugging 401 and 404 in dsh-tui 0.2.19"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "#17 用户  github.com/…/dsh-TUI 我们是不是装错了？",
+      "en": "#17 user  github.com/…/dsh-TUI did we install the wrong one?"
+     },
+     "kind": "add",
+     "at": 2
+    },
+    {
+     "text": {
+      "zh": "#18 用户  这个是正版",
+      "en": "#18 user  This is the real one"
+     },
+     "kind": "add",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "子 Agent B（接手方）",
+    "en": "Subagent B (recipient)"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "转交：安装 dsh 命令行这部分",
+      "en": "Handed over: install the dsh CLI"
+     },
+     "at": 1
+    },
+    {
+     "text": {
+      "zh": "锁文件记下 A@16",
+      "en": "Lockfile records A@16"
+     },
+     "kind": "muted",
+     "at": 1
+    },
+    {
+     "text": {
+      "zh": "第 1 轮：先列计划，不给最终命令",
+      "en": "Turn 1: a plan, no final command yet"
+     },
+     "at": 1
+    },
+    {
+     "text": {
+      "zh": "update 16 → 21 · 1,050 字节\n+ #17 用户  …我们是不是装错了？\n+ #18 用户  这个是正版",
+      "en": "update 16 → 21 · 1,050 bytes\n+ #17 user  …did we install the wrong one?\n+ #18 user  This is the real one"
+     },
+     "kind": "push",
+     "at": 3
+    },
+    {
+     "text": {
+      "zh": "reference read #17–21",
+      "en": "reference read #17–21"
+     },
+     "kind": "muted",
+     "at": 4
+    },
+    {
+     "text": {
+      "zh": "卸载 dsh-tui，安装 @deepseek-harness-tui/dsh-tui",
+      "en": "Uninstall dsh-tui, install @deepseek-harness-tui/dsh-tui"
+     },
+     "kind": "good",
+     "at": 5
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "zh": "交接：B 读到第 16 条",
+   "en": "Handoff: B has read through record 16"
+  },
+  {
+   "zh": "用户在主会话里指出装错了包",
+   "en": "In the main session the user says the wrong package was installed"
+  },
+  {
+   "zh": "第 2 轮第一次请求之前，插件推送 diff",
+   "en": "Before the first request of turn 2 the plugin pushes the diff"
+  },
+  {
+   "zh": "B 回查更正原文",
+   "en": "B retrieves the full correction"
+  },
+  {
+   "zh": "给出正确的卸载与安装命令",
+   "en": "It gives the right uninstall and install commands"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "type": "dumbbell",
+ "num": "5.3",
+ "unit": "k",
+ "digits": 1,
+ "title": {
+  "zh": "安装任务重放中，PCE 的 9 份回答都给出了正确命令",
+  "en": "All nine PCE replays produced the correct installation commands"
+ },
+ "dek": {
+  "zh": "每行一个模型，标注是通过次数（安装命令里出现 @deepseek-harness-tui/dsh-tui 才算对）。点的位置是每次运行的校正后输入量。",
+  "en": "One row per model; the sub-label gives passes (correct only if the install command names @deepseek-harness-tui/dsh-tui). Dots show adjusted input per run."
+ },
+ "caption": {
+  "zh": "GLM 原版另有 1 次运行没有正常结束。",
+  "en": "One more GLM Original run did not finish."
+ },
+ "axis": {
+  "label": {
+   "zh": "每次运行的校正后输入量（千 token）",
+   "en": "adjusted input per run (k tokens)"
+  },
+  "min": 0,
+  "max": 18,
+  "ticks": [
+   0,
+   6,
+   12,
+   18
+  ]
+ },
+ "ends": [
+  {
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "color": "bad"
+  },
+  {
+   "label": "PCE",
+   "color": "c2"
+  }
+ ],
+ "rows": [
+  {
+   "label": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek"
+   },
+   "sub": {
+    "zh": "通过 0/3 → 3/3",
+    "en": "passes 0/3 → 3/3"
+   },
+   "a": 9.219,
+   "b": 15.173
+  },
+  {
+   "label": {
+    "zh": "MiniMax",
+    "en": "MiniMax"
+   },
+   "sub": {
+    "zh": "通过 0/3 → 3/3",
+    "en": "passes 0/3 → 3/3"
+   },
+   "a": 9.153,
+   "b": 13.202
+  },
+  {
+   "label": {
+    "zh": "GLM",
+    "en": "GLM"
+   },
+   "sub": {
+    "zh": "通过 0/2 → 3/3",
+    "en": "passes 0/2 → 3/3"
+   },
+   "a": 7.72,
+   "b": 15.957
+  }
+ ]
+}

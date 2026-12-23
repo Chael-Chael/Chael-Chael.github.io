@@ -1,0 +1,266 @@
+{
+  "type": "strips",
+  "num": "2.1",
+  "scale": 100,
+  "title": {
+    "zh": "@ 引用时读者看到的上下文",
+    "en": "What the reader sees at an @ reference"
+  },
+  "dek": {
+    "zh": "每行是一个阶段读者的上下文，从左到右是请求里的顺序，宽度示意占用。",
+    "en": "Each row is the reader’s context at one stage, left to right in request order; widths are indicative."
+  },
+  "rows": [
+    {
+      "label": {
+        "zh": "8 月 16 日",
+        "en": "Aug 16"
+      },
+      "sub": {
+        "zh": "整段注入",
+        "en": "whole transcript"
+      },
+      "segs": [
+        {
+          "label": {
+            "zh": "系统",
+            "en": "System"
+          },
+          "w": 9,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "工具",
+            "en": "Tools"
+          },
+          "w": 7,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "问题",
+            "en": "Question"
+          },
+          "w": 8,
+          "tone": "c1"
+        },
+        {
+          "label": {
+            "zh": "整段对话，超预算从前面删",
+            "en": "Whole transcript, cut from the front"
+          },
+          "w": 64,
+          "tone": "c2"
+        }
+      ]
+    },
+    {
+      "label": {
+        "zh": "8 月 16 日",
+        "en": "Aug 16"
+      },
+      "sub": {
+        "zh": "预览 + 出口",
+        "en": "preview + exit"
+      },
+      "segs": [
+        {
+          "label": {
+            "zh": "系统",
+            "en": "System"
+          },
+          "w": 9,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "工具",
+            "en": "Tools"
+          },
+          "w": 7,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "问题",
+            "en": "Question"
+          },
+          "w": 8,
+          "tone": "c1"
+        },
+        {
+          "label": {
+            "zh": "最近 10 轮 + uri",
+            "en": "Last 10 turns + uri"
+          },
+          "w": 30,
+          "tone": "c3"
+        }
+      ]
+    },
+    {
+      "label": {
+        "zh": "10 月",
+        "en": "October"
+      },
+      "sub": {
+        "zh": "七个工具",
+        "en": "seven tools"
+      },
+      "segs": [
+        {
+          "label": {
+            "zh": "系统",
+            "en": "System"
+          },
+          "w": 9,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "七个工具",
+            "en": "Seven tools"
+          },
+          "w": 20,
+          "tone": "c2"
+        },
+        {
+          "label": {
+            "zh": "问题",
+            "en": "Question"
+          },
+          "w": 8,
+          "tone": "c1"
+        },
+        {
+          "label": {
+            "zh": "预览，共享 16 KiB",
+            "en": "Preview, shared 16 KiB"
+          },
+          "w": 30,
+          "tone": "c3"
+        }
+      ]
+    },
+    {
+      "label": {
+        "zh": "11 月 14 日",
+        "en": "Nov 14"
+      },
+      "sub": {
+        "zh": "一个 reference",
+        "en": "one reference tool"
+      },
+      "segs": [
+        {
+          "label": {
+            "zh": "系统",
+            "en": "System"
+          },
+          "w": 9,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "工具",
+            "en": "Tool"
+          },
+          "w": 7,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "问题",
+            "en": "Question"
+          },
+          "w": 8,
+          "tone": "c1"
+        },
+        {
+          "label": {
+            "zh": "预览",
+            "en": "Preview"
+          },
+          "w": 30,
+          "tone": "c3"
+        }
+      ]
+    },
+    {
+      "label": {
+        "zh": "本文",
+        "en": "This post"
+      },
+      "sub": {
+        "zh": "预览前置 + 末尾事件",
+        "en": "preview first + events last"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "to": 2,
+          "label": {
+            "zh": "多个读者共用的缓存前缀",
+            "en": "cached prefix shared by readers"
+          }
+        }
+      ],
+      "segs": [
+        {
+          "label": {
+            "zh": "系统",
+            "en": "System"
+          },
+          "w": 9,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "工具",
+            "en": "Tool"
+          },
+          "w": 7,
+          "tone": "c5"
+        },
+        {
+          "label": {
+            "zh": "三段式预览",
+            "en": "Three-part preview"
+          },
+          "w": 30,
+          "tone": "c3"
+        },
+        {
+          "label": {
+            "zh": "问题",
+            "en": "Question"
+          },
+          "w": 8,
+          "tone": "c1"
+        },
+        {
+          "label": {
+            "zh": "对话",
+            "en": "Turns"
+          },
+          "w": 12,
+          "tone": "c3"
+        },
+        {
+          "label": {
+            "zh": "更正",
+            "en": "Fix"
+          },
+          "w": 7,
+          "kind": "event",
+          "tone": "c2",
+          "tip": {
+            "zh": "update 事件：逐条 diff",
+            "en": "update event: per-record diff"
+          }
+        }
+      ]
+    }
+  ]
+}

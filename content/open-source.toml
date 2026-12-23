@@ -7,8 +7,9 @@ title = "dsh-reference-anything"
 subtitle = "★ 11 · TypeScript"
 slug = "dsh-reference-anything"
 link = "https://github.com/Chael-Chael/dsh-reference-anything"
-image = "https://raw.githubusercontent.com/Chael-Chael/dsh-reference-anything/main/images/banner.png"
+image = "/images/open-source/dsh-reference-anything-demo.webp"   # 由仓库 README 的 images/demo.gif 转码
 accent = "#5865f2"
+npm = "dsh-reference-anything"   # 卡片上实时显示累计下载量
 content = "An enhanced DeepSeek Harness @ menu for referencing commands, skills, files, agent sessions, cloud drives, and chatbot conversations."
 
 [[items]]

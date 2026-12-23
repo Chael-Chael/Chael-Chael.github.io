@@ -1,0 +1,158 @@
+{
+ "type": "card",
+ "num": "3.6",
+ "scrub": true,
+ "title": {
+  "zh": "上下文只往后追加，压缩时一次付清",
+  "en": "Append until full, then pay once at compaction"
+ },
+ "dek": {
+  "zh": "拖动滑块看 B 的上下文窗口：前缀一直不动，更正追加在末尾，超过阈值时压缩成新底层。",
+  "en": "Drag the slider through B’s window: the prefix never moves, corrections append at the end, and past the threshold it compacts into a new base."
+ },
+ "meter": {
+  "label": {
+   "zh": "窗口用量",
+   "en": "Window used"
+  },
+  "warn": 80,
+  "v": [
+   34,
+   55,
+   68,
+   86,
+   31
+  ]
+ },
+ "panels": [
+  {
+   "title": {
+    "zh": "接手方 B 的上下文窗口",
+    "en": "Agent B’s context window"
+   },
+   "sub": {
+    "zh": "请求顺序 ↓",
+    "en": "request order ↓"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "工具说明 · reference 用法只写这一处",
+      "en": "Tool notes · reference usage, written once"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "底层（第 6 层）：摘要 + 引用清单",
+      "en": "Base (layer 6): summary + reference list"
+     },
+     "until": 4
+    },
+    {
+     "text": {
+      "zh": "对话 · @A 预览（第 16 版）",
+      "en": "Turns · @A preview (v16)"
+     },
+     "at": 1,
+     "until": 4
+    },
+    {
+     "text": {
+      "zh": "读取 A #12–#16",
+      "en": "Read A #12–#16"
+     },
+     "at": 1,
+     "until": 4
+    },
+    {
+     "text": {
+      "zh": "diff：A 16 → 18",
+      "en": "diff: A 16 → 18"
+     },
+     "kind": "push",
+     "at": 2,
+     "until": 4
+    },
+    {
+     "text": {
+      "zh": "作废标记：A@16 的包名 dsh-tui",
+      "en": "Void mark: A@16 package dsh-tui"
+     },
+     "kind": "push",
+     "at": 2,
+     "until": 4
+    },
+    {
+     "text": {
+      "zh": "新底层（第 7 层）：摘要 + 清单，A 为第 18 版",
+      "en": "New base (layer 7): summary + list, A at v18"
+     },
+     "kind": "good",
+     "at": 4
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "压缩引擎",
+    "en": "Compaction engine"
+   },
+   "sub": {
+    "zh": "超阈值或 /compact",
+    "en": "past threshold or /compact"
+   },
+   "tone": "c5",
+   "lines": [
+    {
+     "text": {
+      "zh": "取有效视图：作废标记已应用",
+      "en": "Effective view: void marks applied"
+     },
+     "at": 3
+    },
+    {
+     "text": {
+      "zh": "查读集合：A 最新为第 18 版",
+      "en": "Check the read set: A is now v18"
+     },
+     "at": 3
+    },
+    {
+     "text": {
+      "zh": "逐字重放前缀 + 有效视图 + 压缩指令",
+      "en": "Verbatim prefix + effective view + instruction"
+     },
+     "at": 4
+    },
+    {
+     "text": {
+      "zh": "模型写摘要，代码生成引用清单",
+      "en": "The model writes the summary; code builds the list"
+     },
+     "kind": "good",
+     "at": 4
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "zh": "对话和引用预览追加在底层之后，前缀不动，缓存继续命中。",
+   "en": "Turns and the preview append after the base; the prefix stays put and keeps hitting the cache."
+  },
+  {
+   "zh": "更正以 diff 和作废标记追加在末尾，旧值留在原处。",
+   "en": "The correction appends as a diff and a void mark; the old value stays where it was."
+  },
+  {
+   "zh": "用量超过阈值，压缩引擎取有效视图，并查读集合里有没有新版本。",
+   "en": "Past the threshold, the engine takes the effective view and checks the read set for newer versions."
+  },
+  {
+   "zh": "沿用原前缀生成摘要，提交为第 7 层新底层；作废的旧值不再写入。",
+   "en": "It summarizes on the original prefix and commits layer 7; voided values are not carried over."
+  }
+ ]
+}

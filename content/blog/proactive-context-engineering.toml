@@ -1,14 +1,14 @@
-title = "From Context Engineering to Proactive Context Engineering：Agent 之间的上下文传播"
+title = "From Context Engineering to Proactive Context Engineering：Agent Swarm 中的上下文传播"
 date = "2026-12-21"
-excerpt = "一个上下文锁文件：Agent 交接之后，来源一变就主动告诉读过它的 Agent。"
+excerpt = "PCE 记录每个 Agent 读过哪些消息，在来源变化时向受影响的 Agent 推送差异，减少维持上下文一致所需的回查和模型调用。"
 image = "/images/blog/proactive-context-engineering/collage.webp"
 tags = ["Agents", "Context Engineering", "Multi-Agent", "DeepSeek Harness"]
 author = "Chenyu Zhu"
 language = "zh"
 
 [cover]
-image = "/images/blog/proactive-context-engineering/cover.gif"   # scripts/gen-pce-cover.py
+image = "/images/blog/proactive-context-engineering/cover.webp"   # scripts/gen-pce-cover.py
 motif = "blocks"
 title = "Proactive Context"
-subtitle = "propagation between agents"
-labels = ["source", "lockfile", "event", "reader"]
+subtitle = "propagation in agent swarms"
+labels = ["source", "lockfile", "event", "agent"]

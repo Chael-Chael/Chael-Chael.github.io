@@ -1,2 +1,2 @@
-title = "From Context Engineering to Proactive Context Engineering: Context Propagation Between Agents"
-excerpt = "A context lockfile that tells an agent when a source it read has changed after a handoff."
+title = "From Context Engineering to Proactive Context Engineering: Context Propagation in Agent Swarms"
+excerpt = "PCE tracks what each agent has read and pushes changes to affected agents, keeping them in sync with fewer lookups and fewer model calls."

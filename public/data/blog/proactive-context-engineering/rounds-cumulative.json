@@ -1,0 +1,642 @@
+{
+ "type": "line",
+ "num": "5.9",
+ "title": {
+  "zh": "DeepSeek V4.1 Flash 的十轮累计用量",
+  "en": "Cumulative usage over ten rounds on DeepSeek V4.1 Flash"
+ },
+ "dek": {
+  "zh": "8 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",
+  "en": "Mean across 8 matched cases. Round 0 is handoff. Weighted tokens = uncached input + 0.1 × cache reads + 2 × output."
+ },
+ "x": {
+  "label": {
+   "en": "Correction round",
+   "zh": "更正轮次"
+  },
+  "min": 0,
+  "max": 10,
+  "ticks": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   10
+  ]
+ },
+ "y": {
+  "label": {
+   "en": "Cumulative weighted tokens (k)",
+   "zh": "累计加权 token（千）"
+  },
+  "min": 0,
+  "max": 150,
+  "ticks": [
+   0,
+   30,
+   60,
+   90,
+   120,
+   150
+  ]
+ },
+ "digits": 1,
+ "series": [
+  {
+   "label": "PCE",
+   "color": "c2",
+   "pts": [
+    [
+     0,
+     28.0
+    ],
+    [
+     1,
+     36.0
+    ],
+    [
+     2,
+     41.4
+    ],
+    [
+     3,
+     46.5
+    ],
+    [
+     4,
+     51.1
+    ],
+    [
+     5,
+     56.6
+    ],
+    [
+     6,
+     63.7
+    ],
+    [
+     7,
+     68.6
+    ],
+    [
+     8,
+     74.0
+    ],
+    [
+     9,
+     79.1
+    ],
+    [
+     10,
+     84.2
+    ]
+   ],
+   "best": true
+  },
+  {
+   "label": {
+    "zh": "来源自主通知",
+    "en": "Source notifies"
+   },
+   "color": "c1",
+   "pts": [
+    [
+     0,
+     22.8
+    ],
+    [
+     1,
+     40.0
+    ],
+    [
+     2,
+     46.5
+    ],
+    [
+     3,
+     53.8
+    ],
+    [
+     4,
+     63.5
+    ],
+    [
+     5,
+     71.6
+    ],
+    [
+     6,
+     77.9
+    ],
+    [
+     7,
+     85.2
+    ],
+    [
+     8,
+     91.6
+    ],
+    [
+     9,
+     99.1
+    ],
+    [
+     10,
+     105.7
+    ]
+   ]
+  },
+  {
+   "label": {
+    "zh": "获知阅读范围后通知",
+    "en": "Source + read ranges"
+   },
+   "color": "c3",
+   "pts": [
+    [
+     0,
+     20.8
+    ],
+    [
+     1,
+     39.6
+    ],
+    [
+     2,
+     50.7
+    ],
+    [
+     3,
+     60.9
+    ],
+    [
+     4,
+     71.0
+    ],
+    [
+     5,
+     81.7
+    ],
+    [
+     6,
+     91.3
+    ],
+    [
+     7,
+     103.3
+    ],
+    [
+     8,
+     115.2
+    ],
+    [
+     9,
+     125.6
+    ],
+    [
+     10,
+     135.8
+    ]
+   ]
+  }
+ ],
+ "caption": {
+  "zh": "第 10 轮累计，PCE 在 8 例中分别有 5 例（对来源主动通知，p = 0.73）和 8 例（对告诉谁读过什么，p = 0.008）更低。",
+  "en": "By round 10 this method is cheaper in 5 of 8 cases against source notifications (p = 0.73) and in 8 of 8 against telling who read what (p = 0.008)."
+ },
+ "endDrop": true,
+ "switcher": {
+  "initial": "DeepSeek",
+  "label": {
+   "zh": "模型",
+   "en": "Model"
+  },
+  "options": [
+   {
+    "label": "MiniMax",
+    "chart": {
+     "type": "line",
+     "num": "5.9",
+     "title": {
+      "zh": "MiniMax-M4 的十轮累计用量",
+      "en": "Cumulative usage over ten rounds on MiniMax-M4"
+     },
+     "dek": {
+      "zh": "7 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",
+      "en": "Mean across 7 matched cases. Round 0 is handoff. Weighted tokens = uncached input + 0.1 × cache reads + 2 × output."
+     },
+     "x": {
+      "label": {
+       "en": "Correction round",
+       "zh": "更正轮次"
+      },
+      "min": 0,
+      "max": 10,
+      "ticks": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     },
+     "y": {
+      "label": {
+       "en": "Cumulative weighted tokens (k)",
+       "zh": "累计加权 token（千）"
+      },
+      "min": 0,
+      "max": 300,
+      "ticks": [
+       0,
+       60,
+       120,
+       180,
+       240,
+       300
+      ]
+     },
+     "digits": 1,
+     "series": [
+      {
+       "label": "PCE",
+       "color": "c2",
+       "pts": [
+        [
+         0,
+         31.8
+        ],
+        [
+         1,
+         41.2
+        ],
+        [
+         2,
+         48.8
+        ],
+        [
+         3,
+         57.5
+        ],
+        [
+         4,
+         64.8
+        ],
+        [
+         5,
+         74.8
+        ],
+        [
+         6,
+         83.0
+        ],
+        [
+         7,
+         91.9
+        ],
+        [
+         8,
+         100.4
+        ],
+        [
+         9,
+         109.6
+        ],
+        [
+         10,
+         118.1
+        ]
+       ],
+       "best": true
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "color": "c1",
+       "pts": [
+        [
+         0,
+         23.9
+        ],
+        [
+         1,
+         65.5
+        ],
+        [
+         2,
+         85.6
+        ],
+        [
+         3,
+         106.8
+        ],
+        [
+         4,
+         129.8
+        ],
+        [
+         5,
+         157.4
+        ],
+        [
+         6,
+         180.7
+        ],
+        [
+         7,
+         205.1
+        ],
+        [
+         8,
+         229.4
+        ],
+        [
+         9,
+         255.6
+        ],
+        [
+         10,
+         282.0
+        ]
+       ]
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "color": "c3",
+       "pts": [
+        [
+         0,
+         23.1
+        ],
+        [
+         1,
+         55.5
+        ],
+        [
+         2,
+         72.7
+        ],
+        [
+         3,
+         94.3
+        ],
+        [
+         4,
+         112.3
+        ],
+        [
+         5,
+         136.4
+        ],
+        [
+         6,
+         156.8
+        ],
+        [
+         7,
+         179.3
+        ],
+        [
+         8,
+         205.3
+        ],
+        [
+         9,
+         229.4
+        ],
+        [
+         10,
+         252.7
+        ]
+       ]
+      }
+     ],
+     "caption": {
+      "zh": "箭头标出第 10 轮 PCE 相对两组主动通知节省的加权 token 比例。",
+      "en": "Arrows show the reduction in weighted tokens with PCE relative to each notification method at round 10."
+     },
+     "endDrop": true
+    }
+   },
+   {
+    "label": "GLM",
+    "chart": {
+     "type": "line",
+     "num": "5.9",
+     "title": {
+      "zh": "GLM-5.3 Flash 的十轮累计用量",
+      "en": "Cumulative usage over ten rounds on GLM-5.3 Flash"
+     },
+     "dek": {
+      "zh": "8 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",
+      "en": "Mean across 8 matched cases. Round 0 is handoff. Weighted tokens = uncached input + 0.1 × cache reads + 2 × output."
+     },
+     "x": {
+      "label": {
+       "en": "Correction round",
+       "zh": "更正轮次"
+      },
+      "min": 0,
+      "max": 10,
+      "ticks": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     },
+     "y": {
+      "label": {
+       "en": "Cumulative weighted tokens (k)",
+       "zh": "累计加权 token（千）"
+      },
+      "min": 0,
+      "max": 200,
+      "ticks": [
+       0,
+       40,
+       80,
+       120,
+       160,
+       200
+      ]
+     },
+     "digits": 1,
+     "series": [
+      {
+       "label": "PCE",
+       "color": "c2",
+       "pts": [
+        [
+         0,
+         35.9
+        ],
+        [
+         1,
+         41.6
+        ],
+        [
+         2,
+         46.7
+        ],
+        [
+         3,
+         51.0
+        ],
+        [
+         4,
+         55.2
+        ],
+        [
+         5,
+         59.7
+        ],
+        [
+         6,
+         64.1
+        ],
+        [
+         7,
+         68.5
+        ],
+        [
+         8,
+         72.8
+        ],
+        [
+         9,
+         78.2
+        ],
+        [
+         10,
+         83.0
+        ]
+       ],
+       "best": true
+      },
+      {
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "color": "c1",
+       "pts": [
+        [
+         0,
+         34.7
+        ],
+        [
+         1,
+         50.0
+        ],
+        [
+         2,
+         60.6
+        ],
+        [
+         3,
+         74.5
+        ],
+        [
+         4,
+         86.1
+        ],
+        [
+         5,
+         102.5
+        ],
+        [
+         6,
+         116.8
+        ],
+        [
+         7,
+         131.0
+        ],
+        [
+         8,
+         145.1
+        ],
+        [
+         9,
+         160.0
+        ],
+        [
+         10,
+         175.0
+        ]
+       ]
+      },
+      {
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "color": "c3",
+       "pts": [
+        [
+         0,
+         32.9
+        ],
+        [
+         1,
+         52.6
+        ],
+        [
+         2,
+         67.6
+        ],
+        [
+         3,
+         82.4
+        ],
+        [
+         4,
+         96.1
+        ],
+        [
+         5,
+         110.9
+        ],
+        [
+         6,
+         125.6
+        ],
+        [
+         7,
+         140.1
+        ],
+        [
+         8,
+         154.9
+        ],
+        [
+         9,
+         170.4
+        ],
+        [
+         10,
+         185.7
+        ]
+       ]
+      }
+     ],
+     "caption": {
+      "zh": "箭头标出第 10 轮 PCE 相对两组主动通知节省的加权 token 比例。",
+      "en": "Arrows show the reduction in weighted tokens with PCE relative to each notification method at round 10."
+     },
+     "endDrop": true
+    }
+   }
+  ]
+ }
+}

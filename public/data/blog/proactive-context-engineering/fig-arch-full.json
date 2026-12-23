@@ -1,0 +1,406 @@
+{
+ "type": "graph",
+ "num": "3.7",
+ "w": 770,
+ "h": 372,
+ "title": {
+  "zh": "完整架构",
+  "en": "The full architecture"
+ },
+ "dek": {
+  "zh": "左边是接手方 B 的上下文，从上到下按请求顺序排列；右边每一行是送进那一层的部件。锁文件同时服务压缩和送达。",
+  "en": "Left: agent B’s context, top to bottom in request order. Each row on the right is what feeds that layer. One lockfile serves both compaction and delivery."
+ },
+ "legend": [
+  {
+   "label": {
+    "zh": "可编辑性",
+    "en": "Editability"
+   },
+   "color": "c1"
+  },
+  {
+   "label": {
+    "zh": "及时性",
+    "en": "Timeliness"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "zh": "可发现性",
+    "en": "Discoverability"
+   },
+   "color": "c3"
+  },
+  {
+   "label": {
+    "zh": "经济性",
+    "en": "Economy"
+   },
+   "color": "c5"
+  }
+ ],
+ "groups": [
+  {
+   "id": "CTX",
+   "x": 16,
+   "y": 16,
+   "w": 224,
+   "h": 344,
+   "label": {
+    "zh": "接手方 B 的上下文 ↓ 请求顺序",
+    "en": "Agent B’s context ↓ request order"
+   },
+   "tone": "c1"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "CTX1",
+   "x": 30,
+   "y": 48,
+   "w": 196,
+   "h": 56,
+   "label": {
+    "zh": "底层：摘要 + 清单",
+    "en": "Base: summary + list"
+   },
+   "sub": {
+    "zh": "缓存前缀，平时不动",
+    "en": "cached prefix, untouched"
+   },
+   "tone": "c5"
+  },
+  {
+   "id": "CTX2",
+   "x": 30,
+   "y": 128,
+   "w": 196,
+   "h": 56,
+   "label": {
+    "zh": "引用预览",
+    "en": "Reference preview"
+   },
+   "sub": {
+    "zh": "@ 时放进来",
+    "en": "added at @"
+   },
+   "tone": "c3"
+  },
+  {
+   "id": "CTX3",
+   "x": 30,
+   "y": 208,
+   "w": 196,
+   "h": 56,
+   "label": {
+    "zh": "对话与读取",
+    "en": "Turns and reads"
+   },
+   "tone": "c3"
+  },
+  {
+   "id": "CTX4",
+   "x": 30,
+   "y": 288,
+   "w": 196,
+   "h": 56,
+   "label": {
+    "zh": "更正事件",
+    "en": "Correction events"
+   },
+   "sub": {
+    "zh": "只追加在末尾",
+    "en": "appended at the end only"
+   },
+   "tone": "c2"
+  },
+  {
+   "id": "COMP",
+   "x": 290,
+   "y": 48,
+   "w": 156,
+   "h": 56,
+   "label": {
+    "zh": "压缩引擎",
+    "en": "Compaction"
+   },
+   "tone": "c5",
+   "icon": "squeeze"
+  },
+  {
+   "id": "LEDGER",
+   "x": 520,
+   "y": 48,
+   "w": 128,
+   "h": 56,
+   "label": {
+    "zh": "上下文锁文件",
+    "en": "Context lockfile"
+   },
+   "sub": {
+    "zh": "读集合 · cid@n",
+    "en": "read set · cid@n"
+   },
+   "tone": "c1",
+   "icon": "lock"
+  },
+  {
+   "id": "PREV",
+   "x": 290,
+   "y": 128,
+   "w": 156,
+   "h": 56,
+   "label": {
+    "zh": "三段式预览",
+    "en": "Three-part preview"
+   },
+   "sub": {
+    "zh": "原话 · 目录 · 最新",
+    "en": "words · index · latest"
+   },
+   "tone": "c3",
+   "icon": "doc"
+  },
+  {
+   "id": "TOOL",
+   "x": 290,
+   "y": 208,
+   "w": 156,
+   "h": 56,
+   "label": {
+    "zh": "reference 工具",
+    "en": "reference tool"
+   },
+   "sub": {
+    "zh": "搜 · 读 · 比对",
+    "en": "search/read/diff"
+   },
+   "tone": "c3",
+   "icon": "plug"
+  },
+  {
+   "id": "DELIV",
+   "x": 290,
+   "y": 288,
+   "w": 156,
+   "h": 56,
+   "label": {
+    "zh": "送达",
+    "en": "Delivery"
+   },
+   "sub": {
+    "zh": "三种送法",
+    "en": "three modes"
+   },
+   "tone": "c2",
+   "icon": "bell"
+  },
+  {
+   "id": "REL",
+   "x": 520,
+   "y": 288,
+   "w": 128,
+   "h": 56,
+   "label": {
+    "zh": "相关性",
+    "en": "Relevance"
+   },
+   "sub": {
+    "zh": "触及读集合？",
+    "en": "touches the read set?"
+   },
+   "tone": "c2",
+   "icon": "ask"
+  },
+  {
+   "id": "SRC",
+   "x": 688,
+   "y": 280,
+   "w": 72,
+   "h": 72,
+   "label": {
+    "zh": "来源日志",
+    "en": "Source log"
+   },
+   "sub": {
+    "zh": "只追加",
+    "en": "append-only"
+   },
+   "shape": "store"
+  }
+ ],
+ "edges": [
+  {
+   "from": "COMP",
+   "to": "CTX1",
+   "fromPt": [
+    290,
+    76
+   ],
+   "toPt": [
+    226,
+    76
+   ],
+   "label": {
+    "zh": "改写",
+    "en": "rewrite"
+   },
+   "at": [
+    258,
+    65
+   ]
+  },
+  {
+   "from": "PREV",
+   "to": "CTX2",
+   "fromPt": [
+    290,
+    156
+   ],
+   "toPt": [
+    226,
+    156
+   ],
+   "label": {
+    "zh": "注入",
+    "en": "inject"
+   },
+   "at": [
+    258,
+    145
+   ],
+   "tone": "c3"
+  },
+  {
+   "from": "TOOL",
+   "to": "CTX3",
+   "fromPt": [
+    290,
+    236
+   ],
+   "toPt": [
+    226,
+    236
+   ],
+   "label": {
+    "zh": "按需读",
+    "en": "on demand"
+   },
+   "at": [
+    258,
+    225
+   ],
+   "tone": "c3",
+   "style": "dashed"
+  },
+  {
+   "from": "DELIV",
+   "to": "CTX4",
+   "fromPt": [
+    290,
+    316
+   ],
+   "toPt": [
+    226,
+    316
+   ],
+   "label": {
+    "zh": "追加",
+    "en": "append"
+   },
+   "at": [
+    258,
+    305
+   ],
+   "tone": "c2",
+   "style": "thick"
+  },
+  {
+   "from": "LEDGER",
+   "to": "COMP",
+   "fromPt": [
+    520,
+    76
+   ],
+   "toPt": [
+    446,
+    76
+   ],
+   "label": {
+    "zh": "合并",
+    "en": "merge"
+   },
+   "at": [
+    483,
+    65
+   ],
+   "tone": "c1"
+  },
+  {
+   "from": "REL",
+   "to": "DELIV",
+   "fromPt": [
+    520,
+    316
+   ],
+   "toPt": [
+    446,
+    316
+   ],
+   "label": {
+    "zh": "相关才送",
+    "en": "if relevant"
+   },
+   "at": [
+    483,
+    305
+   ],
+   "tone": "c2"
+  },
+  {
+   "from": "SRC",
+   "to": "REL",
+   "fromPt": [
+    688,
+    316
+   ],
+   "toPt": [
+    648,
+    316
+   ],
+   "label": {
+    "zh": "变化",
+    "en": "change"
+   },
+   "at": [
+    668,
+    305
+   ],
+   "tone": "c2",
+   "style": "flow"
+  },
+  {
+   "from": "LEDGER",
+   "to": "REL",
+   "tone": "c1",
+   "fromPt": [
+    584,
+    104
+   ],
+   "toPt": [
+    584,
+    288
+   ],
+   "label": {
+    "zh": "读过什么",
+    "en": "what was read"
+   },
+   "at": [
+    584,
+    196
+   ]
+  }
+ ]
+}

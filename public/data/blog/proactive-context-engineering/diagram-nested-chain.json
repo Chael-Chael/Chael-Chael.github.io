@@ -1,0 +1,179 @@
+{
+ "type": "graph",
+ "num": "3.8",
+ "w": 720,
+ "h": 312,
+ "title": {
+  "zh": "引用套引用中只依据借阅记录会漏掉丙",
+  "en": "In a reference within a reference, relying only on the ledger misses C"
+ },
+ "dek": {
+  "zh": "红色虚线是只看读集合时的漏网路径；橙色流动线是出处行把变化沿依赖闭包送到丙。",
+  "en": "The red dashed path is what a read-set-only rule misses; the orange flow is the provenance row carrying the change to C along the dependency closure."
+ },
+ "nodes": [
+  {
+   "id": "A12",
+   "x": 10,
+   "y": 24,
+   "w": 170,
+   "h": 64,
+   "shape": "store",
+   "label": {
+    "zh": "甲 第 12 版",
+    "en": "A version 12"
+   },
+   "sub": {
+    "zh": "second 张专辑",
+    "en": "second album"
+   },
+   "step": 0,
+   "icon": "log"
+  },
+  {
+   "id": "BCTX",
+   "x": 270,
+   "y": 24,
+   "w": 200,
+   "h": 64,
+   "label": {
+    "zh": "乙的上下文",
+    "en": "B's context"
+   },
+   "sub": {
+    "zh": "块出处：甲 第 5 句，第 12 版",
+    "en": "block provenance: A #5, v12"
+   },
+   "step": 1,
+   "icon": "agent"
+  },
+  {
+   "id": "CCTX",
+   "x": 562,
+   "y": 116,
+   "w": 150,
+   "h": 64,
+   "label": {
+    "zh": "丙的上下文",
+    "en": "C's context"
+   },
+   "tone": "c1",
+   "step": 2,
+   "icon": "agent"
+  },
+  {
+   "id": "LED",
+   "x": 270,
+   "y": 148,
+   "w": 200,
+   "h": 54,
+   "label": {
+    "zh": "账本即锁文件",
+    "en": "Ledger as lockfile"
+   },
+   "sub": {
+    "zh": "乙#k ← 甲@12",
+    "en": "B#k ← A@12"
+   },
+   "tone": "c2",
+   "step": 3,
+   "icon": "lock"
+  },
+  {
+   "id": "A15",
+   "x": 10,
+   "y": 234,
+   "w": 170,
+   "h": 64,
+   "shape": "store",
+   "label": {
+    "zh": "甲 第 15 版",
+    "en": "A version 15"
+   },
+   "sub": {
+    "zh": "更正为 fourth",
+    "en": "corrected to fourth"
+   },
+   "tone": "c2",
+   "step": 4,
+   "icon": "log"
+  }
+ ],
+ "edges": [
+  {
+   "from": "A12",
+   "to": "BCTX",
+   "label": {
+    "zh": "乙 @ 甲\n注入快照",
+    "en": "B @ A\ninjects snapshot"
+   }
+  },
+  {
+   "from": "BCTX",
+   "to": "CCTX",
+   "fromSide": "right",
+   "toSide": "top",
+   "label": {
+    "zh": "丙 @ 乙",
+    "en": "C @ B"
+   },
+   "at": [
+    560,
+    46
+   ]
+  },
+  {
+   "from": "BCTX",
+   "to": "LED",
+   "style": "dashed",
+   "tone": "c2",
+   "label": {
+    "zh": "出处行带钉子",
+    "en": "provenance row carries a pin"
+   },
+   "at": [
+    370,
+    120
+   ]
+  },
+  {
+   "from": "A15",
+   "to": "CCTX",
+   "fromSide": "right",
+   "toSide": "bottom",
+   "via": [
+    [
+     637,
+     266
+    ]
+   ],
+   "style": "bad",
+   "label": {
+    "zh": "只按读集合：丙没读过甲，收不到",
+    "en": "read set only: C never read A, gets nothing"
+   },
+   "at": [
+    400,
+    256
+   ],
+   "step": 5
+  },
+  {
+   "from": "LED",
+   "to": "CCTX",
+   "fromSide": "right",
+   "toSide": "left",
+   "style": "flow",
+   "tone": "c2",
+   "label": {
+    "zh": "每步沿依赖闭包比条数\n甲@12 → 甲@15 · basis_changed",
+    "en": "each step: compare counts on the closure\nA@12 → A@15 · basis_changed"
+   },
+   "at": [
+    520,
+    222
+   ],
+   "step": 6
+  }
+ ]
+}

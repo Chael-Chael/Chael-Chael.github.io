@@ -1,0 +1,116 @@
+{
+ "type": "card",
+ "num": "3.2",
+ "title": {
+  "zh": "锁文件记录接手方读到的版本",
+  "en": "The lockfile tracks the version agent B saw"
+ },
+ "dek": {
+  "zh": "左边是来源 A 只追加的日志，右边是插件给接手方 B 记的锁文件。A 一追加，版本号就比 B 钉住的高。",
+  "en": "Left: source A’s append-only log. Right: the lockfile the plugin keeps for agent B. Once A appends, its version passes the one B pinned."
+ },
+ "panels": [
+  {
+   "title": {
+    "zh": "A 的会话日志",
+    "en": "A’s session log"
+   },
+   "sub": {
+    "zh": "只追加",
+    "en": "append-only"
+   },
+   "tone": "c5",
+   "lines": [
+    {
+     "text": {
+      "zh": "#15 助手  dsh-tui 0.2.19 返回 404",
+      "en": "#15 assistant  dsh-tui 0.2.19 returns 404"
+     }
+    },
+    {
+     "text": {
+      "zh": "#16 助手  先按 dsh-tui 继续排查",
+      "en": "#16 assistant  Keep debugging with dsh-tui"
+     }
+    },
+    {
+     "text": {
+      "zh": "#17 用户  github.com/…/dsh-TUI 我们是不是装错了？",
+      "en": "#17 user  github.com/…/dsh-TUI did we install the wrong one?"
+     }
+    },
+    {
+     "text": {
+      "zh": "#18 用户  这个是正版",
+      "en": "#18 user  This is the real one"
+     },
+     "kind": "add",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "B 的锁文件",
+    "en": "B’s lockfile"
+   },
+   "sub": {
+    "zh": "插件维护",
+    "en": "kept by the plugin"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "{\"cid\":\"k7f3q9xm\",\"pin\":16,\"told\":16}",
+      "en": "{\"cid\":\"k7f3q9xm\",\"pin\":16,\"told\":16}"
+     }
+    },
+    {
+     "text": {
+      "zh": "B#3 ← A@16   B 第 3 条依据 A 的前 16 条",
+      "en": "B#3 ← A@16   B’s record 3 rests on A’s first 16"
+     }
+    },
+    {
+     "text": {
+      "zh": "versionOf(A) = 18 > pin 16",
+      "en": "versionOf(A) = 18 > pin 16"
+     },
+     "kind": "hl",
+     "at": 2
+    },
+    {
+     "text": {
+      "zh": "update 16 → 18，附 #17–18 原话",
+      "en": "update 16 → 18, with #17–18 verbatim"
+     },
+     "kind": "push",
+     "at": 3
+    },
+    {
+     "text": {
+      "zh": "{\"cid\":\"k7f3q9xm\",\"pin\":16,\"told\":18}",
+      "en": "{\"cid\":\"k7f3q9xm\",\"pin\":16,\"told\":18}"
+     },
+     "kind": "good",
+     "at": 3
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "zh": "A 追加第 17、18 条",
+   "en": "A appends records 17 and 18"
+  },
+  {
+   "zh": "插件比对：A 的版本高过 B 钉住的版本",
+   "en": "The plugin compares: A’s version is past the one B pinned"
+  },
+  {
+   "zh": "生成 update 事件，记下已告知到第 18 版",
+   "en": "It emits an update event and records that B was told up to 18"
+  }
+ ]
+}

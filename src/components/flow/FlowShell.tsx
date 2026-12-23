@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeKatex from 'rehype-katex';
@@ -14,6 +14,8 @@ import { slugifyHeading } from '@/lib/heading';
 import { vtKey } from '@/lib/viewTransition';
 import home from '@/components/portfolio/PortfolioHome.module.css';
 import styles from './Flow.module.css';
+import Code from './Code';
+import RailWheel from './RailWheel';
 import SchemeToggle, { type Scheme } from '@/components/portfolio/SchemeToggle';
 import AsciiSkyBackdrop from '@/components/portfolio/AsciiSkyBackdrop';
 import { VizFigure } from '@/components/viz/Viz';
@@ -80,8 +82,8 @@ export default function FlowShell({ lead, intro, title, back = { href: '/', labe
 interface RailEntry { id: string; label: string; level: 2 | 3; count?: string }
 
 /**
- * Bar table of contents beside the column: one short bar per section (### shorter), the one in view
- * long and dark; hovering the bars reveals the titles. Hidden with fewer than two entries.
+ * Table of contents at the window's left edge. With room for it (wide windows) it lists every title,
+ * the section in view marked; otherwise it is a wheel of ticks (RailWheel). Hidden with fewer than two entries.
  * Re-reads the headings whenever the column's DOM changes, since an article swaps its whole body on a
  * language switch (keeping old, detached headings was what made the rail go stale).
  */
@@ -136,6 +138,7 @@ function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null>
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <nav className={styles.rail} aria-label="Sections">
+      <RailWheel entries={entries} active={active} onJump={jump} />
       <ul ref={listRef}>
         {entries.map((entry) => (
           <li key={entry.id} data-level={entry.level}>
@@ -270,6 +273,13 @@ export function FlowMarkdown({ content, article }: { content: string; article?: 
             const num = node?.properties?.dataNum;
             const text = textOf(children);
             return <h3 id={slugifyHeading(text)} data-rail={article ? '' : undefined} data-label={num ? `${num} ${text}` : undefined}>{num && <span className={styles.secNum}>{String(num)}</span>}{children}</h3>;
+          },
+          table: ({ children }) => (<div className={styles.tableWrap}><table>{children}</table></div>),
+          pre: ({ children }) => {
+            const code = Children.toArray(children)[0];
+            if (!isValidElement<{ className?: string; children?: ReactNode }>(code)) return <pre>{children}</pre>;
+            const lang = /language-(\S+)/.exec(code.props.className ?? '')?.[1];
+            return <Code text={textOf(code.props.children).replace(/\n$/, '')} lang={lang} />;
           },
           p: ({ node, children }) => {
             const onlyImage = node?.children?.some((child) => child.type === 'element' && child.tagName === 'img');

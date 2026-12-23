@@ -1,0 +1,177 @@
+{
+ "type": "card",
+ "num": "3.4",
+ "scrub": true,
+ "title": {
+  "zh": "一条引用走完一次更正",
+  "en": "One reference through a correction"
+ },
+ "dek": {
+  "zh": "拖动滑块或点步骤，看 B 的上下文和这条引用的状态怎么变。",
+  "en": "Drag the slider or click a step to see B’s context and the reference’s state change."
+ },
+ "states": [
+  {
+   "label": {
+    "zh": "新鲜",
+    "en": "Fresh"
+   },
+   "tone": "c1"
+  },
+  {
+   "label": {
+    "zh": "过期",
+    "en": "Stale"
+   },
+   "tone": "bad"
+  },
+  {
+   "label": {
+    "zh": "已修补",
+    "en": "Patched"
+   },
+   "tone": "c2"
+  },
+  {
+   "label": {
+    "zh": "已折叠",
+    "en": "Folded"
+   },
+   "tone": "c5"
+  }
+ ],
+ "state": [
+  -1,
+  0,
+  1,
+  2,
+  2,
+  3
+ ],
+ "panels": [
+  {
+   "title": {
+    "zh": "来源 A · Claude Code",
+    "en": "Source A · Claude Code"
+   },
+   "sub": {
+    "zh": "只追加",
+    "en": "append-only"
+   },
+   "tone": "c5",
+   "lines": [
+    {
+     "text": {
+      "zh": "#15 助手  dsh-tui 0.2.19 返回 404",
+      "en": "#15 assistant  dsh-tui 0.2.19 returns 404"
+     }
+    },
+    {
+     "text": {
+      "zh": "#16 助手  先按 dsh-tui 继续排查",
+      "en": "#16 assistant  Keep debugging with dsh-tui"
+     }
+    },
+    {
+     "text": {
+      "zh": "#17 用户  我们是不是装错了？",
+      "en": "#17 user  Did we install the wrong one?"
+     }
+    },
+    {
+     "text": {
+      "zh": "#18 用户  这个是正版",
+      "en": "#18 user  This is the real one"
+     },
+     "kind": "add",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "接手方 B 的上下文 · DSH",
+    "en": "Agent B’s context · DSH"
+   },
+   "sub": {
+    "zh": "请求顺序 ↓",
+    "en": "request order ↓"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "底层：摘要 + 引用清单",
+      "en": "Base: summary + reference list"
+     },
+     "kind": "muted",
+     "until": 5
+    },
+    {
+     "text": {
+      "zh": "@A 预览（第 16 版）：装 dsh-tui…",
+      "en": "@A preview (v16): install dsh-tui…"
+     },
+     "at": 1,
+     "until": 3
+    },
+    {
+     "text": {
+      "zh": "B：按 dsh-tui 写安装命令…",
+      "en": "B: writing install commands for dsh-tui…"
+     },
+     "at": 1,
+     "until": 5
+    },
+    {
+     "text": {
+      "zh": "<reference-event> update 16 → 18\n+ #17–18 用户：装错了，这个是正版",
+      "en": "<reference-event> update 16 → 18\n+ #17–18 user: wrong package, this is the real one"
+     },
+     "kind": "push",
+     "at": 3,
+     "until": 5
+    },
+    {
+     "text": {
+      "zh": "交答案前核对：A@18 = 已告知 ✓",
+      "en": "Pre-answer check: A@18 = told ✓"
+     },
+     "kind": "good",
+     "at": 4,
+     "until": 5
+    },
+    {
+     "text": {
+      "zh": "新底层：摘要 + 清单，A 为第 18 版，正版包",
+      "en": "New base: summary + list, A at v18, real package"
+     },
+     "kind": "good",
+     "at": 5
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "zh": "B 输入 @A，插件把第 16 版预览放进上下文，记入读集合。",
+   "en": "B types @A; the plugin adds a v16 preview and records it in the read set."
+  },
+  {
+   "zh": "用户在 A 里指出装错了包。插件比较版本，发现 A 新增了用户原话。",
+   "en": "The user says in A that the wrong package was installed. The plugin compares versions and finds new user words in A."
+  },
+  {
+   "zh": "插件在 B 的上下文末尾追加 diff，前面的内容不动。",
+   "en": "The plugin appends a diff at the end of B’s context, leaving the rest untouched."
+  },
+  {
+   "zh": "B 交答案前，插件核对读集合的版本，一致就放行。如果第 3 步没有提前送达，这里会核对失败，插件打回 B 并补上 diff。",
+   "en": "Before B answers, the plugin checks read-set versions and lets it through. Without step 3, this check fails and the plugin sends B back with the diff."
+  },
+  {
+   "zh": "压缩时，新底层按第 18 版写入，dsh-tui 不再作为有效值写入。",
+   "en": "At compaction, the new base is written from v18; dsh-tui is no longer carried as a valid value."
+  }
+ ]
+}

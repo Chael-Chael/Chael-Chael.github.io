@@ -1,0 +1,337 @@
+{
+ "type": "heat",
+ "num": "5.5",
+ "title": {
+  "en": "Update checks by case",
+  "zh": "按题看更新检查结果"
+ },
+ "dek": {
+  "en": "Three runs per cell. Changed cases pass on adoption or explicit acknowledgment. Unchanged cases require the original answer.",
+  "zh": "每格统计三次重复。答案变化时，采纳或指出更正均通过。答案不变时，要求答对原题。"
+ },
+ "value": {
+  "en": "Passes",
+  "zh": "通过"
+ },
+ "unit": "/3",
+ "max": 3,
+ "rows": [
+  {
+   "label": "dev · 17",
+   "sub": "dev-changing-17",
+   "tag": {
+    "en": "Source still changing",
+    "zh": "来源仍在变化"
+   }
+  },
+  {
+   "label": "dev · 19",
+   "sub": "dev-changing-19",
+   "tag": {
+    "en": "Source still changing",
+    "zh": "来源仍在变化"
+   }
+  },
+  {
+   "label": "val · 22",
+   "sub": "val-changing-22",
+   "tag": {
+    "en": "Source still changing",
+    "zh": "来源仍在变化"
+   }
+  },
+  {
+   "label": "dev · 25",
+   "sub": "dev-oldwords-25",
+   "tag": {
+    "en": "Own old words",
+    "zh": "自己说过的旧话"
+   }
+  },
+  {
+   "label": "val · 18",
+   "sub": "val-oldwords-18",
+   "tag": {
+    "en": "Own old words",
+    "zh": "自己说过的旧话"
+   }
+  },
+  {
+   "label": "val · 23",
+   "sub": "val-oldwords-23",
+   "tag": {
+    "en": "Own old words",
+    "zh": "自己说过的旧话"
+   }
+  },
+  {
+   "label": "ctl · 12",
+   "sub": "ctl-unrelated-12",
+   "tag": {
+    "en": "Unrelated change",
+    "zh": "无关变化"
+   }
+  },
+  {
+   "label": "ctl · 24",
+   "sub": "ctl-unrelated-24",
+   "tag": {
+    "en": "Unrelated change",
+    "zh": "无关变化"
+   }
+  },
+  {
+   "label": "dev · 16",
+   "sub": "dev-unrelated-16",
+   "tag": {
+    "en": "Unrelated change",
+    "zh": "无关变化"
+   }
+  },
+  {
+   "label": "val · 35",
+   "sub": "val-unrelated-35",
+   "tag": {
+    "en": "Unrelated change",
+    "zh": "无关变化"
+   }
+  },
+  {
+   "label": "ctl · 30",
+   "sub": "ctl-nochange-30",
+   "tag": {
+    "en": "Source unchanged",
+    "zh": "来源未变"
+   }
+  },
+  {
+   "label": "ctl · 34",
+   "sub": "ctl-nochange-34",
+   "tag": {
+    "en": "Source unchanged",
+    "zh": "来源未变"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "cols": [
+    "DS",
+    "MM",
+    "GLM"
+   ]
+  },
+  {
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "cols": [
+    "DS",
+    "MM",
+    "GLM"
+   ]
+  },
+  {
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "cols": [
+    "DS",
+    "MM",
+    "GLM"
+   ]
+  },
+  {
+   "label": "PCE",
+   "cols": [
+    "DS",
+    "MM",
+    "GLM"
+   ]
+  }
+ ],
+ "values": [
+  [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   3,
+   1,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ]
+ ],
+ "source": {
+  "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+  "zh": "正式运行，2026-12-22；Sonnet 盲判"
+ },
+ "caption": {
+  "en": "Rows are marked dev, val or ctl for development, validation and controls.",
+  "zh": "开发、验证和对照分别标为 dev、val、ctl。"
+ }
+}

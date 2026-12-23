@@ -1,0 +1,223 @@
+{
+  "type": "scatter",
+  "num": 5.5,
+  "title": {
+    "en": "Adjusted input per pass",
+    "zh": "每次通过更新检查的平均投入"
+  },
+  "dek": {
+    "en": "Each arrow runs from the original to Diff+Verify. Hollow dots are Base, Notice, Diff and Verify.",
+    "zh": "每条箭头从原版指向 Diff+Verify；空心点是 Base、Notice、Diff、Verify。"
+  },
+  "x": {
+    "label": {
+      "en": "Adjusted input per pass (k tokens)",
+      "zh": "每次通过的 missAdjusted（千 token）"
+    },
+    "min": 4,
+    "max": 16,
+    "ticks": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ]
+  },
+  "y": {
+    "label": {
+      "en": "Pass rate on changed answers",
+      "zh": "变化题通过率"
+    },
+    "min": 0,
+    "max": 100,
+    "ticks": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ]
+  },
+  "xUnit": "k",
+  "yUnit": "%",
+  "series": [
+    {
+      "label": "DeepSeek V4.1 Flash",
+      "color": "c1",
+      "arrow": [
+        0,
+        5
+      ],
+      "pts": [
+        {
+          "name": {
+            "en": "Original",
+            "zh": "原版"
+          },
+          "x": 11.6,
+          "y": 0,
+          "hl": true
+        },
+        {
+          "name": "Base",
+          "x": 9.3,
+          "y": 0,
+          "hl": false
+        },
+        {
+          "name": "Notice",
+          "x": 5.6,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Diff",
+          "x": 5.1,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Verify",
+          "x": 5.5,
+          "y": 94,
+          "hl": false
+        },
+        {
+          "name": "Diff+Verify",
+          "x": 5.2,
+          "y": 100,
+          "hl": true
+        }
+      ]
+    },
+    {
+      "label": "MiniMax-M4",
+      "color": "c2",
+      "arrow": [
+        0,
+        5
+      ],
+      "pts": [
+        {
+          "name": {
+            "en": "Original",
+            "zh": "原版"
+          },
+          "x": 10.3,
+          "y": 0,
+          "hl": true
+        },
+        {
+          "name": "Base",
+          "x": 8.6,
+          "y": 11,
+          "hl": false
+        },
+        {
+          "name": "Notice",
+          "x": 5.8,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Diff",
+          "x": 5.3,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Verify",
+          "x": 6.1,
+          "y": 83,
+          "hl": false
+        },
+        {
+          "name": "Diff+Verify",
+          "x": 5.3,
+          "y": 100,
+          "hl": true
+        }
+      ]
+    },
+    {
+      "label": "GLM-5.3 Flash",
+      "color": "c3",
+      "arrow": [
+        0,
+        5
+      ],
+      "pts": [
+        {
+          "name": {
+            "en": "Original",
+            "zh": "原版"
+          },
+          "x": 15.1,
+          "y": 0,
+          "hl": true
+        },
+        {
+          "name": "Base",
+          "x": 13.3,
+          "y": 0,
+          "hl": false
+        },
+        {
+          "name": "Notice",
+          "x": 7.8,
+          "y": 83,
+          "hl": false
+        },
+        {
+          "name": "Diff",
+          "x": 6.9,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Verify",
+          "x": 7.1,
+          "y": 100,
+          "hl": false
+        },
+        {
+          "name": "Diff+Verify",
+          "x": 6.8,
+          "y": 100,
+          "hl": true
+        }
+      ]
+    }
+  ],
+  "source": {
+    "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+    "zh": "正式运行，2026-12-22；Sonnet 盲判"
+  },
+  "notes": [
+    {
+      "x": 13.3,
+      "y": 7,
+      "text": {
+        "en": "Original",
+        "zh": "原版"
+      },
+      "anchor": "middle"
+    },
+    {
+      "x": 7.6,
+      "y": 93,
+      "text": {
+        "en": "Diff+Verify",
+        "zh": "Diff+Verify"
+      },
+      "anchor": "start"
+    }
+  ],
+  "caption": {
+    "en": "The x-axis uses all 36 runs. The y-axis uses the 18 changed-answer runs.",
+    "zh": "横轴按全部 36 次运行分摊，纵轴只看 18 次变化题。"
+  }
+}

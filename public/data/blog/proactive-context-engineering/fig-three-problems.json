@@ -1,0 +1,147 @@
+{
+ "type": "chat",
+ "num": "1.3",
+ "title": {
+  "zh": "横向扩展下的三个问题",
+  "en": "Three problems when agents scale out"
+ },
+ "dek": {
+  "zh": "一次交接里依次出现：不知道该读什么、来源继续变化、旧值删不掉。",
+  "en": "One handoff runs into all three: not knowing what to read, a source that keeps changing, and old values that cannot be removed."
+ },
+ "windows": [
+  {
+   "name": {
+    "zh": "甲",
+    "en": "A"
+   },
+   "role": {
+    "zh": "原来的 Agent",
+    "en": "Original agent"
+   },
+   "tone": "c1"
+  },
+  {
+   "name": {
+    "zh": "乙",
+    "en": "B"
+   },
+   "role": {
+    "zh": "接手的 Agent",
+    "en": "Agent taking over"
+   },
+   "tone": "c3"
+  }
+ ],
+ "steps": [
+  {
+   "win": -1,
+   "text": {
+    "zh": "问题一：不知道该读什么",
+    "en": "Problem 1: not knowing what to read"
+   }
+  },
+  {
+   "win": 0,
+   "kind": "agent",
+   "text": {
+    "zh": "交接：摘要 + 原文指针",
+    "en": "Handoff: summary + pointer to the log"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "read",
+   "text": {
+    "zh": "摘要：装好 dsh 命令行，用 dsh-tui",
+    "en": "Summary: install the dsh CLI with dsh-tui"
+   },
+   "tag": {
+    "zh": "收到交接",
+    "en": "handoff received"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "stale",
+   "text": {
+    "zh": "原文 16 条里还有什么？\n不知道，也就不去读",
+    "en": "What else is in 16 records?\nUnknown, so never read"
+   },
+   "tag": {
+    "zh": "只看摘要",
+    "en": "summary only"
+   }
+  },
+  {
+   "win": -1,
+   "text": {
+    "zh": "问题二：来源还在变",
+    "en": "Problem 2: the source keeps changing"
+   }
+  },
+  {
+   "win": 0,
+   "kind": "user",
+   "text": {
+    "zh": "装错了，这个才是正版",
+    "en": "Wrong package; this is the real one"
+   },
+   "tag": {
+    "zh": "用户",
+    "en": "user"
+   }
+  },
+  {
+   "win": 0,
+   "kind": "agent",
+   "text": {
+    "zh": "好的，换正版",
+    "en": "OK, switching to the real one"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "stale",
+   "text": {
+    "zh": "仍按 dsh-tui 写安装命令",
+    "en": "Still writing commands for dsh-tui"
+   },
+   "tag": {
+    "zh": "没人告诉乙",
+    "en": "nobody tells B"
+   }
+  },
+  {
+   "win": -1,
+   "text": {
+    "zh": "问题三：旧值删不掉",
+    "en": "Problem 3: old values stay"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "push",
+   "text": {
+    "zh": "更正：换成正版包",
+    "en": "Correction: switch to the real package"
+   },
+   "tag": {
+    "zh": "后来送到了",
+    "en": "arrives later"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "stale",
+   "text": {
+    "zh": "上文还有三处 dsh-tui",
+    "en": "Three “dsh-tui” still sit above"
+   },
+   "tag": {
+    "zh": "旧值仍在上下文里",
+    "en": "old value still in context"
+   }
+  }
+ ]
+}

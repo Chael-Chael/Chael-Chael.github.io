@@ -12,7 +12,10 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource/maple-mono": "^5.3.1",
     "@headlessui/react": "^2.2.4",
+    "@shikijs/langs": "^3.23.0",
+    "@shikijs/themes": "^3.23.0",
     "bibtex-parse-js": "^0.0.24",
     "clsx": "^2.1.1",
     "framer-motion": "^12.18.1",
@@ -31,6 +34,7 @@
     "remark-gfm": "^4.0.1",
     "remark-mark": "^0.0.0",
     "remark-math": "^6.0.0",
+    "shiki": "^3.23.0",
     "smol-toml": "^1.5.2",
     "zustand": "^5.0.5"
   },

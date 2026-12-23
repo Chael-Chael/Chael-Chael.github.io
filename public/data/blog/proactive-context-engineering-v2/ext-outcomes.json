@@ -1,0 +1,133 @@
+{
+  "type": "stack",
+  "num": 5.1,
+  "title": {
+    "en": "How readers handled 14 changed answers",
+    "zh": "14 道变化题中，读者如何处理更正？"
+  },
+  "dek": {
+    "en": "All three models responded to every update. The colors separate adoption from acknowledgment alone.",
+    "zh": "三个模型在这 14 道题上都回应了推送。颜色区分采纳和仅指出更正。"
+  },
+  "metric": {
+    "en": "Cases (of 14)",
+    "zh": "用例数（共 14）"
+  },
+  "rowHeader": {
+    "en": "Model · condition",
+    "zh": "模型 · 条件"
+  },
+  "max": 14,
+  "ticks": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14
+  ],
+  "segs": [
+    {
+      "label": {
+        "en": "Adopted new value",
+        "zh": "采纳新值"
+      },
+      "color": "c1"
+    },
+    {
+      "label": {
+        "en": "Flagged only",
+        "zh": "仅察觉"
+      },
+      "color": "c2"
+    },
+    {
+      "label": {
+        "en": "Old value, no mention",
+        "zh": "旧值且未提变化"
+      },
+      "color": "bad"
+    }
+  ],
+  "rows": [
+    {
+      "group": "DeepSeek V4.1 Flash",
+      "label": {
+        "en": "Original",
+        "zh": "原版"
+      },
+      "v": [
+        0,
+        0,
+        14
+      ],
+      "note": "0/14"
+    },
+    {
+      "group": "DeepSeek V4.1 Flash",
+      "label": "Diff+Verify",
+      "v": [
+        9,
+        5,
+        0
+      ],
+      "note": "14/14"
+    },
+    {
+      "group": "MiniMax-M4",
+      "label": {
+        "en": "Original",
+        "zh": "原版"
+      },
+      "v": [
+        0,
+        0,
+        14
+      ],
+      "note": "0/14"
+    },
+    {
+      "group": "MiniMax-M4",
+      "label": "Diff+Verify",
+      "v": [
+        9,
+        5,
+        0
+      ],
+      "note": "14/14"
+    },
+    {
+      "group": "GLM-5.3 Flash",
+      "label": {
+        "en": "Original",
+        "zh": "原版"
+      },
+      "v": [
+        0,
+        0,
+        14
+      ],
+      "note": "0/14"
+    },
+    {
+      "group": "GLM-5.3 Flash",
+      "label": "Diff+Verify",
+      "v": [
+        4,
+        10,
+        0
+      ],
+      "note": "14/14"
+    }
+  ],
+  "source": {
+    "en": "Formal runs, 2026-12-22; blind Sonnet judging",
+    "zh": "正式运行，2026-12-22；Sonnet 盲判"
+  },
+  "caption": {
+    "en": "Each row covers the 14 changed answers. The text reports a separate paired test on 11 cases.",
+    "zh": "每行只统计答案变化的 14 题。正文另列 11 对的统计检验。"
+  }
+}

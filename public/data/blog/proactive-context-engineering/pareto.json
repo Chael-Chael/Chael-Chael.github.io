@@ -1,0 +1,231 @@
+{
+ "type": "pareto",
+ "title": {
+  "zh": "成本与通过率的帕累托前沿",
+  "en": "Pareto frontier of cost and pass rate"
+ },
+ "dek": {
+  "zh": "核心集，每个点是一个条件 36 次运行的平均。在前沿上，指没有别的条件比它更便宜、通过率又不低于它。",
+  "en": "Core set; each point is one condition, averaged over 36 runs. On the frontier means no other condition is cheaper without passing less."
+ },
+ "x": {
+  "label": {
+   "zh": "每次运行的 missAdjusted（千 token）",
+   "en": "missAdjusted per run (k tokens)"
+  },
+  "unit": "k",
+  "digits": 1
+ },
+ "y": {
+  "label": {
+   "zh": "变化题通过率",
+   "en": "Pass rate on changed answers"
+  },
+  "min": 0,
+  "max": 100,
+  "ticks": [
+   0,
+   25,
+   50,
+   75,
+   100
+  ],
+  "unit": "%"
+ },
+ "legend": [
+  {
+   "label": {
+    "zh": "帕累托前沿",
+    "en": "Pareto frontier"
+   },
+   "color": "c1",
+   "line": true,
+   "dash": true
+  },
+  {
+   "label": {
+    "zh": "在前沿上",
+    "en": "On the frontier"
+   },
+   "color": "c1",
+   "dot": "filled"
+  },
+  {
+   "label": {
+    "zh": "不在前沿上",
+    "en": "Off the frontier"
+   },
+   "color": "c5",
+   "dot": "hollow"
+  }
+ ],
+ "panels": [
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "min": 4.4,
+   "max": 6.0,
+   "ticks": [
+    4.4,
+    4.8,
+    5.2,
+    5.6,
+    6.0
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 5.797,
+     "y": 0,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o push, verify)",
+     "x": 4.632,
+     "y": 0,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o diff, verify)",
+     "x": 5.634,
+     "y": 100,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o verify)",
+     "x": 5.131,
+     "y": 100,
+     "place": "left"
+    },
+    {
+     "name": "PCE (w/o push)",
+     "x": 5.321,
+     "y": 94,
+     "place": "below"
+    },
+    {
+     "name": "PCE",
+     "x": 5.212,
+     "y": 100,
+     "place": "above"
+    }
+   ]
+  },
+  {
+   "label": "MiniMax-M4",
+   "min": 4.6,
+   "max": 6.2,
+   "ticks": [
+    4.6,
+    5.0,
+    5.4,
+    5.8,
+    6.2
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 5.157,
+     "y": 0,
+     "place": "right"
+    },
+    {
+     "name": "PCE (w/o push, verify)",
+     "x": 4.793,
+     "y": 11,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o diff, verify)",
+     "x": 5.783,
+     "y": 100,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o verify)",
+     "x": 5.25,
+     "y": 100,
+     "place": "left"
+    },
+    {
+     "name": "PCE (w/o push)",
+     "x": 5.574,
+     "y": 83,
+     "place": "below"
+    },
+    {
+     "name": "PCE",
+     "x": 5.325,
+     "y": 100,
+     "place": "above"
+    }
+   ]
+  },
+  {
+   "label": "GLM-5.3 Flash",
+   "min": 6.2,
+   "max": 7.8,
+   "ticks": [
+    6.2,
+    6.6,
+    7.0,
+    7.4,
+    7.8
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 7.562,
+     "y": 0,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o push, verify)",
+     "x": 6.675,
+     "y": 0,
+     "place": "left"
+    },
+    {
+     "name": "PCE (w/o diff, verify)",
+     "x": 7.118,
+     "y": 83,
+     "place": "below"
+    },
+    {
+     "name": "PCE (w/o verify)",
+     "x": 6.873,
+     "y": 100,
+     "place": "above"
+    },
+    {
+     "name": "PCE (w/o push)",
+     "x": 6.904,
+     "y": 100,
+     "place": "right"
+    },
+    {
+     "name": "PCE",
+     "x": 6.802,
+     "y": 100,
+     "place": "left"
+    }
+   ]
+  }
+ ],
+ "source": {
+  "zh": "正式运行，2026-12-22；Sonnet 盲判",
+  "en": "Formal runs, 2026-12-22; blind Sonnet judging"
+ },
+ "caption": {
+  "zh": "纵轴只看答案变化的 18 次运行，横轴按全部 36 次平均。PCE 与 PCE (w/o verify) 的成本差在 2% 以内（+1.6%、+1.4%、−1.0%），谁在前沿上随模型而变。",
+  "en": "The y-axis uses the 18 changed-answer runs; the x-axis averages all 36. PCE and PCE (w/o verify) differ by under 2% in cost (+1.6%, +1.4%, −1.0%), so which one sits on the frontier depends on the model."
+ }
+}

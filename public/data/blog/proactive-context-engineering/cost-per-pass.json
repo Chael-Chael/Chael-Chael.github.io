@@ -1,0 +1,252 @@
+{
+ "type": "stack",
+ "digits": 1,
+ "dense": true,
+ "title": {
+  "zh": "每次通过更新检查的平均投入",
+  "en": "Adjusted input per pass"
+ },
+ "dek": {
+  "zh": "每次运行的 missAdjusted 摊到通过检查的回答上，单位千 token；行尾是变化题通过率。",
+  "en": "missAdjusted per run spread over the answers that passed, in thousands of tokens; the end label is the pass rate on changed answers."
+ },
+ "metric": {
+  "zh": "每次通过的 missAdjusted（千 token）",
+  "en": "missAdjusted per pass (k tokens)"
+ },
+ "rowHeader": {
+  "zh": "模型 · 条件",
+  "en": "Model · condition"
+ },
+ "max": 16,
+ "ticks": [
+  0,
+  4,
+  8,
+  12,
+  16
+ ],
+ "segs": [
+  {
+   "label": {
+    "zh": "每次通过的投入",
+    "en": "Input per pass"
+   },
+   "color": "c1"
+  }
+ ],
+ "rows": [
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    11.6
+   ],
+   "note": {
+    "zh": "变化题 0%",
+    "en": "0% changed"
+   }
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE (w/o push, verify)",
+   "v": [
+    9.3
+   ],
+   "note": {
+    "zh": "变化题 0%",
+    "en": "0% changed"
+   }
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE (w/o diff, verify)",
+   "v": [
+    5.6
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE (w/o verify)",
+   "v": [
+    5.1
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE (w/o push)",
+   "v": [
+    5.5
+   ],
+   "note": {
+    "zh": "变化题 94%",
+    "en": "94% changed"
+   }
+  },
+  {
+   "group": "DeepSeek V4.1 Flash",
+   "label": "PCE",
+   "v": [
+    5.2
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    10.3
+   ],
+   "note": {
+    "zh": "变化题 0%",
+    "en": "0% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE (w/o push, verify)",
+   "v": [
+    8.6
+   ],
+   "note": {
+    "zh": "变化题 11%",
+    "en": "11% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE (w/o diff, verify)",
+   "v": [
+    5.8
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE (w/o verify)",
+   "v": [
+    5.2
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE (w/o push)",
+   "v": [
+    6.1
+   ],
+   "note": {
+    "zh": "变化题 83%",
+    "en": "83% changed"
+   }
+  },
+  {
+   "group": "MiniMax-M4",
+   "label": "PCE",
+   "v": [
+    5.3
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "v": [
+    15.1
+   ],
+   "note": {
+    "zh": "变化题 0%",
+    "en": "0% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE (w/o push, verify)",
+   "v": [
+    13.3
+   ],
+   "note": {
+    "zh": "变化题 0%",
+    "en": "0% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE (w/o diff, verify)",
+   "v": [
+    7.8
+   ],
+   "note": {
+    "zh": "变化题 83%",
+    "en": "83% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE (w/o verify)",
+   "v": [
+    6.9
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE (w/o push)",
+   "v": [
+    7.1
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  },
+  {
+   "group": "GLM-5.3 Flash",
+   "label": "PCE",
+   "v": [
+    6.8
+   ],
+   "note": {
+    "zh": "变化题 100%",
+    "en": "100% changed"
+   }
+  }
+ ],
+ "caption": {
+  "zh": "分母是全部 36 次运行里通过检查的次数，包括答案不变的 18 次；变化题通过率只看答案变化的 18 次。",
+  "en": "The denominator counts passes over all 36 runs, including the 18 unchanged-answer runs; the end label counts only the 18 changed-answer runs."
+ },
+ "legend": []
+}

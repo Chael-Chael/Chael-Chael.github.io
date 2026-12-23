@@ -1,0 +1,114 @@
+{
+ "type": "stack",
+ "num": "5.8",
+ "max": 18,
+ "ticks": [
+  0,
+  6,
+  12,
+  18
+ ],
+ "segs": [
+  {
+   "label": {
+    "zh": "采纳新值",
+    "en": "Adopted new value"
+   },
+   "color": "c1"
+  },
+  {
+   "label": {
+    "zh": "仅察觉",
+    "en": "Flagged only"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "zh": "静默沿用旧值",
+    "en": "Old value, no mention"
+   },
+   "color": "bad"
+  }
+ ],
+ "metric": {
+  "zh": "DeepSeek · 需要改答的 6 题 × 3 次，共 18 次",
+  "en": "DeepSeek · 6 questions requiring a new answer × 3 runs each (18 runs)"
+ },
+ "title": {
+  "zh": "压缩后，PCE 在 18 次需要改变答案的运行中全部采用新值",
+  "en": "After compaction, PCE adopted the new value in all 18 changed-answer runs"
+ },
+ "dek": {
+  "zh": "行末标出每次运行的平均校正后输入量和压缩调用的缓存命中率。Rewrite 未触发压缩，压缩缓存命中率不适用。",
+  "en": "End labels show mean adjusted input per run and the cache hit rate for compaction calls. Rewrite made no compaction calls, so this rate does not apply."
+ },
+ "caption": {
+  "zh": "每组另有 6 次无关更正，接手方均保留了正确答案。原版和仅换工具两组在这 8 题中只通过了这 6 次。",
+  "en": "In the six runs with unrelated changes, agents in every group kept the correct answer. Those were the only runs that passed with the original plugin or with the new tools alone."
+ },
+ "rows": [
+  {
+   "label": "PCE",
+   "v": [
+    18,
+    0,
+    0
+   ],
+   "note": {
+    "zh": "12.2k · 命中 15%",
+    "en": "12.2k · 15% hit"
+   },
+   "best": true
+  },
+  {
+   "label": {
+    "zh": "PCE + DSH 默认压缩引擎",
+    "en": "PCE + default DSH engine"
+   },
+   "v": [
+    16,
+    2,
+    0
+   ],
+   "note": {
+    "zh": "12.1k · 命中 14%",
+    "en": "12.1k · 14% hit"
+   }
+  },
+  {
+   "label": {
+    "zh": "Rewrite",
+    "en": "Rewrite"
+   },
+   "sub": {
+    "zh": "一开始就给新版",
+    "en": "corrected from turn 1"
+   },
+   "v": [
+    14,
+    2,
+    2
+   ],
+   "note": {
+    "zh": "4.6k · 未压缩",
+    "en": "4.6k · N/A"
+   }
+  },
+  {
+   "label": {
+    "zh": "原版、仅换工具",
+    "en": "Original, tools only"
+   },
+   "v": [
+    0,
+    0,
+    18
+   ],
+   "note": {
+    "zh": "0/18",
+    "en": "0/18"
+   }
+  }
+ ]
+}

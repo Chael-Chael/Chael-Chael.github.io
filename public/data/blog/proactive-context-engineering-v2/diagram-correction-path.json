@@ -1,0 +1,125 @@
+{
+  "type": "seq",
+  "num": 3.5,
+  "numbered": true,
+  "stepH": 48,
+  "title": {
+    "zh": "一次更正的传播路径",
+    "en": "The propagation path of one correction"
+  },
+  "dek": {
+    "zh": "来源 A 在 Claude Code 里，读者 B 在 DSH 里。橙色是插件推给 B 的 diff；交答案前再核对一次版本。",
+    "en": "Source A runs in Claude Code and reader B in DSH. Orange is the diff the plugin pushes to B; versions are checked once more before the answer."
+  },
+  "lanes": [
+    {
+      "zh": "用户",
+      "en": "User"
+    },
+    {
+      "zh": "来源 A · CC",
+      "en": "Source A · CC"
+    },
+    {
+      "zh": "插件",
+      "en": "Plugin"
+    },
+    {
+      "zh": "读者 B · DSH",
+      "en": "Reader B · DSH"
+    }
+  ],
+  "steps": [
+    {
+      "from": 3,
+      "to": 2,
+      "label": {
+        "zh": "@A，pre-step 注入预览",
+        "en": "@A, pre-step injects a preview"
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "reply",
+      "label": {
+        "zh": "预览（第 12 版），记入读集合",
+        "en": "Preview (v12), recorded in the read set"
+      }
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": {
+        "zh": "预算改成 8 万",
+        "en": "Change the budget to 80,000"
+      }
+    },
+    {
+      "from": 2,
+      "kind": "self",
+      "label": {
+        "zh": "检测到 A 变化，比较两个地址列表",
+        "en": "A changed: compare the two address lists"
+      }
+    },
+    {
+      "from": 2,
+      "kind": "self",
+      "label": {
+        "zh": "变化触及 B 读过的第 14 条",
+        "en": "The change touches #14, which B read"
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "push",
+      "label": {
+        "zh": "update 事件：#14 的 diff",
+        "en": "update event: diff of #14"
+      },
+      "sub": {
+        "zh": "complete=true",
+        "en": "complete=true"
+      }
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": {
+        "zh": "本轮即将结束",
+        "en": "This turn is about to end"
+      }
+    },
+    {
+      "from": 2,
+      "kind": "self",
+      "label": {
+        "zh": "turn-stopping：核对读集合版本",
+        "en": "turn-stopping: check read-set versions"
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "kind": "reply",
+      "label": {
+        "zh": "版本一致，放行",
+        "en": "Versions match: allow"
+      }
+    },
+    {
+      "from": 3,
+      "to": 1,
+      "label": {
+        "zh": "需要理由时用 send_message 询问",
+        "en": "Ask with send_message when it needs the reason"
+      },
+      "sub": {
+        "zh": "同一棵树内",
+        "en": "within the same tree"
+      }
+    }
+  ]
+}

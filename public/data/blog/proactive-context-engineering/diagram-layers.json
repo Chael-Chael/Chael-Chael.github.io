@@ -1,0 +1,192 @@
+{
+ "type": "graph",
+ "num": "3.8",
+ "w": 720,
+ "h": 316,
+ "title": {
+  "zh": "读者上下文的分层与压缩",
+  "en": "Layering and compaction of the reader's context"
+ },
+ "dek": {
+  "zh": "覆盖层只往后追加；超过阈值时压缩一次，相当于提交一个新底层。",
+  "en": "The overlay only appends; past the threshold, one compaction commits a new base layer."
+ },
+ "groups": [
+  {
+   "id": "pre",
+   "x": 4,
+   "y": 4,
+   "w": 214,
+   "h": 202,
+   "label": {
+    "zh": "缓存前缀",
+    "en": "Cached prefix"
+   },
+   "tone": "c3"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "S",
+   "x": 20,
+   "y": 34,
+   "w": 182,
+   "h": 62,
+   "label": {
+    "zh": "工具说明",
+    "en": "Tool description"
+   },
+   "sub": {
+    "zh": "reference\n（使用说明只写这一处）",
+    "en": "reference\n(usage notes only here)"
+   }
+  },
+  {
+   "id": "L6",
+   "x": 20,
+   "y": 130,
+   "w": 182,
+   "h": 60,
+   "label": {
+    "zh": "底层（第 6 层）",
+    "en": "Base layer (layer 6)"
+   },
+   "sub": {
+    "zh": "摘要 + 引用清单",
+    "en": "summary + reference manifest"
+   }
+  },
+  {
+   "id": "OV",
+   "x": 262,
+   "y": 130,
+   "w": 196,
+   "h": 60,
+   "label": {
+    "zh": "覆盖层",
+    "en": "Overlay layer"
+   },
+   "sub": {
+    "zh": "对话 · 引用预览\ndiff · 作废标记",
+    "en": "conversation · preview\ndiff · void markers"
+   },
+   "tone": "c1"
+  },
+  {
+   "id": "P",
+   "x": 506,
+   "y": 120,
+   "w": 136,
+   "h": 80,
+   "label": {
+    "zh": "token 压力",
+    "en": "Token pressure"
+   },
+   "shape": "diamond",
+   "tone": "c2"
+  },
+  {
+   "id": "CM",
+   "x": 506,
+   "y": 248,
+   "w": 136,
+   "h": 46,
+   "label": {
+    "zh": "压缩 = 提交",
+    "en": "Compaction = commit"
+   },
+   "tone": "c2"
+  },
+  {
+   "id": "L7",
+   "x": 262,
+   "y": 241,
+   "w": 196,
+   "h": 60,
+   "label": {
+    "zh": "新底层（第 7 层）",
+    "en": "New base (layer 7)"
+   },
+   "sub": {
+    "zh": "最新版快照，作废值不再写入",
+    "en": "latest snapshot, no voided values"
+   },
+   "tone": "c3"
+  },
+  {
+   "id": "OV2",
+   "x": 20,
+   "y": 248,
+   "w": 182,
+   "h": 46,
+   "label": {
+    "zh": "空覆盖层",
+    "en": "Empty overlay"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "S",
+   "to": "L6"
+  },
+  {
+   "from": "L6",
+   "to": "OV"
+  },
+  {
+   "from": "OV",
+   "to": "P"
+  },
+  {
+   "from": "P",
+   "to": "OV",
+   "fromSide": "top",
+   "toSide": "top",
+   "via": [
+    [
+     574,
+     92
+    ],
+    [
+     360,
+     92
+    ]
+   ],
+   "style": "flow",
+   "tone": "c1",
+   "label": {
+    "zh": "未超阈值，继续追加",
+    "en": "below threshold: keep appending"
+   },
+   "at": [
+    467,
+    82
+   ]
+  },
+  {
+   "from": "P",
+   "to": "CM",
+   "style": "thick",
+   "tone": "c2",
+   "label": {
+    "zh": "超阈值",
+    "en": "over threshold"
+   },
+   "at": [
+    574,
+    226
+   ]
+  },
+  {
+   "from": "CM",
+   "to": "L7",
+   "style": "thick",
+   "tone": "c2"
+  },
+  {
+   "from": "L7",
+   "to": "OV2"
+  }
+ ]
+}

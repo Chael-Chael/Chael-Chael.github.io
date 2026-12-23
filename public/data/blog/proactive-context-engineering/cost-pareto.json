@@ -1,0 +1,272 @@
+{
+ "type": "pareto",
+ "num": "5.7b",
+ "title": {
+  "zh": "费用与更新检查通过率的帕累托前沿",
+  "en": "Cost and update check pass rate"
+ },
+ "dek": {
+  "zh": "费用按每组 36 次运行估算。纵轴只看其中 18 次答案变化题。采纳新值或明确指出更正均通过更新检查，采纳率只计前者。",
+  "en": "Costs use all 36 runs per condition. The vertical axis covers the 18 changed-answer runs. Adoption and explicit acknowledgment both pass the update check. Only adoption counts toward the adoption rate."
+ },
+ "legend": [
+  {
+   "label": {
+    "zh": "帕累托前沿",
+    "en": "Pareto frontier"
+   },
+   "color": "c1",
+   "line": true,
+   "dash": true
+  },
+  {
+   "label": {
+    "zh": "在前沿上",
+    "en": "On the frontier"
+   },
+   "color": "c1",
+   "dot": "filled"
+  },
+  {
+   "label": {
+    "zh": "不在前沿上",
+    "en": "Off the frontier"
+   },
+   "color": "c5",
+   "dot": "hollow"
+  }
+ ],
+ "x": {
+  "label": {
+   "zh": "每千次运行的费用（美元）",
+   "en": "Cost per 1,000 runs (USD)"
+  },
+  "unit": "",
+  "digits": 2
+ },
+ "y": {
+  "label": {
+   "zh": "更新检查通过率",
+   "en": "Update check pass rate"
+  },
+  "min": 0,
+  "max": 100,
+  "ticks": [
+   0,
+   25,
+   50,
+   75,
+   100
+  ],
+  "unit": "%"
+ },
+ "panels": [
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "min": 1.6,
+   "max": 3.2,
+   "ticks": [
+    1.6,
+    2.0,
+    2.4,
+    2.8,
+    3.2
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 2.139,
+     "y": 0.0,
+     "place": "right",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Push, Verify",
+     "x": 1.841,
+     "y": 0.0,
+     "place": "above",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Diff, Verify",
+     "x": 2.769,
+     "y": 100.0,
+     "place": "below",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 2.474,
+     "y": 100.0,
+     "place": "left",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    }
+   ]
+  },
+  {
+   "label": "MiniMax-M4",
+   "min": 5.0,
+   "max": 7.8,
+   "ticks": [
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 5.717,
+     "y": 0.0,
+     "place": "right",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Push, Verify",
+     "x": 5.353,
+     "y": 11.1,
+     "place": "above",
+     "pass": 11.1,
+     "adoption": {
+      "adopted": 2,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Diff, Verify",
+     "x": 7.27,
+     "y": 100.0,
+     "place": "above",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 18,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 6.372,
+     "y": 100.0,
+     "place": "left",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    }
+   ]
+  },
+  {
+   "label": "GLM-5.3 Flash",
+   "min": 1.0,
+   "max": 1.6,
+   "ticks": [
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 1.259,
+     "y": 0.0,
+     "place": "right",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Push, Verify",
+     "x": 1.168,
+     "y": 0.0,
+     "place": "above",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "w/o Diff, Verify",
+     "x": 1.423,
+     "y": 83.3,
+     "place": "below",
+     "pass": 83.3,
+     "adoption": {
+      "adopted": 10,
+      "flagged": 5,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 1.247,
+     "y": 100.0,
+     "place": "left",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 12,
+      "flagged": 6,
+      "total": 18
+     }
+    }
+   ]
+  }
+ ],
+ "rateAxis": "y",
+ "adoptionTitle": {
+  "zh": "费用与新值采纳率的帕累托前沿",
+  "en": "Cost and adoption rate"
+ },
+ "caption": {
+  "zh": "实心点位于前沿。切换指标后，前沿按新的纵轴重新计算。",
+  "en": "Filled points lie on the frontier, which is recalculated when you switch metrics."
+ }
+}

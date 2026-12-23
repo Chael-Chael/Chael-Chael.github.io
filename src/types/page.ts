@@ -23,6 +23,7 @@ export interface CardItem {
     link?: string;
     image?: string;
     accent?: string;
+    npm?: string;
     slug?: string;
 }
 

@@ -9,6 +9,7 @@ import flow from '@/components/flow/Flow.module.css';
 import homeStyles from './PortfolioHome.module.css';
 import { Cover } from './PublicationThumb';
 import ProjectBox from './ProjectBox';
+import NpmDownloads from './NpmDownloads';
 import NoteCover from './NoteCover';
 
 type IndexVariant = 'projects' | 'publications' | 'blog' | 'experiments';
@@ -99,7 +100,7 @@ export default function PortfolioIndexPage({ title, description, variant, items 
                     <span className={homeStyles.projectDetails}>
                       <span className={homeStyles.projectTitleRow}>
                         <strong>{item.title}</strong>
-                        <span className={homeStyles.projectStars} aria-live="polite">{stars}</span>
+                        <span className={homeStyles.projectStars} aria-live="polite">{item.npm && <NpmDownloads name={item.npm} />}{stars}</span>
                       </span>
                       <span className={homeStyles.projectDescription}>{item.description}</span>
                       <span className={homeStyles.projectFooter}>

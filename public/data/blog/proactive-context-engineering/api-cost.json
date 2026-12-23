@@ -1,0 +1,1190 @@
+{
+ "type": "stack",
+ "num": "5.7a",
+ "digits": 2,
+ "dense": false,
+ "title": {
+  "zh": "核心集消融与 Agent 主动通知的 API 费用",
+  "en": "API costs for the core ablation and agent notification experiments"
+ },
+ "dek": {
+  "zh": "上方是两轮核心集，下方是十轮消息对照。各模型的十轮费用轴独立，包含首次交接和来源、接手方的全部调用。",
+  "en": "The upper panel covers two-turn core runs. Each ten-round panel below has its own scale and includes handoff and all calls by both agents."
+ },
+ "metric": {
+  "zh": "每千次两轮运行的费用（美元）",
+  "en": "Cost per 1,000 two-turn runs (USD)"
+ },
+ "rowHeader": {
+  "zh": "模型 · 条件",
+  "en": "Model · condition"
+ },
+ "max": 8,
+ "ticks": [
+  0,
+  2,
+  4,
+  6,
+  8
+ ],
+ "segs": [
+  {
+   "label": {
+    "zh": "缓存命中",
+    "en": "Cache hit"
+   },
+   "color": "c3"
+  },
+  {
+   "label": {
+    "zh": "未命中",
+    "en": "Cache miss"
+   },
+   "color": "c2"
+  },
+  {
+   "label": {
+    "zh": "输出",
+    "en": "Output"
+   },
+   "color": "c5"
+  }
+ ],
+ "rows": [
+  {
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 核心集消融",
+    "en": "DeepSeek V4.1 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "sub": {
+    "zh": "缓存命中 29%",
+    "en": "29% cache hits"
+   },
+   "v": [
+    0.01,
+    1.74,
+    0.39
+   ],
+   "note": "$2.14"
+  },
+  {
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 核心集消融",
+    "en": "DeepSeek V4.1 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 50%",
+    "en": "50% cache hits"
+   },
+   "v": [
+    0.03,
+    1.39,
+    0.42
+   ],
+   "note": "$1.84"
+  },
+  {
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 核心集消融",
+    "en": "DeepSeek V4.1 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 65%",
+    "en": "65% cache hits"
+   },
+   "v": [
+    0.06,
+    1.69,
+    1.02
+   ],
+   "note": "$2.77"
+  },
+  {
+   "group": {
+    "zh": "DeepSeek V4.1 Flash · 核心集消融",
+    "en": "DeepSeek V4.1 Flash · Core ablation"
+   },
+   "label": "PCE",
+   "sub": {
+    "zh": "缓存命中 56%",
+    "en": "56% cache hits"
+   },
+   "v": [
+    0.04,
+    1.56,
+    0.87
+   ],
+   "note": "$2.47"
+  },
+  {
+   "group": {
+    "zh": "MiniMax-M4 · 核心集消融",
+    "en": "MiniMax-M4 · Core ablation"
+   },
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "sub": {
+    "zh": "缓存命中 57%",
+    "en": "57% cache hits"
+   },
+   "v": [
+    0.34,
+    4.13,
+    1.25
+   ],
+   "note": "$5.72"
+  },
+  {
+   "group": {
+    "zh": "MiniMax-M4 · 核心集消融",
+    "en": "MiniMax-M4 · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 50%",
+    "en": "50% cache hits"
+   },
+   "v": [
+    0.24,
+    3.83,
+    1.27
+   ],
+   "note": "$5.35"
+  },
+  {
+   "group": {
+    "zh": "MiniMax-M4 · 核心集消融",
+    "en": "MiniMax-M4 · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 65%",
+    "en": "65% cache hits"
+   },
+   "v": [
+    0.54,
+    4.63,
+    2.1
+   ],
+   "note": "$7.27"
+  },
+  {
+   "group": {
+    "zh": "MiniMax-M4 · 核心集消融",
+    "en": "MiniMax-M4 · Core ablation"
+   },
+   "label": "PCE",
+   "sub": {
+    "zh": "缓存命中 57%",
+    "en": "57% cache hits"
+   },
+   "v": [
+    0.36,
+    4.26,
+    1.75
+   ],
+   "note": "$6.37"
+  },
+  {
+   "group": {
+    "zh": "GLM-5.3 Flash · 核心集消融",
+    "en": "GLM-5.3 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "原版",
+    "en": "Original"
+   },
+   "sub": {
+    "zh": "缓存命中 2%",
+    "en": "2% cache hits"
+   },
+   "v": [
+    0.0,
+    1.13,
+    0.12
+   ],
+   "note": "$1.26"
+  },
+  {
+   "group": {
+    "zh": "GLM-5.3 Flash · 核心集消融",
+    "en": "GLM-5.3 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Push, Verify)",
+    "en": "PCE (w/o Push, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 18%",
+    "en": "18% cache hits"
+   },
+   "v": [
+    0.05,
+    1.0,
+    0.12
+   ],
+   "note": "$1.17"
+  },
+  {
+   "group": {
+    "zh": "GLM-5.3 Flash · 核心集消融",
+    "en": "GLM-5.3 Flash · Core ablation"
+   },
+   "label": {
+    "zh": "PCE (w/o Diff, Verify)",
+    "en": "PCE (w/o Diff, Verify)"
+   },
+   "sub": {
+    "zh": "缓存命中 44%",
+    "en": "44% cache hits"
+   },
+   "v": [
+    0.17,
+    1.07,
+    0.19
+   ],
+   "note": "$1.42"
+  },
+  {
+   "group": {
+    "zh": "GLM-5.3 Flash · 核心集消融",
+    "en": "GLM-5.3 Flash · Core ablation"
+   },
+   "label": "PCE",
+   "sub": {
+    "zh": "缓存命中 22%",
+    "en": "22% cache hits"
+   },
+   "v": [
+    0.06,
+    1.02,
+    0.17
+   ],
+   "note": "$1.25"
+  }
+ ],
+ "caption": {
+  "zh": "每百万 token 的官方标价（2026-12-23 查询）：DeepSeek V4.1 Flash 命中 $0.006、未命中 $0.30、输出 $1.20（非高峰时段减半，排序不变）；MiniMax-M4 为 $0.05、$0.80、$3.10；GLM-5.3 Flash 为 $0.03、$0.15、$0.50。",
+  "en": "Official list prices per million tokens (checked 2026-12-23): DeepSeek V4.1 Flash $0.006 hit, $0.30 miss, $1.20 output (half off-peak, same ranking); MiniMax-M4 $0.05, $0.80, $3.10; GLM-5.3 Flash $0.03, $0.15, $0.50."
+ },
+ "switcher": {
+  "initial": {
+   "zh": "费用总览",
+   "en": "Overview"
+  },
+  "label": {
+   "zh": "费用视图",
+   "en": "Cost view"
+  },
+  "options": [
+   {
+    "label": {
+     "zh": "DeepSeek 分轮",
+     "en": "DeepSeek by round"
+    },
+    "chart": {
+     "type": "stack",
+     "num": "5.7a",
+     "metric": {
+      "zh": "每千次十轮运行的累计费用（美元）",
+      "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+     },
+     "max": 25,
+     "ticks": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+     ],
+     "digits": 2,
+     "segs": [
+      {
+       "label": {
+        "zh": "缓存命中",
+        "en": "Cache hit"
+       },
+       "color": "c3"
+      },
+      {
+       "label": {
+        "zh": "未命中",
+        "en": "Cache miss"
+       },
+       "color": "c2"
+      },
+      {
+       "label": {
+        "zh": "输出",
+        "en": "Output"
+       },
+       "color": "c5"
+      }
+     ],
+     "rows": [
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 首次交接 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Handoff · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 71%",
+        "en": "71% cache hits"
+       },
+       "v": [
+        0.261696,
+        5.2168875,
+        0.5994
+       ],
+       "note": "$6.08"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 首次交接 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Handoff · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 74%",
+        "en": "74% cache hits"
+       },
+       "v": [
+        0.262368,
+        4.6396875,
+        0.55365
+       ],
+       "note": "$5.46"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 首次交接 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Handoff · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 71%",
+        "en": "71% cache hits"
+       },
+       "v": [
+        0.295488,
+        6.1624875,
+        1.5084
+       ],
+       "note": "$7.97"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 1 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 1 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 85%",
+        "en": "85% cache hits"
+       },
+       "v": [
+        0.766656,
+        6.8557125,
+        2.61735
+       ],
+       "note": "$10.24"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 1 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 1 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 90%",
+        "en": "90% cache hits"
+       },
+       "v": [
+        0.978912,
+        5.352375,
+        3.25545
+       ],
+       "note": "$9.59"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 1 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 1 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 81%",
+        "en": "81% cache hits"
+       },
+       "v": [
+        0.543936,
+        6.4363875,
+        3.29115
+       ],
+       "note": "$10.27"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 2 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 2 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 88%",
+        "en": "88% cache hits"
+       },
+       "v": [
+        1.05552,
+        7.117275,
+        3.1287
+       ],
+       "note": "$11.30"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 2 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 2 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 93%",
+        "en": "93% cache hits"
+       },
+       "v": [
+        1.4376,
+        5.8198875,
+        4.42545
+       ],
+       "note": "$11.68"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 2 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 2 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 85%",
+        "en": "85% cache hits"
+       },
+       "v": [
+        0.765792,
+        6.7407375,
+        3.7029
+       ],
+       "note": "$11.21"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 10 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 10 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 95%",
+        "en": "95% cache hits"
+       },
+       "v": [
+        3.690336,
+        10.2256125,
+        6.04605
+       ],
+       "note": "$19.96"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 10 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 10 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 96%",
+        "en": "96% cache hits"
+       },
+       "v": [
+        5.300256,
+        9.75165,
+        8.9589
+       ],
+       "note": "$24.01"
+      },
+      {
+       "group": {
+        "zh": "DeepSeek V4.1 Flash · 截至第 10 轮 · 8 题",
+        "en": "DeepSeek V4.1 Flash · Through round 10 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 94%",
+        "en": "94% cache hits"
+       },
+       "v": [
+        2.659584,
+        9.0349875,
+        5.8716
+       ],
+       "note": "$17.57"
+      }
+     ],
+     "summary": {
+      "title": {
+       "zh": "DeepSeek V4.1 Flash · Agent 主动通知 · 十轮 · 8 题",
+       "en": "DeepSeek V4.1 Flash · Agent notification · 10 rounds · 8 cases"
+      },
+      "metric": {
+       "zh": "每千次十轮运行的累计费用（美元）",
+       "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+      },
+      "lastRows": 3
+     },
+     "title": {
+      "zh": "DeepSeek V4.1 Flash 的累计费用",
+      "en": "Cumulative cost on DeepSeek V4.1 Flash"
+     },
+     "dek": {
+      "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
+      "en": "Totals include agents’ calls from handoff onward. Round 1 changes the target fact and round 2 edits an unrelated passage."
+     }
+    }
+   },
+   {
+    "label": {
+     "zh": "MiniMax 分轮",
+     "en": "MiniMax by round"
+    },
+    "chart": {
+     "type": "stack",
+     "num": "5.7a",
+     "metric": {
+      "zh": "每千次十轮运行的累计费用（美元）",
+      "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+     },
+     "max": 225,
+     "ticks": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225
+     ],
+     "digits": 2,
+     "segs": [
+      {
+       "label": {
+        "zh": "缓存命中",
+        "en": "Cache hit"
+       },
+       "color": "c3"
+      },
+      {
+       "label": {
+        "zh": "未命中",
+        "en": "Cache miss"
+       },
+       "color": "c2"
+      },
+      {
+       "label": {
+        "zh": "输出",
+        "en": "Output"
+       },
+       "color": "c5"
+      }
+     ],
+     "rows": [
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 首次交接 · 7 题",
+        "en": "MiniMax-M4 · Handoff · 7 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 75%",
+        "en": "75% cache hits"
+       },
+       "v": [
+        2.499171429,
+        13.6288,
+        2.865285714
+       ],
+       "note": "$18.99"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 首次交接 · 7 题",
+        "en": "MiniMax-M4 · Handoff · 7 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 74%",
+        "en": "74% cache hits"
+       },
+       "v": [
+        2.411285714,
+        13.441485714,
+        2.254585714
+       ],
+       "note": "$18.11"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 首次交接 · 7 题",
+        "en": "MiniMax-M4 · Handoff · 7 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 71%",
+        "en": "71% cache hits"
+       },
+       "v": [
+        2.844285714,
+        18.311771429,
+        4.9817
+       ],
+       "note": "$26.14"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 1 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 1 · 7 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 92%",
+        "en": "92% cache hits"
+       },
+       "v": [
+        14.044457143,
+        20.322057143,
+        18.542871429
+       ],
+       "note": "$52.91"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 1 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 1 · 7 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 91%",
+        "en": "91% cache hits"
+       },
+       "v": [
+        11.5632,
+        18.647428571,
+        14.109428571
+       ],
+       "note": "$44.32"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 1 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 1 · 7 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 82%",
+        "en": "82% cache hits"
+       },
+       "v": [
+        5.483142857,
+        19.682285714,
+        8.798685714
+       ],
+       "note": "$33.96"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 2 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 2 · 7 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 93%",
+        "en": "93% cache hits"
+       },
+       "v": [
+        20.055485714,
+        23.575657143,
+        24.777857143
+       ],
+       "note": "$68.41"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 2 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 2 · 7 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 93%",
+        "en": "93% cache hits"
+       },
+       "v": [
+        16.862257143,
+        21.173028571,
+        19.466671429
+       ],
+       "note": "$57.50"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 2 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 2 · 7 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 86%",
+        "en": "86% cache hits"
+       },
+       "v": [
+        8.010542857,
+        20.7424,
+        10.590485714
+       ],
+       "note": "$39.34"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 10 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 10 · 7 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 96%",
+        "en": "96% cache hits"
+       },
+       "v": [
+        85.152885714,
+        50.751314286,
+        74.760928571
+       ],
+       "note": "$210.67"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 10 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 10 · 7 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 97%",
+        "en": "97% cache hits"
+       },
+       "v": [
+        78.5584,
+        42.485142857,
+        65.887842857
+       ],
+       "note": "$186.93"
+      },
+      {
+       "group": {
+        "zh": "MiniMax-M4 · 截至第 10 轮 · 7 题",
+        "en": "MiniMax-M4 · Through round 10 · 7 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 94%",
+        "en": "94% cache hits"
+       },
+       "v": [
+        31.714828571,
+        30.120342857,
+        26.342028571
+       ],
+       "note": "$88.18"
+      }
+     ],
+     "summary": {
+      "title": {
+       "zh": "MiniMax-M4 · Agent 主动通知 · 十轮 · 7 题",
+       "en": "MiniMax-M4 · Agent notification · 10 rounds · 7 cases"
+      },
+      "metric": {
+       "zh": "每千次十轮运行的累计费用（美元）",
+       "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+      },
+      "lastRows": 3
+     },
+     "title": {
+      "zh": "MiniMax-M4 的累计费用",
+      "en": "Cumulative cost on MiniMax-M4"
+     },
+     "dek": {
+      "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
+      "en": "Totals include agents’ calls from handoff onward. Round 1 changes the target fact and round 2 edits an unrelated passage."
+     }
+    }
+   },
+   {
+    "label": {
+     "zh": "GLM 分轮",
+     "en": "GLM by round"
+    },
+    "chart": {
+     "type": "stack",
+     "num": "5.7a",
+     "metric": {
+      "zh": "每千次十轮运行的累计费用（美元）",
+      "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+     },
+     "max": 50,
+     "ticks": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50
+     ],
+     "digits": 2,
+     "segs": [
+      {
+       "label": {
+        "zh": "缓存命中",
+        "en": "Cache hit"
+       },
+       "color": "c3"
+      },
+      {
+       "label": {
+        "zh": "未命中",
+        "en": "Cache miss"
+       },
+       "color": "c2"
+      },
+      {
+       "label": {
+        "zh": "输出",
+        "en": "Output"
+       },
+       "color": "c5"
+      }
+     ],
+     "rows": [
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 首次交接 · 8 题",
+        "en": "GLM-5.3 Flash · Handoff · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 47%",
+        "en": "47% cache hits"
+       },
+       "v": [
+        0.8292,
+        4.694925,
+        0.1628125
+       ],
+       "note": "$5.69"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 首次交接 · 8 题",
+        "en": "GLM-5.3 Flash · Handoff · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 46%",
+        "en": "46% cache hits"
+       },
+       "v": [
+        0.76608,
+        4.45805625,
+        0.1451875
+       ],
+       "note": "$5.37"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 首次交接 · 8 题",
+        "en": "GLM-5.3 Flash · Handoff · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 60%",
+        "en": "60% cache hits"
+       },
+       "v": [
+        1.33488,
+        4.53669375,
+        0.31025
+       ],
+       "note": "$6.18"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 1 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 1 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 80%",
+        "en": "80% cache hits"
+       },
+       "v": [
+        3.94464,
+        4.98526875,
+        0.9098125
+       ],
+       "note": "$9.84"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 1 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 1 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 83%",
+        "en": "83% cache hits"
+       },
+       "v": [
+        4.63728,
+        4.85525625,
+        1.19225
+       ],
+       "note": "$10.68"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 1 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 1 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 72%",
+        "en": "72% cache hits"
+       },
+       "v": [
+        2.41608,
+        4.65225,
+        0.6415625
+       ],
+       "note": "$7.71"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 2 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 2 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 86%",
+        "en": "86% cache hits"
+       },
+       "v": [
+        6.22032,
+        5.18244375,
+        1.3256875
+       ],
+       "note": "$12.73"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 2 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 2 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 88%",
+        "en": "88% cache hits"
+       },
+       "v": [
+        7.76088,
+        5.16448125,
+        1.8241875
+       ],
+       "note": "$14.75"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 2 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 2 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 78%",
+        "en": "78% cache hits"
+       },
+       "v": [
+        3.46224,
+        4.79503125,
+        0.8081875
+       ],
+       "note": "$9.07"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 10 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 10 · 8 cases"
+       },
+       "label": {
+        "zh": "来源自主通知",
+        "en": "Source notifies"
+       },
+       "sub": {
+        "zh": "缓存命中 96%",
+        "en": "96% cache hits"
+       },
+       "v": [
+        33.57768,
+        6.76501875,
+        4.493875
+       ],
+       "note": "$44.84"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 10 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 10 · 8 cases"
+       },
+       "label": {
+        "zh": "获知阅读范围后通知",
+        "en": "Source + read ranges"
+       },
+       "sub": {
+        "zh": "缓存命中 96%",
+        "en": "96% cache hits"
+       },
+       "v": [
+        35.17704,
+        6.95150625,
+        5.5128125
+       ],
+       "note": "$47.64"
+      },
+      {
+       "group": {
+        "zh": "GLM-5.3 Flash · 截至第 10 轮 · 8 题",
+        "en": "GLM-5.3 Flash · Through round 10 · 8 cases"
+       },
+       "label": "PCE",
+       "sub": {
+        "zh": "缓存命中 91%",
+        "en": "91% cache hits"
+       },
+       "v": [
+        11.7672,
+        5.4955875,
+        1.7951875
+       ],
+       "note": "$19.06"
+      }
+     ],
+     "summary": {
+      "title": {
+       "zh": "GLM-5.3 Flash · Agent 主动通知 · 十轮 · 8 题",
+       "en": "GLM-5.3 Flash · Agent notification · 10 rounds · 8 cases"
+      },
+      "metric": {
+       "zh": "每千次十轮运行的累计费用（美元）",
+       "en": "Cumulative cost per 1,000 ten-round runs (USD)"
+      },
+      "lastRows": 3
+     },
+     "title": {
+      "zh": "GLM-5.3 Flash 的累计费用",
+      "en": "Cumulative cost on GLM-5.3 Flash"
+     },
+     "dek": {
+      "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
+      "en": "Totals include agents’ calls from handoff onward. Round 1 changes the target fact and round 2 edits an unrelated passage."
+     }
+    }
+   }
+  ]
+ }
+}

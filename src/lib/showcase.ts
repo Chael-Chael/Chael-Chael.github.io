@@ -134,6 +134,7 @@ function cardToItem(item: CardItem, index: number, pageHref: string, kind: Showc
     kind,
     image: item.image,
     accent: item.accent,
+    npm: item.npm,
     meta: [item.date, item.subtitle].filter(Boolean).join(' / '),
     description: stripMarkup(item.content),
     external: Boolean(item.link && /^https?:\/\//.test(item.link)),

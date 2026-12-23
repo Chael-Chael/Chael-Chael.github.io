@@ -1,0 +1,202 @@
+{
+ "type": "graph",
+ "num": "1.5",
+ "w": 720,
+ "h": 250,
+ "title": {
+  "zh": "从“自己去拉”到“主动送达”",
+  "en": "From pulling to proactive delivery"
+ },
+ "groups": [
+  {
+   "x": 8,
+   "y": 8,
+   "w": 320,
+   "h": 234,
+   "label": {
+    "zh": "现在：接手方自己拉",
+    "en": "Today: the receiver pulls"
+   }
+  },
+  {
+   "x": 344,
+   "y": 8,
+   "w": 368,
+   "h": 234,
+   "label": {
+    "zh": "Proactive：系统察觉并送达",
+    "en": "Proactive: the system notices and delivers"
+   },
+   "tone": "c2"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "S1",
+   "x": 28,
+   "y": 44,
+   "w": 120,
+   "h": 74,
+   "shape": "store",
+   "label": {
+    "zh": "来源",
+    "en": "Source"
+   },
+   "sub": {
+    "zh": "还在变",
+    "en": "still changing"
+   },
+   "step": 0,
+   "icon": "log"
+  },
+  {
+   "id": "P1",
+   "x": 188,
+   "y": 44,
+   "w": 120,
+   "h": 74,
+   "label": {
+    "zh": "指针",
+    "en": "Pointer"
+   },
+   "dashed": true,
+   "step": 1,
+   "icon": "link"
+  },
+  {
+   "id": "R1",
+   "x": 108,
+   "y": 150,
+   "w": 120,
+   "h": 78,
+   "label": {
+    "zh": "接手方",
+    "en": "Receiver"
+   },
+   "sub": {
+    "zh": "不知道缺什么",
+    "en": "unaware of gaps"
+   },
+   "step": 2,
+   "icon": "agent"
+  },
+  {
+   "id": "S2",
+   "x": 364,
+   "y": 44,
+   "w": 110,
+   "h": 74,
+   "shape": "store",
+   "label": {
+    "zh": "来源",
+    "en": "Source"
+   },
+   "sub": {
+    "zh": "还在变",
+    "en": "still changing"
+   },
+   "step": 3,
+   "icon": "log"
+  },
+  {
+   "id": "PL",
+   "x": 582,
+   "y": 44,
+   "w": 112,
+   "h": 74,
+   "label": {
+    "zh": "PCE 插件",
+    "en": "PCE plugin"
+   },
+   "sub": {
+    "zh": "核对版本",
+    "en": "checks versions"
+   },
+   "tone": "c2",
+   "step": 4,
+   "icon": "bell"
+  },
+  {
+   "id": "R2",
+   "x": 582,
+   "y": 150,
+   "w": 112,
+   "h": 78,
+   "label": {
+    "zh": "接手方",
+    "en": "Receiver"
+   },
+   "sub": {
+    "zh": "收到更正",
+    "en": "gets the update"
+   },
+   "tone": "c1",
+   "step": 5,
+   "icon": "agent"
+  }
+ ],
+ "edges": [
+  {
+   "from": "S1",
+   "to": "P1",
+   "label": {
+    "zh": "交接",
+    "en": "handoff"
+   }
+  },
+  {
+   "from": "P1",
+   "to": "R1",
+   "style": "dashed",
+   "label": {
+    "zh": "需要时自己读？",
+    "en": "read when needed?"
+   },
+   "fromSide": "bottom",
+   "toSide": "right",
+   "at": [
+    262,
+    140
+   ]
+  },
+  {
+   "from": "S2",
+   "to": "PL",
+   "style": "flow",
+   "tone": "c2",
+   "label": {
+    "zh": "变化",
+    "en": "change"
+   }
+  },
+  {
+   "from": "PL",
+   "to": "R2",
+   "style": "thick",
+   "tone": "c2",
+   "label": {
+    "zh": "主动送到",
+    "en": "delivered"
+   },
+   "at": [
+    638,
+    134
+   ]
+  },
+  {
+   "from": "R2",
+   "to": "S2",
+   "style": "dashed",
+   "fromSide": "left",
+   "toSide": "bottom",
+   "label": {
+    "zh": "认得出的缺口仍自己拉",
+    "en": "known gaps: still pulls"
+   },
+   "at": [
+    440,
+    200
+   ]
+  }
+ ]
+}

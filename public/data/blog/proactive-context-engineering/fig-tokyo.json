@@ -1,0 +1,188 @@
+{
+ "type": "chat",
+ "num": "3.1",
+ "title": {
+  "zh": "东京旅行：改了日期，酒店没跟上",
+  "en": "A Tokyo trip: the dates changed, the hotel didn’t"
+ },
+ "dek": {
+  "zh": "乙和丙读取甲的会话，甲看不到这两次读取。PCE 插件记录了读取关系，可以把甲收到的新日期分别推送给乙和丙。",
+  "en": "B and C read A’s conversation. A sees neither read. The PCE plugin records both and can send the new dates to B and C."
+ },
+ "windows": [
+  {
+   "name": {
+    "zh": "甲",
+    "en": "A"
+   },
+   "role": {
+    "zh": "订机票",
+    "en": "flights"
+   },
+   "tone": "c1"
+  },
+  {
+   "name": {
+    "zh": "乙",
+    "en": "B"
+   },
+   "role": {
+    "zh": "订酒店",
+    "en": "hotel"
+   },
+   "tone": "c3"
+  },
+  {
+   "name": {
+    "zh": "丙",
+    "en": "C"
+   },
+   "role": {
+    "zh": "排行程",
+    "en": "itinerary"
+   },
+   "tone": "c5"
+  }
+ ],
+ "steps": [
+  {
+   "win": 0,
+   "kind": "user",
+   "tag": {
+    "zh": "小王",
+    "en": "Wang"
+   },
+   "text": {
+    "zh": "5/1–5/5，两个人\n预算 1 万",
+    "en": "May 1–5, two people\nbudget 10k"
+   }
+  },
+  {
+   "win": 0,
+   "text": {
+    "zh": "好的，按 5/1–5/5 订",
+    "en": "OK, booking May 1–5"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "read",
+   "tag": {
+    "zh": "读了甲的对话",
+    "en": "read A’s chat"
+   },
+   "text": {
+    "zh": "5/1–5/5，两个人",
+    "en": "May 1–5, two people"
+   }
+  },
+  {
+   "win": 2,
+   "kind": "read",
+   "tag": {
+    "zh": "读了甲的对话",
+    "en": "read A’s chat"
+   },
+   "text": {
+    "zh": "5/1–5/5",
+    "en": "May 1–5"
+   }
+  },
+  {
+   "win": 1,
+   "text": {
+    "zh": "酒店订好：5/1–5/5",
+    "en": "Hotel booked: May 1–5"
+   }
+  },
+  {
+   "win": 2,
+   "text": {
+    "zh": "行程排好：5/1–5/5",
+    "en": "Itinerary set: May 1–5"
+   }
+  },
+  {
+   "win": 0,
+   "kind": "user",
+   "tag": {
+    "zh": "小王",
+    "en": "Wang"
+   },
+   "text": {
+    "zh": "改成 5/3–5/7",
+    "en": "Change to May 3–7"
+   }
+  },
+  {
+   "win": 0,
+   "text": {
+    "zh": "机票已改：5/3–5/7",
+    "en": "Flights changed: May 3–7"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "stale",
+   "text": {
+    "zh": "酒店还是 5/1–5/5\n没人告诉乙",
+    "en": "Hotel still May 1–5\nnobody told B"
+   }
+  },
+  {
+   "win": 2,
+   "kind": "stale",
+   "text": {
+    "zh": "行程还是 5/1–5/5",
+    "en": "Itinerary still May 1–5"
+   }
+  },
+  {
+   "win": -1,
+   "text": {
+    "zh": "由 PCE 插件通知",
+    "en": "With the PCE plugin"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "push",
+   "tag": {
+    "zh": "插件推送",
+    "en": "PCE plugin"
+   },
+   "text": {
+    "zh": "你读过的日期\n已改为 5/3–5/7",
+    "en": "The dates you read\nare now May 3–7"
+   }
+  },
+  {
+   "win": 2,
+   "kind": "push",
+   "tag": {
+    "zh": "插件推送",
+    "en": "PCE plugin"
+   },
+   "text": {
+    "zh": "你读过的日期\n已改为 5/3–5/7",
+    "en": "The dates you read\nare now May 3–7"
+   }
+  },
+  {
+   "win": 1,
+   "kind": "done",
+   "text": {
+    "zh": "酒店改订：5/3–5/7",
+    "en": "Hotel rebooked: May 3–7"
+   }
+  },
+  {
+   "win": 2,
+   "kind": "done",
+   "text": {
+    "zh": "行程更新：5/3–5/7",
+    "en": "Itinerary updated"
+   }
+  }
+ ]
+}

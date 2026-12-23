@@ -1,0 +1,102 @@
+{
+  "type": "stack",
+  "num": 5.8,
+  "digits": 1,
+  "title": {
+    "en": "Same cache hit rate, fewer replays of the prefix",
+    "zh": "命中率一样高，差在前缀被重放了几次"
+  },
+  "dek": {
+    "en": "Input and output of source plus reader over the hand-off and 10 rounds, per run, in thousands (8 cases, DeepSeek). The number at the end is the KV cache hit rate.",
+    "zh": "来源加读者在交接和 10 轮里的输入输出，每次运行，单位千 token（8 个用例，DeepSeek）；行尾是 KV 缓存命中率。"
+  },
+  "metric": {
+    "en": "Tokens per run (k)",
+    "zh": "每次运行的 token（千）"
+  },
+  "rowHeader": {
+    "en": "Condition",
+    "zh": "条件"
+  },
+  "max": 1000,
+  "ticks": [
+    0,
+    250,
+    500,
+    750,
+    1000
+  ],
+  "segs": [
+    {
+      "label": {
+        "en": "Cache hit",
+        "zh": "缓存命中"
+      },
+      "color": "c3"
+    },
+    {
+      "label": {
+        "en": "Cache miss",
+        "zh": "未命中"
+      },
+      "color": "c2"
+    },
+    {
+      "label": {
+        "en": "Output",
+        "zh": "输出"
+      },
+      "color": "c5"
+    }
+  ],
+  "rows": [
+    {
+      "label": {
+        "en": "Ours",
+        "zh": "本方法"
+      },
+      "sub": {
+        "en": "27 model calls",
+        "zh": "27 次模型调用"
+      },
+      "v": [
+        443.3,
+        30.1,
+        4.9
+      ],
+      "note": "94%"
+    },
+    {
+      "label": {
+        "en": "Source notifies",
+        "zh": "来源主动通知"
+      },
+      "sub": {
+        "en": "38 model calls",
+        "zh": "38 次模型调用"
+      },
+      "v": [
+        615.1,
+        34.1,
+        5.0
+      ],
+      "note": "95%"
+    },
+    {
+      "label": {
+        "en": "Told who read what",
+        "zh": "告诉谁读过什么"
+      },
+      "sub": {
+        "en": "52 model calls",
+        "zh": "52 次模型调用"
+      },
+      "v": [
+        883.4,
+        32.5,
+        7.5
+      ],
+      "note": "96%"
+    }
+  ]
+}

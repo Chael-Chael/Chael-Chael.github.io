@@ -1,0 +1,334 @@
+{
+ "type": "pareto",
+ "num": "5.8c",
+ "title": {
+  "zh": "输入长度、缓存命中率与更新检查通过率",
+  "en": "Input length, cache hit rate and update check pass rate"
+ },
+ "dek": {
+  "zh": "输入长度和缓存命中率按每组 36 次运行统计。圆环表示 18 次答案变化题中所选指标的比例。",
+  "en": "Input length and cache hit rate cover all 36 runs. Rings show the selected rate across the 18 changed-answer runs."
+ },
+ "legend": [
+  {
+   "label": {
+    "zh": "更新检查通过率",
+    "en": "Update check pass rate"
+   },
+   "dot": "progress",
+   "color": "c1"
+  },
+  {
+   "label": {
+    "zh": "帕累托前沿",
+    "en": "Pareto frontier"
+   },
+   "color": "c1",
+   "line": true,
+   "dash": true
+  },
+  {
+   "label": {
+    "zh": "低于通过率门槛",
+    "en": "Below pass threshold"
+   },
+   "color": "bad",
+   "dot": "hollow"
+  }
+ ],
+ "x": {
+  "label": {
+   "zh": "每次运行的输入长度（千 token）",
+   "en": "Input per run (k tokens)"
+  },
+  "unit": "k",
+  "digits": 1
+ },
+ "y": {
+  "label": {
+   "zh": "缓存命中率（调整后）",
+   "en": "Adjusted cache hit rate"
+  },
+  "min": 0,
+  "max": 100,
+  "ticks": [
+   0,
+   25,
+   50,
+   75,
+   100
+  ],
+  "unit": "%"
+ },
+ "panels": [
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "min": 6,
+   "max": 18,
+   "ticks": [
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 8.18586111111111,
+     "y": 29.2,
+     "place": "below",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Push, Verify",
+      "en": "w/o Push, Verify"
+     },
+     "x": 9.190694444444444,
+     "y": 49.6,
+     "place": "above",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Diff, Verify",
+      "en": "w/o Diff, Verify"
+     },
+     "x": 16.09813888888889,
+     "y": 65.0,
+     "place": "above",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 11.967583333333334,
+     "y": 56.4,
+     "place": "below",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    }
+   ],
+   "y": {
+    "min": 0,
+    "max": 80,
+    "ticks": [
+     0,
+     20,
+     40,
+     60,
+     80
+    ]
+   }
+  },
+  {
+   "label": "MiniMax-M4",
+   "min": 8,
+   "max": 18,
+   "ticks": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 11.992694444444446,
+     "y": 57.0,
+     "place": "below",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Push, Verify",
+      "en": "w/o Push, Verify"
+     },
+     "x": 9.686972222222222,
+     "y": 50.5,
+     "place": "above",
+     "pass": 11.1,
+     "adoption": {
+      "adopted": 2,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Diff, Verify",
+      "en": "w/o Diff, Verify"
+     },
+     "x": 16.638916666666667,
+     "y": 65.2,
+     "place": "above",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 18,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 12.526361111111111,
+     "y": 57.5,
+     "place": "above",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 16,
+      "flagged": 2,
+      "total": 18
+     }
+    }
+   ],
+   "y": {
+    "min": 0,
+    "max": 80,
+    "ticks": [
+     0,
+     20,
+     40,
+     60,
+     80
+    ]
+   }
+  },
+  {
+   "label": "GLM-5.3 Flash",
+   "min": 6,
+   "max": 14,
+   "ticks": [
+    6,
+    8,
+    10,
+    12,
+    14
+   ],
+   "pts": [
+    {
+     "name": {
+      "zh": "原版",
+      "en": "Original"
+     },
+     "x": 7.673555555555556,
+     "y": 1.5,
+     "place": "right",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Push, Verify",
+      "en": "w/o Push, Verify"
+     },
+     "x": 8.180305555555556,
+     "y": 18.4,
+     "place": "above",
+     "pass": 0.0,
+     "adoption": {
+      "adopted": 0,
+      "flagged": 0,
+      "total": 18
+     }
+    },
+    {
+     "name": {
+      "zh": "w/o Diff, Verify",
+      "en": "w/o Diff, Verify"
+     },
+     "x": 12.687861111111111,
+     "y": 43.9,
+     "place": "above",
+     "pass": 83.3,
+     "adoption": {
+      "adopted": 10,
+      "flagged": 5,
+      "total": 18
+     }
+    },
+    {
+     "name": "PCE",
+     "x": 8.727611111111111,
+     "y": 22.1,
+     "place": "right",
+     "pass": 100.0,
+     "adoption": {
+      "adopted": 12,
+      "flagged": 6,
+      "total": 18
+     }
+    }
+   ],
+   "y": {
+    "min": 0,
+    "max": 80,
+    "ticks": [
+     0,
+     20,
+     40,
+     60,
+     80
+    ]
+   }
+  }
+ ],
+ "caption": {
+  "zh": "虚线只比较更新检查通过率达到 90% 的组。GLM 仅有 PCE 达到门槛。",
+  "en": "The frontier includes conditions passing at least 90% of update checks. Only PCE qualifies on GLM."
+ },
+ "gate": {
+  "min": 90,
+  "label": {
+   "zh": "更新检查通过率",
+   "en": "Update check pass rate"
+  }
+ },
+ "spatialCaption": {
+  "zh": "高度表示所选指标，底面两轴表示输入长度和缓存命中率。实心点表示更新检查通过率达到 90% 后的非支配方案。",
+  "en": "Height shows the selected rate. The base axes show input length and cache hit rate. Filled points mark non-dominated conditions among those passing at least 90% of update checks."
+ },
+ "rateAxis": "ring",
+ "adoptionTitle": {
+  "zh": "输入长度、缓存命中率与新值采纳率",
+  "en": "Input length, cache hit rate and adoption rate"
+ }
+}

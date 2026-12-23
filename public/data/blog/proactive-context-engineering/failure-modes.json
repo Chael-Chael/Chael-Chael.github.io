@@ -1,0 +1,175 @@
+{
+ "type": "card",
+ "num": "3.7",
+ "title": {
+  "zh": "网状引用的十一类失效模式",
+  "en": "Eleven failure modes of web-like referencing"
+ },
+ "dek": {
+  "zh": "按类别分组，蓝底是对应的处理机制。",
+  "en": "Grouped by category; the blue lines are the fixes."
+ },
+ "caption": {
+  "zh": "带 ★ 的四类是插件特有的。标“未测”的六类只有设计，本文没有实验检验。",
+  "en": "The four marked ★ are specific to the plugin. The six marked untested are design only; this post does not test them."
+ },
+ "panels": [
+  {
+   "title": {
+    "zh": "时间",
+    "en": "Time"
+   },
+   "tone": "c1",
+   "lines": [
+    {
+     "text": {
+      "zh": "过期",
+      "en": "Staleness"
+     }
+    },
+    {
+     "text": {
+      "zh": "快照矛盾 · 未测",
+      "en": "Snapshot contradiction · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "↳ 锁文件与推送",
+      "en": "↳ Lockfile and push"
+     },
+     "kind": "good"
+    },
+    {
+     "text": {
+      "zh": "读到半成品",
+      "en": "Reading half-finished work"
+     }
+    },
+    {
+     "text": {
+      "zh": "读不完 ★ · 未测",
+      "en": "Never finishing reading ★ · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "↳ 钉住版本，只读已结束的轮次",
+      "en": "↳ Pinned versions; finished turns only"
+     },
+     "kind": "good"
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "传播",
+    "en": "Propagation"
+   },
+   "tone": "c3",
+   "lines": [
+    {
+     "text": {
+      "zh": "引用套引用 ★",
+      "en": "Nested references ★"
+     }
+    },
+    {
+     "text": {
+      "zh": "二手信息洗白 · 未测",
+      "en": "Laundering second-hand information · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "回声冒充共识 · 未测",
+      "en": "Echo posing as consensus · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "↳ 出处标签与出处行",
+      "en": "↳ Provenance tags and rows"
+     },
+     "kind": "good"
+    },
+    {
+     "text": {
+      "zh": "推测当事实 · 未测",
+      "en": "Speculation treated as fact · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "↳ 区分用户、助手、思考消息",
+      "en": "↳ Separate user, assistant, thinking"
+     },
+     "kind": "good"
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "规模",
+    "en": "Scale"
+   },
+   "tone": "c5",
+   "lines": [
+    {
+     "text": {
+      "zh": "连锁通知 · 未测",
+      "en": "Cascading notifications · untested"
+     },
+     "kind": "muted"
+    },
+    {
+     "text": {
+      "zh": "↳ 防刷屏、防回声、合并推送",
+      "en": "↳ Anti-flood, anti-echo, merged pushes"
+     },
+     "kind": "good"
+    }
+   ]
+  },
+  {
+   "title": {
+    "zh": "安全",
+    "en": "Security"
+   },
+   "tone": "c2",
+   "lines": [
+    {
+     "text": {
+      "zh": "注入扩散 ★",
+      "en": "Injection spread ★"
+     }
+    },
+    {
+     "text": {
+      "zh": "↳ 不可信标记全程传递",
+      "en": "↳ Untrusted marker carried throughout"
+     },
+     "kind": "good"
+    },
+    {
+     "text": {
+      "zh": "越权转手 ★",
+      "en": "Unauthorized relay ★"
+     }
+    },
+    {
+     "text": {
+      "zh": "↳ 越权段落替换",
+      "en": "↳ Unauthorized passages replaced"
+     },
+     "kind": "good"
+    }
+   ]
+  }
+ ]
+}

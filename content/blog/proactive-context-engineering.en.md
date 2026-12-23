@@ -1,1065 +1,857 @@
-> Status: working draft of the final project review plan, synced from the collaboration draft on 2026-12-21. [TBD: my decision] marks decisions not yet made, and [To verify] marks places where I must check the original source before publishing. Every "prediction" in the text was written before the formal experiment. The formal experiment has not been run yet, and the smoke-test numbers only show that the pipeline works.
+## Abstract
 
-## TL;DR
+In an Agent Swarm, several agents work on different parts of the same task. One agent might plan an installation using another agent’s findings. If the user then corrects the package name in the original conversation, the installer can still deliver the wrong command even after a lossless handoff.
 
-More and more work is no longer done by a single agent. It is passed around among a group of agents. The common way to do a handoff today is to give the receiving agent a summary, plus a link to the original material that it can read when it needs to.
+I study context consistency in concurrent agents as a problem of **context propagation**. I implemented **Proactive Context Engineering (PCE)** in `dsh-reference-anything`. A context lockfile tracks the sources, versions and records each agent has seen. The plugin appends relevant changes before the next inference step and checks the evidence behind the answer again before delivery.
 
-This approach assumes two things: that the receiver will go and read when it needs to, and that the content at handoff time is fresh enough. In my own plugin I found that neither is reliable. Models often know they are missing information and still don't go read it. And after the handoff, the original agent keeps working, so the receiver's content quickly goes stale and nobody tells it.
+Across three models replaying a real installation handoff, the original plugin produced eight answers with the wrong package name and one missing answer. PCE produced the correct command in all nine runs. In the 54 core runs requiring a changed answer, PCE delivered all 54 corrections. Agents adopted the new value 44 times and explicitly acknowledged the correction in the remaining ten.
 
-I call my approach to these two problems **Proactive Context Engineering**: when the receiver does not know what it is missing, the system notices for it and proactively sends over the changes.
-
-The difficulty is that once old information is in the model's context it cannot be fully removed, and rewriting the middle of the context invalidates the cache and sharply raises cost. So my plan is: normally only append corrections at the end, and do the real rewrite once, at compaction time. The whole plan can be implemented purely through the DeepSeek Harness plugin interface, with no changes to the host program. The experiment revolves around a single question: after the handoff, the source changes. Does the receiver end up using the new value or the stale value, and at what cost?
-
-As of 2026-12-21, progress is as follows:
-
-- **The change is implemented.** The "one clear change" required by the final project review is the context lockfile (Section 3.4). The plugin records which version of a source the reader read. When the source changes, it appends a structured event to the end of the reader's message stream. The change can also propagate down the reference chain, up to three levels.
-- **The code is frozen.** The change is on the branch `n1/handoff-eval`, with 76 files, and 1566 tests pass. The original and new versions are tagged: `eval/baseline` = `1bece38`, `eval/coherence-frozen` = `6e02bde`.
-- **The formal experiment has not been run.** It has to wait until the grading model, decoding parameters, and token limit are fixed. The dev-set smoke test and the record of failures along the way are in Section 4.8.
+With a simple update notice, agents adopted the new value in 44 of 54 runs, matching full PCE. Including the diff reduced the number of runs involving a lookup **from 51 to 21**. Agents in a swarm often share updates by messaging each other directly. PCE forwards corrections along recorded dependencies, so the source agent can skip writing a notification. Compared with letting the source decide whom to notify, PCE reduced average total cost over ten rounds by **12% on DeepSeek, 58% on MiniMax and 57% on GLM**.
 
 ---
 
 ## 1. Introduction
 
-### 1.1 The rise of Context Engineering
+### 1.1 Background: the rise of context engineering
 
-In mid-2025, context engineering began to replace prompt engineering as the term most often mentioned in agent engineering. Andrej Karpathy described it as a "delicate art and science" of filling the context window with just the information that is useful for the next step [To verify: add link to the original post]. In [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic gave a more engineering-oriented goal: find "the smallest possible set of high-signal tokens". The article also warns that a fuller window is not better: models get worse as content grows, which is called context rot.
+In mid-2025, context engineering began to displace prompt engineering in discussions about building agents. Andrej Karpathy described the “delicate art and science” of filling a model’s context window with just the information it needs for the next step.<sup>[1](#r1)</sup> The user’s instructions, earlier messages and tool results all compete for space in that window. Anthropic’s formulation is to find “the smallest set of high-signal tokens.” Tokens are the units in which the model processes text. As more of them accumulate, models can get worse at using the material, a problem known as context rot.<sup>[2](#r2)</sup>
 
-Afterwards, several leading teams publicly described fairly consistent practices.
+Several teams have converged on a way to limit what competes for that space. They store long documents outside the context window and give the model a way to retrieve them.
 
-In [Context Engineering for AI Agents](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus), Manus says that the hit rate of the KV cache (the intermediate computation results a model caches during inference) is the single most important metric for a production agent. To preserve the cache, the context can only be appended to, never edited earlier on. When you don't want the model to use a tool, you "Mask, Don't Remove" it. Long content is stored in the file system, and only the path stays in the context.
+Manus treats the KV cache hit rate as the single most important metric for a production agent. The cache lets the model reuse earlier computation. To preserve it, Manus appends new information, moves long passages into files and keeps their paths in context.<sup>[3](#r3)</sup>
 
-Anthropic advocates keeping only lightweight references such as file paths and links in the context, and loading things just-in-time when needed.
+Anthropic recommends loading material just in time from lightweight references such as paths and links.<sup>[2](#r2)</sup> Cursor saves the full conversation when it makes a summary and leaves the agent a reference to it. Long tool results also go to disk.<sup>[4](#r4)</sup>
 
-Cursor goes further in [Dynamic context discovery](https://cursor.com/blog/dynamic-context-discovery): when summarizing, it stores the full chat history as a file and gives the agent only a reference to that file. Long tool outputs are also stored on disk and read on demand.
+For a handoff, this gives the receiving agent **a structured summary and a link to the original conversation** (Figure 1.1). The model can follow the link to fill in missing details. **What if it never looks back?** The receiving agent may miss a constraint that appears only in the original.
 
-These practices converge on the same shape: **a structured summary plus a pointer to the original**. Behind this shape lies an assumption that is rarely spoken aloud: when the model needs it, it will follow the pointer back and read.
+When agents work in parallel, the user may revise the requirements in the original conversation after the handoff. Even an agent that read the entire conversation at handoff may keep working under the old instructions.
 
-### 1.2 Multi-agent collaboration and context handoff
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-context-form.json">
+</viz-figure>
 
-Over the past year, the way people use agents has changed quickly.
+### 1.2 From multi-agent development environments to Agent Swarms
 
-A new class of tools has become popular, usually called an ADE (Agent Development Environment). Tools like T3 Code, Orca, Paseo, and herdr let people run several agents at once, switch between them, and hand one agent's progress to another.
+These handoffs have become common in agent development environments (ADEs). Tools such as T3 Code, Orca, Paseo and herdr let people run multiple agents at once, switch between them, and hand one agent's progress to another.
 
-Cross-harness collaboration is also increasingly common. A harness is the program that runs an agent, such as Claude Code or Codex. The same task might first be discussed in Claude Code, then coded in Codex, and finally reviewed in DeepSeek.
+Cross-harness collaboration is also increasingly common. A harness is the program that runs an agent, such as Claude Code or Codex. A single task might start with discussing the approach in Claude Code, move to Codex to write the code, and finally return to DeepSeek for a retrospective. In a swarm, systems such as Anthropic’s multi-agent research system and Manus’s Wide Research divide a task among agents working in parallel <sup>[5](#r5),[6](#r6)</sup>.
 
-One step further is the swarm: a task is split across dozens or hundreds of agents working in parallel. Anthropic's [multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) and Manus's [Wide Research](https://manus.im/blog/manus-wide-research-solve-context-problem) are both of this form.
+In *On the Nature of the Swarm*, Prime Intellect describes an Agent Swarm as a way to scale context horizontally.<sup>[10](#r10)</sup> Compaction summarizes earlier work so that one agent can keep working over time. Horizontal scaling gives each persistent agent its own context window. The system can process more material at once, but one agent’s findings still have to reach the others to inform their decisions.
 
-In this setting, context is no longer the private property of one agent. It is something that flows between agents. How to design cross-agent context has gone from a side issue to a precondition for the whole system working at all.
+Figure 1.2 compares handoffs along two dimensions. Does the original state survive? Can the summary respond to a question asked later? A summary made during compaction predates the next question. Saving the history preserves the state. A short-lived subagent can answer a specific question but disappears afterward. In the swarm architecture Prime Intellect describes, agents retain their state and remain available for follow-up questions.
 
-### 1.3 Research vehicle: the dsh-reference-anything plugin
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-swarm-dimensions.json">
+</viz-figure>
 
-I wrote a plugin called `dsh-reference-anything` for DeepSeek Harness (DeepSeek's official agent program, DSH below). Typing `@` in DSH's input box lets you reference conversations from elsewhere: sessions from local agents such as Claude Code and Codex, chat logs from web AI, or files in a cloud drive. The plugin first shows the model an excerpt, and when the model wants to see more, it can keep paging through the original via a tool called `reference`.
+But even when agents can ask each other follow-up questions at any time, their contexts can still drift apart. As the system scales horizontally, three problems that are less apparent with a single agent come into focus (Figure 1.3).
 
-It corresponds to three real usage scenarios.
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-three-problems.json">
+</viz-figure>
 
-The first is people who don't use an ADE. Many people still work in a single harness, yet often need to "pick up where another agent's conversation left off". For example, a design is worked out in Claude Code and DeepSeek in DSH is asked to implement it, or a long discussion from web ChatGPT is brought into a local agent. [To add: 1-2 real examples from me or from users]
+**First, the receiving agent needs to know what it can look up.** As Prime Intellect points out, a file sitting on disk does nothing on its own. An agent may never learn that a file exists if the summary leaves it out. Even with a path, the model still has to recognize its relevance. I call the cost of noticing a gap, locating the source and retrieving it the **awareness tax**.
 
-The second is people who use an ADE. An ADE solves "running multiple agents at once", but at handoff there is still no good answer to what to send, how much to send, and what to do after sending. Section 2.4 gives a source-code survey of four ADEs.
+**Second, the source keeps changing.** Prime Intellect acknowledges that saved files can go stale but sets this aside as a problem that is not specific to multi-agent systems. I disagree on this point. In one conversation, a new user instruction naturally becomes part of the next request. With two agents working in parallel, an instruction given to A can be missing from B’s next request.
 
-The third happens inside a single harness. DSH itself supports subagents and team collaboration. How subagents exchange information is essentially the same problem as cross-harness handoff, only the boundary changes from "between two programs" to "inside one process".
+Keeping a subagent alive gives the receiving agent someone to ask. As long as that subagent keeps working, the snapshot can go stale. It still needs to know when to ask again.
 
-### 1.4 Context problems under horizontal scaling
+**Third, earlier conclusions persist.** The old name remains in the conversation. B may even have repeated it. Cognitive scientists call interference from earlier memories proactive interference. Studies of language models report similar patterns. Repeated updates can make the latest value harder to retrieve even with prompt changes,<sup>[11](#r11)</sup> and some transformers favor earlier information.<sup>[12](#r12)</sup>
 
-My judgment is that a large part of the improvement in agent capability comes from the expansion of context, and the expansion goes in two directions. One is depth: a single window keeps getting longer, and compaction further extends the total amount that can be handled. The other is breadth: running multiple agents in parallel, each with its own window.
+Together, these problems determine whether a correction changes the outcome. **When a conversation changes, how can the system identify the agents relying on earlier information and reach them in time? How can we tell whether they adjusted their work in response?**
 
-Prime Intellect's [On the Nature of the Swarm](https://www.primeintellect.ai/blog/on-the-nature-of-the-swarm) (2026-10) explains the horizontal side very clearly. The author argues that multi-agent is not a new scaling path, but a more structured way of spending inference compute. Its biggest gain is that total context capacity roughly becomes "one window per agent". The cost is also clear: when context moves from one agent to another, it must be compressed into a single message, which both costs tokens and loses information.
+### 1.3 How improving @ references in DSH led me to track changes
 
-Under horizontal scaling, I think three problems arise that are not obvious with a single agent.
+My first concern was what the model could read at handoff. I wrote `dsh-reference-anything`<sup>[8](#r8)</sup> for DeepSeek Harness (DSH), DeepSeek’s official agent program.<sup>[9](#r9)</sup> If I plan a change in Claude Code and want to implement it in DSH, I can type `@` and select the earlier conversation. The model in DSH can then read our discussion. I also added support for local Codex sessions, web AI chats and files on cloud drives.
 
-**First problem: the receiver must know "what exists" before it can read anything.** One line in the Prime Intellect article that I like is that files stored on disk "do nothing, just sit there". The next agent must first realize a file is relevant, then find it, then read it back. So the question a summary must answer changes from "what do I need to remember" to "what do I need to know exists". But the receiving agent does not know what it does not know. I call this cost the **awareness tax**: every design that has the receiver pull for itself must pay this tax first.
+A conversation can run to hundreds of turns even when the next agent needs only a few lines. From August to December I revised the interface several times to keep the initial input short and make the original easy to retrieve. Each row in Figure 1.4 shows what the model received at one stage of that work, in request order from left to right.
 
-**Second problem: after the handoff, the source keeps changing.** The Prime Intellect author also mentions that stored files quietly go stale, but he considers this "not a real multi-agent problem" and sets it aside. My view is exactly the opposite: in a swarm, staleness is precisely a multi-agent problem. There are two reasons.
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-reference-evolution.json">
+</viz-figure>
 
-- Agents run in parallel. After A hands context to B, A itself keeps working. The user may also return to A's window, keep chatting, or change their mind.
-- The author's own solution is "don't kill the subagent", so that later agents can go back and ask it. But once an agent is long-lived, its state will inevitably keep changing after you have read it.
+**August 16, 2026. A way back to the original.** The first version inserted the entire conversation as untrusted background just before a model request (`pre-step`). When space ran out, it dropped the earliest turns. The receiving agent had no indication that it was looking at an excerpt and no address for the original.
 
-> Staying alive makes follow-up questions possible, and also dooms the snapshot taken at handoff to go stale.
+That same day I switched to a preview of the last ten turns, adding the source `uri`, total turn count and visible range. The receiving agent could use `before` to page backwards from a given position.
 
-**Third problem: old information cannot be fully removed.** Even if the receiver later gets a correction, the stale value is already in its context, and in the earlier turns it may even have repeated the stale value itself. Cognitive science calls the interference of old memories with new ones proactive interference. The paper [Unable to Forget](https://arxiv.org/abs/2506.08184) finds that large models show the same phenomenon: when the same piece of information is updated repeatedly, the accuracy of retrieving the latest value keeps falling, and prompt changes alone can hardly fix it. Another paper, *Transformers Remember First, Forget Last* (arXiv 2603.00270), points to a similar conclusion. [To verify: I have only read the abstract of the latter]
-
-Putting the three problems together: in a swarm, clinging to the content at handoff time sends the model off course, while expecting the model to notice gaps and discover updates on its own means paying the awareness tax.
-
-### 1.5 Definition of Proactive Context Engineering
-
-So I think context engineering needs to go one step further. I call it **Proactive Context Engineering**, defined in one sentence as:
-
-> When the receiver does not know what it is missing, the system notices the gaps, the new information, and the people worth asking on its behalf, and proactively delivers them. What the receiver can recognize by itself is still left for it to pull.
-
-"Proactive" here has two meanings. One is that the context itself is proactive: when the source changes, the system knows and tells the receiver at the right moment. The other is that the model is guided to be more proactive: once it knows where the updates and gaps are, it is willing, and able, to go find the answer itself at very low cost.
-
-It needs to be distinguished from another concept. In the paper [Proactive Agent](https://arxiv.org/abs/2410.12361), it is the agent that is proactive and the target is the user. Here it is the infrastructure that is proactive and the target is the agent's context. The name also carries a pun: what it fights is precisely the proactive interference described above.
-
-### 1.6 Motivation: failure cases in the plugin
-
-This topic comes from a class of failures I repeatedly saw in plugin testing. I went through 84 test sessions from October to November 2026. The most typical case is: the plugin showed the model only the end of a conversation, the question needed earlier content, and the model did not go back to read the original, filling the gap with secondhand information.
-
-The first example is "believing the paraphrase". I referenced a 10-message web DeepSeek conversation. The plugin showed only messages 7 to 10 and did not tell the model how many there were in total. I asked it to list, in order, every question the user had asked. The correct answer was 5, and the model listed only 3. It relied on a paraphrase of earlier content at the start of the reply in message 8, and that paraphrase was in fact the model's thinking process mixed into the body text.
-
-> Secondhand information is more dangerous than a blank: as long as the visible part contains something that looks like a summary, the model will not go read the original.
-
-The second example is "swapping the question". In a 16-message conversation, the plugin showed messages 10 to 16 and stated that there were 16 in total. I asked: what did message 3 and message 5 each ask to be done? The model did not go back to read. Instead it quietly interpreted "message 3" as "the 3rd user question", which let it answer from the visible part, and it even made up a set of message numbers. At the end of its answer it even wrote: "Do you need me to read that record separately to confirm?" It knew it could read, it just didn't.
-
-The third example is even more telling. On the same day, with the same model, the same input and the same question, in another run the model first said "I need to read the earlier content", the first call was rejected because of wrong parameters, the second was corrected, and it finally answered correctly. Same input: once it read, once it didn't.
-
-Among 10 natural questions that "need earlier content", the model went back to read only 6 times.
-
-One thing must be stated honestly here. These failures happened on an old version of the plugin. On December 19, I re-ran each of the three cases 3 times on the current version with the same inputs. All 9 times the model went back to read the original and answered correctly, so the original behavior **did not reproduce**. But a new problem appeared in the "read" step itself: in 6 of the 9 runs the tool call had wrong parameters, and in one of them it failed 107 times in a row, burning about 4.2 million tokens. In other words, the step of "noticing something is missing" has improved a lot in the new version, while "successfully retrieving it" has become the new bottleneck.
-
-On the same day, I hit another problem in my own workflow. After B referenced A, I went back to A's window and changed my mind, and B did not know. For this reason, the final project review round chose **stale-information interference**. There are three reasons:
-
-- It really happened in my daily use;
-- In multi-agent scenarios, it will certainly happen;
-- However strong the model is, it cannot infer a change it did not observe, so the effect of the change can be measured cleanly.
-
-The "retrieval" problem is recorded as a finding, not dropped. When the protocol was improved, the tool parameters were already flattened (Section 3.6), but the error rate after the change has not yet been measured. [TBD: whether the formal experiment should also count tool calls, errors, retries, and tokens for the original and new versions]
-
-### 1.7 Design goals
-
-Starting from the analysis above, I think a good proactive context design must do at least four things.
-
-- **Fresh**: when the source has new information, it can promptly supplement the affected receivers, sending only the changes relevant to them. It corresponds to the problem of "the source keeps changing".
-- **Discoverable**: guide the model to notice what it is missing, and let it retrieve it itself at a very low threshold. It corresponds to the awareness tax.
-- **Editable**: context can be offloaded externally and precisely located, changes are expressed as "versions" and "diffs", and every push and read leaves a record. It is the foundation of the first two.
-- **Economical**: it uses little context and has a high cache hit rate. This is a basic requirement of context engineering.
-
-There is tension among these four. "Fresh" wants more pushing, while "Economical" wants less. "Editable" wants to be able to change at any time, while "Economical" requires appending only. The design below is an attempt to find a balance among these tensions.
-
----
-
-## 2. Background and Related Work
-
-### 2.1 The evolution of Context Engineering
-
-Looking back at how context engineering has changed over these years, the core problem has kept moving.
-
-- First came prompt engineering: how to write instructions well, for example giving a few few-shot examples or having the model do chain-of-thought.
-- Next was RAG (Retrieval-Augmented Generation): retrieve material before asking the question and splice it into the prompt.
-- Then long context: windows reached a million tokens, but people soon found that the fuller the window, the worse the results.
-- After that came context engineering for agents: how to manage the window in long tasks, including compaction, trimming tool results, storing content on disk with only a pointer left, and loading it when needed.
-- Then memory: how to carry over across sessions. In [The components of agent memory](https://www.anthropic.com/engineering/components-of-agent-memory), Anthropic warns that wrong notes will be "read and trusted" by later agents, so they should be checked against the raw records regularly.
-- Most recently, multi-agent and handoff: how context flows between agents. Anthropic has subagents return only references. Amp first replaced compaction with Handoff, then in May 2026 removed Handoff and went back to "compaction, plus referencing the old conversation in the new one and reading it on demand". [To verify: add link to the Amp original]
-
-There is a very clear trend along this line: **the power to choose information is moving from the sender to the receiver**. Cursor, Anthropic, and Claude Code are all betting in this direction. The November 2026 release notes of Claude Code say that files are no longer re-attached after compaction, because "Claude can read them again when it needs them". [To verify: add link] But none of them has published what fraction of the time the receiver actually goes back to read.
-
-### 2.2 Research on Agent Handoff
-
-In the second half of 2026, papers on handoff appeared in a cluster. But almost all of them use a closed-book setting: the receiver gets only the handoff material and cannot go back to the original.
-
-- [*When "Must" Becomes "Maybe"*](https://arxiv.org/abs/2608.24569) finds that "must stop" conditions set upstream are largely lost after handoff. When the conditions are written into four fixed fields (stop state, preconditions, owner, fallback), the rate of performing forbidden actions drops from 85.2% to 0%.
-- [HSC-Bench](https://arxiv.org/abs/2610.36523) finds that handing over only the last few turns of conversation verbatim preserves only 12.6% of the key evidence, while a structured state description preserves 93.0%.
-
-These works answer "what should the handoff material say", but not two other questions: when the receiver can look up the original, will it? And what should be done when the source changes after the handoff? This is exactly the place this article tries to fill.
-
-### 2.3 Versioned context and Context as File
-
-Three more works are closely related to the later design.
-
-[Git Context Controller](https://arxiv.org/abs/2508.00031) uses git-like commit, branch, and merge commands to organize a single agent's memory into a versioned file system. [To verify: I have only read the abstract]
-
-[Context Language Models](https://arxiv.org/abs/2609.37725) goes more radically: it turns the model's entire context into a file and lets the model freely rewrite it with Bash or Python. On the retrieval task BrowseComp-Plus, Qwen3.6-27B reaches 59.4% under a 32K window limit, 11.4% relatively higher than the common "write a summary" approach. To keep this free rewriting from being too expensive, the authors also built an inference-side trick called Suffix Cache Reuse: after an edit, the tokens that were not deleted directly reuse the old cache. The paper also admits that these old caches still "remember" the deleted content.
-
-[LayerFS](https://github.com/Ephemeral-AI-Lab/layerfs) is a layered file system designed for agents. Each agent writes into its own private overlay. When deleting, it writes a whiteout record that masks the lower layer instead of erasing it. Storage is chunked by content (FastCDC) and deduplicated. When an agent creates a workspace, it pins the branch's snapshot at that moment, and during its work it cannot see others' commits and receives no notification. Committing is an explicit operation, and at commit time it checks whether the branch head has moved. If the head has not moved, it publishes directly. If it has, it does a three-way merge of the base version, its own version, and the other party's version: a file changed by only one side takes the changed side; if both sides changed the same text file with non-overlapping changes, it merges by line; for files whose path matches a `.lww` rule, the one with the later modification time wins; if the changes overlap, or one side deleted while the other modified, the commit is rejected, the conflicting paths and fragments are returned to the committer, and nothing is published. It has no push mechanism, and synchronization happens only at the moment of commit. [Based on the version 2.0.0 docs `docs/architecture/flows/commit.md` and `docs/architecture/core/compare-and-merge/merge.md`, read on 2026-12-20]
-
-Two other kinds of engineering systems handle the same problem as the lockfile later in this article: what downstream relies on has changed upstream.
-
-- **[Jujutsu](https://github.com/jj-vcs/jj) (jj).** This is a git-compatible version control tool. It distinguishes two kinds of ID: the change ID follows the change itself, and the commit ID follows each specific snapshot. When upstream changes, jj automatically rebases all descendants. Merge conflicts are first-class objects in jj, which can be committed first and resolved later.
-- **Lockfile-style tools.** Lockfiles in build and data tools, such as `dvc.lock` in [DVC](https://github.com/iterative/dvc) and `flake.lock` in [Nix](https://github.com/NixOS/nix), record the exact version of each dependency at that time. When upstream moves, the tool can work out which artifacts are stale.
-- **Incremental computation frameworks.** Frameworks like [Salsa](https://github.com/salsa-rs/salsa) maintain a dependency graph and revision numbers. When upstream changes but the downstream computation result does not, the change stops propagating down. This is called early cutoff.
-
-[To verify: for the three kinds above I have only read the READMEs and documentation overviews]
-
-The similarities and differences between these works and this article's plan are discussed in Section 3.9.
-
-### 2.4 Handoff mechanisms in existing ADEs
-
-In December 2026, I read the latest source code of four ADEs, Paseo, herdr, T3 Code, and Orca, to see what they actually send at handoff.
-
-- Paseo sends the last 80 lines of the timeline, provides no read-back tool, and writes only one sentence: "earlier history omitted".
-- herdr does not pass the conversation. It reads the other party's terminal directly. When that cannot be read in full, it asks the other party to write the content into a file and return only the path.
-- T3 Code does it in the most detail: it picks content by priority, says what was omitted and attaches their numbers, provides a dedicated read-back tool, and also supports "only add what is new since last time".
-- Orca has two modes: one gives the latest state plus the path of a record file, and the other requires the receiver to read the full record first.
-
-After reading them, I noticed three things. First, everyone checks "was it delivered", and no one checks "was it used". Second, the explanatory text next to the pointer actually discourages the model from going back to read, for example "retrieve only when needed" and "read only the parts needed to fill in missing details". Third, T3 Code's user documentation itself admits this problem:
-
-> Still, repeat any critical constraint in your next message if you want to be sure.
-
-### 2.5 Evolution of the reference tool interface
-
-This section reviews the call structure behind `@` references: what the model sees at the moment the user types `@`, and afterwards through which tools and with which parameters it retrieves more content. Along the way, three things changed at the same time: how much content is injected at `@`, what the model uses to locate content, and how many tools the model faces. For each step I state clearly what problem I met, what judgment I made, and what the result was.
-
-```mermaid
-timeline
-    title Evolution of the @ reference call structure (2026)
-    Aug 16 : Whole-conversation injection, with two tools : Same day changed to preview plus paging backward
-    Mid to late Aug : Attachment tool added, three in total : Web AI, cloud drive, and local agents share one uri
-    Oct 18 : Local agents get their own locator parameters : Search and image-viewing tools added
-    Oct 19 to 30 : Unified paging contract ref → revision + items + next : Tools grow to seven
-    Nov 14 : Seven first merged into four, then into a single reference
-    Dec 19 : Re-run finds wrong parameters, cost shifts to the retrieval step
+```ts
+reference_read({ uri, limit, before })   // turns are numbered from the earliest one, so old numbers stay valid after the conversation grows
 ```
 
-**Whole-conversation injection (2026-08-16).** The first version had two channels. When the user typed `@` on a conversation, the plugin put the whole conversation, as one block of "untrusted background material", into the context at pre-step (the moment before each request is sent, when a plugin can append content to the context). If the byte budget was exceeded, content was cut from the front. If the model wanted to look for things itself, there were two tools, `reference_list` and `reference_read`, which pointed to a conversation with a `uri`. That same day I checked against how Codex references ChatGPT conversations and found two problems, both about "what the model can see". First, the injected block had no uri, so once the content was truncated, the model had no credential to ask for the rest. Second, the turns that were cut left no trace anywhere the model could see. The model saw an excerpt without knowing it was an excerpt.
+**August to October. Common pagination across sources.** Web AI, cloud drives and local agents brought separate tools for attachments, search and images. Local agents had their own addressing scheme. At seven tools I had to specify that local references would reject `uri`, `cursor`, `before` and `detail`.
 
-**Preview plus an exit (same day).** My judgment was that injected content should not pretend to be complete, and should leave the model an exit. So `@` injected only the last 10 turns, and stated the uri, the total number of turns, which turns were shown, and whether there was anything before them. `reference_read` gained two parameters, `limit` and `before`, for paging backward. Turn numbers count from the earliest turn, so when the conversation grows longer the old numbers remain valid. This is a stateless coordinate, the same idea as DSH's built-in read tool. The structure of "preview plus on-demand retrieval" has been kept from then until today.
+By late October the tools returned the same result format. The text appeared once and the receiving agent could pass the position in `next` straight back. All `@` references in one message shared 16 KiB of preview space.
 
-**More sources, messier parameters (2026-08 to 2026-10).** Next, web AI, cloud drive, and local agents were connected. Web conversations come with attachments, so a third tool, `reference_attachment_read`, appeared. With the 0.5.0 release in October, local agents got their own set of locator parameters: source format, file path, session number, and a version number revision, numbered from 1, with two read modes, "body" and "tool records". Search and image-viewing tools were also added. The problem was that `reference_read` housed two protocols in one tool: local agents were located by path and read from front to back, while other sources used uri and read from newest to oldest. The tool description had to include a sentence saying "local references do not accept uri, cursor, before, and detail". The parameter documentation itself became a burden the model had to read every time.
+```text
+ref → revision + items + next
+```
 
-**Unified paging contract (2026-10-19 to 2026-10-30).** This time I did not start coding right away, but first surveyed DSH's official `@session` and `@file`. The official `@session` also injects at pre-step, but keeps only two fields, role and body. `@file` inserts only a path, and the model has to read the body itself with read plus offset. After comparing, I counted a string of burdens in my own return results: the same body was stored twice in the return value; every page repeated the tool usage; the fields for "which items are shown", "is there anything before", and "where the next page starts" overlapped in meaning; body text cut by the budget could not be reached by reading the "next page"; and starting points counted from 0 in some places and from 1 in others. The new contract can be summarized in one line: `ref → revision + items + next`. The body appears only once, preview and continued reading use the same item structure, and `next` is a ready-made position that the model copies back as is, with no calculation of its own. On a synthetic sample with only two messages, the preview dropped from 1,738 bytes to 610 bytes, and the read result from 2,859 bytes to 296 bytes. But this sample is dominated by fixed overhead and cannot represent long conversations. The budget also changed: once, two references added up to nearly 160 KB while only about 27 KB was left in the window. So the budget cannot be computed per reference. All `@` in one send share a 16 KiB preview quota, and when things don't fit, only "where to find it" is given, with no body text stuffed in. The cost was more tools: local agents had four (list, read, search, view image), and other sources had three more, seven in total.
-
-**Merging into one tool (2026-11-14).** The seven tools were first merged into four in the workspace, and merged into one on November 14. This merge had to solve two problems. First, each new source added another set of tools and descriptions, so the prompt bloated with the number of sources. Second, the version number was a required parameter for reading and searching, and if the `@`-referenced conversation was still in progress, every new message made the version number in the model's hands stale. The new tool's signature is one line:
+**November 14. From seven tools to one.** Each new source added more instructions to the system prompt. Pagination required a version number that went stale whenever the source gained a message. I folded the seven tools into `reference`. The model selected a category with `source` and an object with a stable `id`. The version traveled inside `next`.
 
 ```ts
 reference({ source, id?, op: 'list' | 'search' | 'read', args? })
 ```
 
-Around it, I made several decisions.
+**December. Simpler arguments.** In replays, the model often put `id`, `op` and `next` inside the nested `args` object. I moved the arguments to one level, replaced the address fields with a single `ref` and made `next` a complete call the model could copy. The interface below includes two operations I later added to check versions and inspect changes, `check` and `diff` (Section 3.3).
 
-- `source` takes only the plugin category (local, web, cloud drive, or the name of a third-party plugin), and is the only routing key. Which specific agent or website it is gets encoded into `id`. This step is the same thing as making sources pluggable, detailed in One more thing at the end of the article.
-- `id` is long-term stable. It is generated by the plugin with a reversible plaintext encoding and no mapping table is maintained, so after a restart, `@` references in history can still be read.
-- The version number is taken out of the parameters and hidden in `next` and in the position credentials of search hits. Reading from the start never fails because of the version. Only when continuing from an old position does the model receive a "the source has changed" error, along with an instruction to read again from the start. This article changes that in Section 3.4 to no error: continue reading against the current version, and note the version in the result.
-- Attachments and images no longer have dedicated tools and are instead child items of an object: first list them with `list`, then read them with `read` plus `as: "image"` or `as: "file"`.
-- Reading body text recognizes only the user's `@` authorization, with one exception: local sessions in the same working directory as the current session. Sessions the model lists by itself show only titles, and to read the body it has to ask the user to `@`. In Section 3.3.3 this article generalizes this exception into world authorization: sessions within the same project can be read without `@`, and `@` is only responsible for putting content into the context.
+```ts
+reference({ op: 'list' | 'search' | 'read' | 'diff' | 'check', ref?, query?, role?, from?, to?, next? })
+```
 
-One of the acceptance criteria is: after registering three more third-party sources, the length of the tool description stays unchanged. Since the version number was added in October, the plugin has been able to detect "the source changed". After the merge, this no longer interrupts reading from the start, but it still fires only when the model actively goes to read.
+**Installing the wrong package.** Until then I had concentrated on making it easier for models to look up the original conversation. An installation problem during my DSH integration with Orca prompted me to study how changes propagate between agents.
 
-**The cost of merging (2026-12-19).** With one tool taking three operations, the parameters became "top-level fields plus a nested `args`". In the re-run mentioned in Section 1.6, the parameter errors were almost all the same: when paging, putting `id`, `op`, and `next` all into `args`, or putting `source` into `args`. The likely cause is that the tool description says "copy next into args.next" while `id` and `op` are at the top level, so the model cannot tell which field goes at which level. [To verify: this is a root-cause candidate, and I have not re-tested after changing the description]
+Agent A installed `dsh-tui` and started investigating 401 and 404 errors. I opened a second session, B, in DSH and used `@` to reference A’s conversation. I wanted B to take over the installation and work out why the requests kept failing.
 
-Looking back, three things changed along this line. What is injected at `@` went from the whole conversation to a budgeted preview. How the model locates content went from a uri plus self-computed paging coordinates to a stable id plus a `next` copied as is. The tools the model faces went from 2 up to 7, then back down to 1. The direction never changed: at the moment of `@`, push a snapshot, and everything afterwards is pulled by the model itself. The tools became more unified and the threshold for pulling kept falling, but changes to the source after that still wait for the model to think of reading. This is exactly the other half this article sets out to fill.
+Then I found the project on GitHub. The package name was `@deepseek-harness-tui/dsh-tui`. I pasted the link into A and asked, “Did we install the wrong package?” I followed up with “This is the official one.” That changed B’s first task. It needed to replace the package and see whether the errors persisted.
+
+I had sent the correction to A. B had already read A’s conversation and had enough information to keep debugging. Even with a perfect retrieval tool, how would B know it was time to look again?
+
+I had used `@` precisely so I could stop copying information between windows. Now I had to repeat the correction in B. The plugin already knew that B had read A. **Could I correct the package name once in A and have that correction reach B before it returned the installation command?**
+
+### 1.4 From handoffs to proactive context engineering
+
+Getting the correction to B was the first step. B also had to revise its command. That gave me a concrete test of **context consistency**. At delivery, the package in B’s command should match the one I last specified in A. More generally, I ask whether the information a receiving agent acts on at delivery still applies to its task.
+
+I’ll call the conversation that B references the **source** (A) and the agent taking over the task the **receiving agent** (B). The same relationship exists within a single DSH process when a user revises the task after a parent agent delegates work to a subagent. In both cases, later changes need a way to reach the receiving agent.
+
+B could poll A for changes. Alternatively, A could send a message if it knew whom to notify. But an `@` read leaves a trace only in B’s session. The plugin that handles the read sees both endpoints, so it can record the dependency as soon as B reads A.
+
+To replay the handoff, I had B plan the installation from the first 16 records in A, then appended records 17–21, including my correction. The plugin could detect five additions simply by comparing record counts. B could then decide which message changed the installation target and which steps to revise. Section 5.2 compares the resulting commands under both plugin versions.
+
+I call this division of work **Proactive Context Engineering** (Figure 1.5). Agents can look up missing information on demand. For changes that agents cannot detect from their snapshots, the plugin routes updates along the dependencies recorded at read time.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-pce-concept.json">
+</viz-figure>
+
+What makes for good context engineering? Drawing on the engineering blogs and open-source projects I studied, I identified four properties.
+
+- **Editable.** It should be possible to locate and correct an individual piece of information. When I change a package name, the receiving agent needs to know which record the correction supersedes so it can revisit the installation plan that relied on it. I drew on how DVC and Nix pin dependency versions in lockfiles<sup>[23](#r23),[24](#r24)</sup> and how Concord tracks what agents have read.<sup>[26](#r26)</sup>
+- **Fresh.** An agent should have the latest relevant information before it makes a decision. A correction at delivery can still fix the command, but the agent has already spent time debugging the wrong package. LayerFS checks for upstream changes at commit time,<sup>[21](#r21)</sup> which inspired me to keep a final check at delivery.
+- **Discoverable.** An agent should be able to tell what is missing and where to find it. A preview labeled “records 7–10” tells the agent that six earlier records are available to retrieve. Cursor keeps the full history available for lookup,<sup>[4](#r4)</sup> and T3 Code also marks omissions.
+- **Economical.** Retrieving and updating context should use as little computation as possible while preserving the information the task requires. Ideally, changing a package name means sending just the change and reusing the computation for earlier messages and tool results. I drew on Manus’s analysis of KV caching and stable request prefixes.<sup>[3](#r3)</sup>
+
+These properties can pull in different directions. Forwarding every new message gets corrections to the agent quickly but also brings in irrelevant material. Editing a package name in place is straightforward, yet it can invalidate the cache for a long conversation that follows. Section 3 describes how I made these trade-offs. Section 5 reports the results in the same order.
+
+**Contributions**
+
+1. I implemented cross-session context propagation in DSH, integrating dependency tracking, diff delivery and a final version check into the agent loop.
+2. I designed controlled handoffs in which the source changes after handoff. The evaluation separates delivery, recognition, adoption and task correctness across 828 question-answer runs and 30 structural tests covering three models.
+3. I compared the plugin with agent messaging on matched tasks, separating initial handoff costs from ten rounds of corrections to measure how model calls affect cumulative cost.
+
+---
+
+## 2. Related Work
+
+### 2.1 Context engineering, handoff and versioned context
+
+Prompt engineering, retrieval-augmented generation (RAG) and long context windows all help supply a model with the information it needs. Working across sessions adds a question of timing. Will information that was accurate at handoff still be current when a receiving agent acts on it? Anthropic points out that later agents will “read and trust” a mistake in a note and recommends periodically checking notes against the original records.<sup>[13](#r13)</sup> LongMemEval and MemoryAgentBench also evaluate knowledge updates and conflict resolution separately.<sup>[14](#r14),[15](#r15)</sup>
+
+**Who decides what deserves a second look?** Amp took a particularly interesting route. It replaced compaction with Handoff,<sup>[16](#r16)</sup> then removed Handoff, brought compaction back and let a new conversation refer to an old one on demand.<sup>[17](#r17)</sup> Anthropic has subagents return references.<sup>[5](#r5)</sup> The Claude Code 2.1.333 release notes even spell out why uploads, downloads and saved tool results are no longer attached again after compaction. “Claude can read them again when it needs them.”<sup>[18](#r18)</sup>
+
+On-demand retrieval saves repeated transfers when agents can tell what they need. PCE keeps that path and adds version checks for changes an agent cannot infer from an earlier snapshot.
+
+**What would it mean to put context under version control?** Git Context Controller lets an agent manage its own memory with commits, branches and merges.<sup>[19](#r19)</sup> Context Language Models let the model edit the entire context as a file and reuse cached suffixes to bring down the cost.<sup>[20](#r20)</sup> The DSH plugin can append a message before a request goes out, while the hosted inference engine controls cache reuse. I therefore represent edits as versioned diffs and merge them at compaction.
+
+**Which agents need a correction?** By the time I changed the package name in A, B had already written an installation plan using the old name. Suppose C then turned that plan into an installation script. The script could contain the wrong name even if C never read A directly. To identify the affected agents, the system needs to know which version of the material each step relied on.
+
+DVC and Nix record exact dependency versions in lockfiles.<sup>[23](#r23),[24](#r24)</sup> I applied that idea to handoffs. The plugin records which messages B read from A and at what version. It can then trace C’s reference to B back to A. For the timing of the final check, I drew on LayerFS, which checks for upstream changes at commit time.<sup>[21](#r21)</sup> PCE checks once more just before an agent delivers its answer.
+
+**How far should a change propagate?** The version control system jj automatically rebases descendant commits when an upstream commit is rewritten.<sup>[22](#r22)</sup> Salsa, an incremental computation framework, stops propagation when recomputing a result leaves it unchanged. It calls this early cutoff.<sup>[25](#r25)</sup> The key is that Salsa has already rerun the computation. B’s installation plan might be unchanged simply because B has yet to see the correction. PCE therefore follows the recorded dependencies back to A even when B’s text is unchanged, giving C a chance to check the package name before delivering the script.
+
+### 2.2 A source-level study of handoff in existing ADEs
+
+Tracking what a receiving agent has seen starts with identifying exactly what enters its context at handoff. During the experiments I examined the handoff implementations in Paseo, herdr, T3 Code and Orca. I compared what each sends, how it identifies omissions and which retrieval tools it supplies.
+
+Paseo sends the last 80 lines of the timeline with a note that earlier history has been omitted. It supplies no tool for retrieving those lines. herdr reads the other agent’s terminal directly. If that leaves gaps, it asks the other agent to write a file and return its path.
+
+Orca offers an instructive pair of options. One sends the latest state and the path to a log. The other asks the receiving agent to read the entire log first. T3 Code ranks the material, numbers the omissions and supplies a dedicated retrieval tool. It can even send just the additions since the last handoff.
+
+**Who notices a change after handoff?** All four handoff paths I examined select material when work changes hands. Some also support retrieval on demand. Between handoffs, I found no mechanism in these paths that uses earlier reads to route a correction to the agents already working from that material.
+
+Consider the package installation. Even if B follows Orca’s instructions and reads all 16 records available at handoff, I might post the correct package name in A only after B has started debugging. T3 Code can send just the new records at the next handoff. But if the installation plan looks complete, what would prompt B to look again? If it never checks, I have to repeat the package name in B. T3 Code’s documentation offers similar advice. “Still, repeat any critical constraint in your next message if you want to be sure.”
+
+**PCE keeps checking source versions while the task is in progress.** When B references A, the plugin records which messages B saw and at what version. Before B’s next inference step, the plugin checks A for changes and delivers the new correction with its provenance. It checks again just before B returns the commands. I can correct the package name once in A, and B gets a chance to revise the relevant steps before delivery.
 
 ---
 
 ## 3. Method
 
-This section first defines the problem, then explains why the problem needs an intermediate layer that contains no model, and then gives the overall architecture. Sections 3.4 to 3.7 take up the four properties raised in Section 1.7 in turn, Section 3.8 analyzes the failure modes specific to multiple agents referencing each other, Section 3.9 compares with related work, and Section 3.10 describes the implementation in the plugin.
-
-The whole paper uses one running example. In Claude Code you discuss a project budget with Agent A and settle on a cap of 50,000. Then in DSH you have Agent B `@` that conversation and continue with an execution plan. After a while you go back to A's window and say "change the budget to 80,000". The question is how B can learn about this.
-
 ### 3.1 Problem definition
 
-The conversation being referenced is called the source; in the example it is A. A source can be another agent's session, or a web AI chat log, or a file in a cloud drive. The agent that references a source and keeps working is called the reader; in the example it is B. The set of A's messages that B has actually seen is called the read set. It includes both the part previewed to B at `@` time and the part B later opened and read on its own.
+To assess context consistency after a handoff, I start with two questions.
 
-Not every change in the source concerns the reader. Only two kinds of change need to reach B. One is when A modifies something B has read. The other is when a new correction or veto from the user appears in A. This kind of information is not in any message B has read, yet B has no way to guess it. In the example, "change the budget to 80,000" is the latter. If A just goes on to discuss some other topic, the change is irrelevant to B and should not disturb it.
+1. What did B see in A’s conversation?
+2. If the requirements change in A, how do we check B’s work?
 
-The design is limited by three hard constraints. First, content that has entered the context cannot be taken back. Once a piece of content is in the model's context, every later token's computation has already "seen" it. It is like a sentence already written in meeting minutes: you cannot tear out that page, you can only add a correction afterwards. Second, the cache only recognizes the beginning. The model provider's prefix cache reuses only a beginning that is byte-for-byte identical to the previous request. It is like reciting a text from memory: change one word in the middle and you must relearn everything after it, so the earlier the change, the higher the cost. Third, the plugin can only append. The requests DSH sends to the model are read-only to the plugin, and the plugin can only add content after them at designated positions.
+#### 1. Record the version and the set of messages B saw
 
-Under this problem definition, each of the four properties from Section 1.7 corresponds to a testable criterion. Timeliness requires that relevant changes arrive before B's next answer, and that irrelevant changes add not a single word. Discoverability requires that B can get what it needs with few detours, without first realizing that "something might be missing". Editability requires that every piece of foreign content in B's context can say which session, which message and which version it came from, and can be restored afterwards. Economy requires that the number of cache-missing tokens spent to get an answer right be as small as possible.
+Let A be an evolving source and B the receiving agent. Each read records the source identity, version `v` and set `R` of messages returned to B. At the next checkpoint, the system compares A’s current version with `v`. It looks for edits to records in `R` and new user messages that could change the task. If B still has access, the system delivers those changes with their provenance. Each agent has its own position in the source.
 
-The four criteria are finally combined into one number: the cache-missing input tokens consumed per correctly answered question. It has three parts: the content the plugin pushes, the content the model reads back by itself, and the loss from answering wrongly because something that should have been read was not. Once accuracy drops, the tokens saved do not count as a gain.
+I call `R` the **read set**. It describes the evidence B received. To tell which evidence affected B’s decision, I examine the deliverable.
 
-### 3.2 Why an intermediate layer is necessary
+#### 2. Check the deliverable against the latest requirement
 
-The most natural objection is that no dedicated infrastructure layer is needed: it seems enough to have A send B a message at the right moment, or to have B ask A when it is unsure. This section shows that this route cannot work in principle, and that the version of it that can work is in fact the approach of this paper. The whole argument depends on a single fact: reading is silent. When B reads A, nothing is left in A's log, and A does not know that B has read it.
+The final check takes place just before B delivers its answer. In the installation task, I can check whether the package name in B’s command matches the user’s latest request.
 
-Start with an everyday scene. Wang is going to Tokyo and has three assistants open at once: Assistant A books flights, Assistant B books the hotel, and Assistant C plans the itinerary and budget. He first agrees with Assistant A on May 1 to 5, two people, a budget of 10,000, and then lets Assistant B and Assistant C start work by consulting Assistant A's conversation. After a while he goes back to Assistant A and says he has to work overtime on the 1st, so change it to May 3 to 7. Assistant A rebooks the flights right away, but Assistant B still books the hotel for May 1 to 5, and Assistant C's itinerary also stays on the old dates. Wang will not find out until the hotel confirmation arrives. Having Assistant A send messages to Assistant B and Assistant C looks simplest, but it is blocked at every turn. Assistant A does not know that Assistant B and Assistant C have read its conversation. Assistant A then compared a dozen flights and chose seats, and it cannot tell which of these changes matter for booking the hotel. With more assistants, the messages they send each other drown every assistant. And Assistant A's task is booking flights; notifying others after a change is not something it would naturally do. Starting from the fact that reading is silent, we can make these points more rigorous.
+To match a correction to the evidence B saw, the plugin needs to identify individual messages across different session logs. I first explain how it represents these messages, then examine editability, freshness, discoverability and economy.
 
-Four conclusions follow. First, no party can judge who a change is relevant to. Making that judgment requires knowing both what changed in A and what B depends on, but A knows only the former and B only the latter, like two people each holding half of a treasure map. This is not a question of how smart the model is. The information is simply not in its hands, and no model, however strong, can infer an event it cannot observe.
+### 3.2 A common representation for context
 
-Second, B cannot ask at exactly the moment after A changes. Whether B asks can only be decided from what B itself sees, and A's change is not in it, so B is equally likely to ask whether or not A has changed. If it asks often, most of the cost is wasted. If it asks rarely, it misses the cases where something really changed. The only way out is for someone to tell B at least "what you read has changed". That sentence is the minimal form of a push. The awareness tax can be explained here too: it is the part of the cost B spends on extra questions just to avoid missing something, because it cannot see changes.
+Representing conversation logs from different agents in a common format requires answering two questions.
 
-Third, if you do not know who has read, you can only broadcast. For A to miss no reader, it can only notify every possible reader on every change. As agents multiply, the message volume grows with the square of their number, and every agent that receives a message must spend a model call judging whether it is relevant. To avoid broadcasting, B would have to tell A on every read, and A would then keep a "who read what of mine" ledger in its own context. That ledger would be squeezed out when A compacts its context, and would be muddled by old and new information. It is in effect using a model to simulate an intermediate layer, and simulating it worse.
+1. Where does a reference point after compaction?
+2. How can we identify human input across different log formats?
 
-Finally, the more steps are handed to the model, the easier the chain breaks. A correction must pass in turn through six steps: discovering the change, finding the readers, judging relevance, writing the correction, delivering it, and the recipient using the new value. In the messaging approach every step depends on the model, any step that fails makes the whole chain fail, and the overall success rate is the product of the per-step success rates. The intermediate layer replaces the first five steps with deterministic code, leaving only the last step dependent on the model. So as long as the step "the recipient uses the new value" is no worse than it is with messaging, the whole is no worse. This is the only premise in the whole argument that needs experimental confirmation, and it corresponds to the first research question in Section 4.1.
+#### 1. Keep references tied to the conversation log
 
-Beyond this, there are five situations in which a message cannot be sent at all. The source may be a web chat log or a cloud drive file rather than an agent; the source agent may already have finished; there is no message channel between Claude Code and DSH; DSH's `send_message` works only within the same subagent tree and reports an error across trees; and A may not know it is being referenced at all, because `@` is a unilateral action by B.
+Following the **context as file** approach used by Manus and Cursor,<sup>[3](#r3),[4](#r4)</sup> references point into a retrievable conversation log. The log, A’s current context window and the records B is authorized to read can differ. Even after A condenses its first hundred turns into a summary, B can still address the original record 17.
 
-This problem has a long-standing precedent in computer architecture. Each core of a multicore CPU has its own cache holding copies of shared memory. When one core overwrites memory, the copies held by the other cores become stale. The conclusion in architecture is that coherence must be maintained uniformly by the system layer, and one cannot count on each program to notify the others. Table 3.1 lists the correspondence between the two.
+#### 2. Reuse the adapters that identify human input
 
-*Table 3.1　Correspondence between multicore cache coherence and multi-agent context*
+When I first added support for local Codex and Claude Code sessions to `dsh-reference-anything`, I wrote an adapter for each log format. I reused both adapters for PCE.
 
-| Multicore CPU | Multiple agents | Mechanism in this paper |
-| --- | --- | --- |
-| Shared memory | Session logs of the sources | A source is a file |
-| Each core's private cache | The reader's context window | Append-only log |
-| Directory protocol, recording who holds which copy | Read-set ledger, recording who read which messages of whom | Section 3.4 |
-| Invalidation protocol, only notifying that a copy is stale | Push only the sentence "what you read has changed" | Notice, Section 3.5 |
-| Update protocol, sending the new value directly | Push per-message differences | Diff, Section 3.5 |
-| Validation before commit | Check versions before handing in the answer | Verify, Section 3.5 |
+The meaning of a user message varies by harness. For Codex, the adapter reads messages from `response_item` and uses user input events in `event_msg` to identify human input. Claude Code can put tool results inside `user` messages, so the adapter checks content blocks and excludes metadata and compaction summaries when identifying human input. DSH exposes messages and events through its runtime.
 
-There is also one key difference between the two, and it happens to be the technical difficulty of this paper. Stale data in a CPU cache can really be invalidated, but stale tokens in a model's context cannot be deleted. So the only option is to append a correction afterwards, and to really rewrite only when the context is compacted.
+Adapters return ordered records with a number, role and text, preserving human-input flags where available. The same version comparison can then locate an edited message or identify a newly appended user correction.
 
-This does not mean messages are useless. Asking about intent and reasons, negotiating the division of work, and passing along ideas not yet written down can only be done by messages. The division of labor is that the intermediate layer synchronizes facts that have been written down, and messages communicate intentions that have not. A sensible order is for the intermediate layer to first push where something changed, and then for B to ask why it changed.
+### 3.3 Editable context and the context lockfile
 
-The argument above also leaves three things unproven. After a push the model does not necessarily use the new value, because old information interferes with new information. What B has read is not exactly what B depends on, so the relevance judgment will have misses and false alarms. And most pushed content misses the cache, so whether it ends up cheaper needs to be measured. All three are tested by the experiments in Section 4.
+To route a correction to the agents that relied on the old information, the plugin needs to answer four questions.
 
-### 3.3 Overall architecture
+1. When the source changes, who needs to know?
+2. What if the user adds a correction without editing the original?
+3. If C saw only B’s answer, how can we trace it back to A?
+4. How can an agent compare what it saw with the latest version?
 
-#### 3.3.1 Design principles
+#### 1. Record who saw each message at read time
 
-The three hard constraints together yield the basic principle of this paper. The source is the "file", and the reader's context is just a diary that is only written forward, recording what it has seen and which corrections it has received.
+Consider the Tokyo trip in Figure 3.1. Wang asks A to book flights, B to book a hotel and C to plan the itinerary. He agrees on May 1–5 with A. B and C each call `reference` to read A’s conversation and use those dates for their own tasks. A’s conversation is the source. B and C are the receiving agents.
 
-Since what is written cannot be deleted, "forgetting" can only happen at three moments, and DSH happens to leave a plugin interface for each (Figure 3.1). At handoff, the plugin uses `agent/pre-step` to append a budgeted reference preview before each step's request is sent, and at the same time records which messages B has seen, aiming to keep stale values and irrelevant content out as much as possible. During work, the plugin only appends corrections at the end. Notices and content are appended to the message stream as structured events, without changing the system prompt. `agent/turn-stopping` fires when a turn is about to end, and can use `agent.steer()` to make the turn take one more step, which suits the pre-answer check. At compaction, the plugin uses a custom compaction engine to rewrite only the "generate the summary" step, replacing the old snapshot with the latest version and attaching the reference manifest, and the stale values truly leave the context only at this moment.
+Wang later changes the dates to May 3–7 in A’s window. A rebooks the flights, but B’s hotel reservation still says May 1–5.
 
-*Figure 3.1　The three moments of forgetting*
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-tokyo.json">
+</viz-figure>
 
-```mermaid
-flowchart LR
-  H["At handoff<br/>agent/pre-step"] --> W["During work<br/>append events at the end · turn-stopping"] --> C["At compaction<br/>summarize()"]
-  H -.- H1["Inject a budgeted preview<br/>record into the read set"]
-  W -.- W1["Notice / Diff appended at the end<br/>Verify pre-answer check"]
-  C -.- C1["Effective view + reference manifest<br/>stale values truly leave the context"]
+A could message B and C directly after rebooking the flights. But how would A know whom to notify? When B and C read A’s conversation, the tool adds the results only to their own sessions. A receives no notification of either read. Its own log tells it the dates changed but gives it no way to identify who made plans around the old dates.
+
+B and C could ask A on every turn, even if the dates change only once. Alternatively, A could broadcast each change to every other agent. One broadcast from each of n agents would take n(n−1) messages.
+
+I put the PCE plugin in charge of notifications. Both requests go through the plugin, so it can record which messages each agent saw in A’s conversation. Before B and C each take their next inference step, the plugin checks the version of A’s log and appends the new dates to their respective requests. B can then revise the hotel booking and C can adjust the itinerary.
+
+Would sharing the whole history at handoff solve this? Cognition makes the case for sharing full trajectories because actions encode decisions.<sup>[7](#r7)</sup> A hotel reservation encodes a decision about the dates. The full history can explain why those nights were booked. The later flight change still has to reach B.
+
+Tracking the dependency in the plugin also works across separate messaging systems. For example, A may be a finished Claude Code session and B a DSH agent. As long as the source remains accessible to the receiving agent, the plugin can compare versions at a checkpoint.
+
+I use the plugin to propagate changes already recorded in the source. Agents can still message each other to ask why a decision changed or who should act. Section 5 measures delivery, the receiving agent’s response and the cost of both approaches.
+
+#### 2. Compare message fingerprints and log length
+
+The package installation exposed a second problem. My first attempt combined the fingerprints of the records B had read. Editing one character would change the result. On a real session it never fired. When users change their minds in a chat, they tend to send another message. The original records stay intact.
+
+In Figure 3.2 the plugin therefore records both the material B saw and how far A’s log had advanced. The first catches edits. The second catches additions.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-arch-editable.json">
+</viz-figure>
+
+**Addresses and versions.** `k7f3q9xm#17` refers to record 17 in one conversation. `k7f3q9xm@18` refers to the entire conversation through record 18. For an append-only log, taking the first n records reconstructs `cid@n`.
+
+The plugin generates a stable eight-character ID from the source type and its native identity, such as a Codex session ID. It takes the first eight characters of the Crockford base32 encoding of the SHA-256 digest. This requires no registry and survives a file rename. To compare versions, I check the record count and then the fingerprints of individual messages. Timestamps and random IDs are excluded. A prefix hash chains the first n fingerprints to detect edits in the middle. Only the short IDs go to the model. Fingerprints stay in metadata.
+
+#### 3. Link direct and indirect references in the lockfile
+
+Every preview and `reference` result in B’s log carries a source, a version and record IDs. Replaying that log reconstructs which records B received in a preview and which it fetched later.
+
+Now add C. It read B’s answer, which in turn relied on the old package name in A. To carry a correction through to C, the plugin tags each inserted block with its origin and records which source versions each of B’s messages relied on.
+
+Borrowing the term from DVC and Nix, I call these records the **context lockfile**. `SourceLock` holds the version the agent pinned. `BasisRow` records the versions behind a particular message.
+
+```ts
+interface SourceLock { cid: string; pin: number; told: number }   // the version pinned by B, last version reported to B
+interface BasisRow  { n: number; basis: { cid: string; at: number }[] }   // B#3 ← A@21
+
+// Before each step of C starts, walk up the dependency closure (at most 3 levels, with cycle protection)
+for (const row of basisRowsReadBy(C))
+  for (const b of row.basis)
+    if (versionOf(b.cid) > b.at) classify(b.cid, b.at, versionOf(b.cid))   // same relevance rules as Section 3.4
 ```
 
-#### 3.3.2 Layered context model
+#### 4. Show changes by message and pin the version while paging
 
-LayerFS is a file system designed for multiple agents modifying the same project at once, and its approach can be understood through transparencies. At the very bottom is a fixed base sheet. Each agent lays its own transparency over it and writes on the transparency. To remove a character on the base sheet, you do not erase the base sheet, but paste a whiteout on the transparency. At finalization, the transparency is merged into the base sheet, and a blank transparency replaces it.
-
-Under the three hard constraints, reader B's context naturally has this structure. Table 3.2 lists the correspondence.
-
-*Table 3.2　Correspondence between transparencies, LayerFS and the reader's context*
-
-| Transparency | LayerFS | Reader B's context |
-| --- | --- | --- |
-| Fixed base sheet | Immutable layer | The beginning after the last compaction, i.e. the summary and reference manifest, which is the cached part |
-| Transparency laid on top | Private overlay layer | The conversation, references and corrections appended since the last compaction |
-| Pasted whiteout | whiteout | The minus lines in a correction diff, i.e. voided stale values |
-| Upper layer covers lower layer | New records shadow old records | For the same message, the last version to appear prevails |
-| Finalization | Commit | Compaction; voided stale values are no longer written into the new beginning |
-| Check before finalizing | Version check at commit | Before handing in the answer, check that what was read is up to date |
-| Page number | Content address | Message fingerprint computed from content |
-| Photocopying is free | fork does not copy data | Multiple readers see byte-identical source snapshots and share the cache |
-
-*Figure 3.2　Layering and compaction of the reader's context*
-
-```mermaid
-flowchart LR
-  S["Tool description<br/>reference (usage notes written only here)"] --> L6["Base layer (layer 6)<br/>Summary + reference manifest"]
-  L6 --> OV["Overlay layer<br/>Conversation · reference preview · diff · void marker"]
-  OV --> P{"Token pressure"}
-  P -- Below threshold, keep appending --> OV
-  P -- Over threshold --> CM["Compaction = commit"]
-  CM --> L7["New base layer (layer 7)<br/>Latest snapshot, voided values no longer written"]
-  L7 --> OV2["Empty overlay layer"]
-  subgraph Cached prefix
-    S
-    L6
-  end
-```
-
-This correspondence turns "append normally, rewrite at compaction" from a reluctant compromise into a structure with explicit read rules. The analogy does not fit perfectly in three places, however. A whiteout on a transparency makes the characters underneath disappear, but the model can still see the old tokens, so the void marker is only a reminder, and whether it can suppress the stale value needs to be answered by experiment. A conflict in a file system is two people changing the same file, while a conflict in context is two sentences that contradict each other in meaning, and the two are different in nature. LayerFS can only be pulled by the user, and active pushing is the part this paper adds on top of it.
-
-#### 3.3.3 Shared archive layer
-
-Prime Intellect divides multi-agent systems into two forms, tree and swarm. In a tree, one root agent dispatches tasks and all conversation is relayed through the root, whose context is quickly filled up. A swarm has no root; peers collaborate directly in a shared world, roles form naturally, and the network may also contain local trees. This paper adopts the mesh view.
-
-In such a mesh, the plugin plays a role like an archive. It numbers every session in the world, builds an index, and records versions and borrowing records, and it notifies a reader when an archive the reader has borrowed is updated. It does not dispatch tasks, does not write on behalf of any agent, and does not call a model on the critical path. The plugin must not orchestrate tasks because it would then become that root that gets filled up. The archive also takes on the job of controlling injection volume, deciding how much content to give a reader at a time and in what byte order.
-
-The mesh structure does not mean there is a single context jointly maintained by multiple agents. Each session's context is written only by itself, and what is called sharing is in fact a set of one-way read relations. Agent A reads Agent B, Agent B reads Agent C, and even A and B reading each other are all like this. As long as each read relation keeps up with its upstream, the whole network stays consistent, so a one-way propagation mechanism can be used directly in a mesh swarm without another protocol. Only two kinds of situation are truly outside the scope of this paper. One is when different sessions say different things about the same matter, for example Agent A says 1994 and Agent C says 2004. This is not a write conflict but a semantic contradiction. The plugin delivers both and marks each one's source, version and speaker, leaving the reader or the user to decide, and the plugin does not judge who is right. The other is shared state outside sessions, for example several agents modifying the same code file at the same time. That is a file system problem, the domain of work like LayerFS.
-
-The scope of the world has been settled as centered on the project directory, with manual additions and removals allowed. Local sessions under the same project directory join automatically, web chats and cloud drive files can be pulled in manually, and any session can be removed, after which it can no longer be read and content read earlier no longer receives update pushes. Every read still checks the source switch and the allowed directories.
-
-The world is also the boundary of authorization (decided 2026-12-21). This borrows from Orca's approach: reads are open within the scope, and writes are fenced by ownership. Sessions inside the world can be listed, searched and read without `@`; `@` only means putting the content into the current context. Objects outside the world still require the user's `@`, as a one-time authorization for this session. Other worktrees of the same repository belong to the same world. A subagent is in the same world as its parent session and no longer needs to inherit authorization along the parent-child tree, which is consistent with the mesh view. The cost is that an injection in the content being read can induce the reader to read other sessions in the world. The mitigations are that the world is limited to this project, the plugin is read-only, content carries an untrusted marker, every read is recorded in the ledger for audit, and `access: mention` is kept to return to the behavior of honoring only `@`. The plugin still defaults to `mention`, to be decided before launch; the evaluation uses `world` throughout.
-
-Following the principle of "bottom layers read-only, write operations externalized", the plugin is divided into four layers (Figure 3.3). The core index layer handles numbering, versions and reading, and is the existing plugin. The real-time coherence layer handles borrowing records, change detection, pushing corrections, the pre-answer check and the compaction engine. The routing layer provides the world directory, listing which sessions exist with their titles and latest summaries, so that the reader itself judges which may be relevant, and the plugin does not score them for it. These two layers write only to the reader's own context. The execution layer asks the original author questions on the reader's behalf, derives new agents from a given layer, and modifies shared files. It writes into others' contexts, so it is made a separate plugin with separate authorization and is outside the scope of this paper. The same core has two exits. Inside DSH, the plugin receives session updates in real time and can push actively. When provided to Claude Code and Codex through MCP, there is no reliable push channel, so the model instead calls the two operations `check` and `diff` to query by itself.
-
-*Figure 3.3　Overall architecture*
-
-```mermaid
-flowchart TB
-  subgraph World["World: project directory + manual add/remove"]
-    CC["Claude Code session"]
-    CX["Codex session"]
-    DT["DSH session and subagent tree"]
-    WC["Web AI conversation"]
-    CD["Cloud drive file"]
-  end
-  subgraph Plugin["dsh-reference-anything: shared archive layer"]
-    direction TB
-    CORE["Core index layer (read-only)<br/>stable address · object address · version · reference reading"]
-    LIVE["Real-time coherence layer<br/>read-set ledger · change detection · Notice / Diff · Verify · compaction engine"]
-    ROUTE["Routing layer<br/>world directory · session summaries"]
-    CORE --> LIVE --> ROUTE
-  end
-  World -- "Logs (read-only)" --> CORE
-  ROUTE --> DSHX["DSH plugin exit<br/>pre-step · event append · turn-stopping · compaction engine"]
-  ROUTE --> MCPX["MCP exit<br/>reference check / diff"]
-  DSHX --> R1["Reader in DSH"]
-  MCPX --> R2["Reader in Claude Code / Codex"]
-  EXEC["Execution layer (separate plugin, separately authorized)<br/>ask the original author · fork from a layer · shared blackboard"] -.-> Plugin
-```
-
-This architecture also brings two observations. First, a session has three views at once: the complete append-only log, the window the agent itself currently sees, and the external view for others to read. When B reads A, it reads the log and not A's window, so A compacting its own context does not invalidate the references B holds. Second, compaction and handoff are in fact the same thing. The "summary, reference manifest and source address" that A produces when compacting is exactly the "summary plus pointers" that handoff needs, so when B `@`s A it can by default first get A's latest-layer summary as an overview, and read the body on demand.
-
-#### 3.3.4 Mapping properties to mechanisms
-
-Editability answers where each piece of content came from, which version it belongs to, and how to compare old and new, relying on message fingerprints, borrowing records, provenance tags and a git-like representation of changes (Section 3.4). Timeliness answers what changed, who it is relevant to, and how to deliver it, relying on two change-detection channels, relevance judgment based on structure and dependency declarations, delivery timing centered on the pre-answer check, and pushing by change type (Section 3.5). Discoverability answers how the reader finds a gap and retrieves it cheaply, relying on the three-part preview, on-demand close reading, and tolerance of parameter errors (Section 3.6). Economy answers how to spend fewer cache-missing tokens, relying on block-aligned previews, cache rules, and compaction as rebase (Section 3.7).
-
-Section 1.7 pointed out that there are tensions among the four properties, and this architecture resolves them as follows. Timeliness wants more pushing and economy wants less, so the plugin pushes only changes that have a dependency relationship with B's conclusions, picks the shortest push form, and leaves most changes to be checked once before the answer is handed in. Editability wants modification at any time and economy requires append-only, so every modification is expressed as a correction at the end, and the real rewrite is left to one pass at compaction. Editability is the foundation of the other three properties, so we discuss it first.
-
-### 3.4 Editability
-
-The first step of editability is to compute a fingerprint for each message. A fingerprint is a short identifier computed from the message content: the same content gives the same fingerprint, and changing one character changes it. Information unrelated to content, such as timestamps and random IDs, does not take part in the computation, or the same sentence would get different fingerprints.
-
-A session's version number is simply its message count. The session log is only appended to, so "the first n messages" is itself a complete historical version, written `cid@n`. The version number also carries a prefix hash, computed from the concatenated fingerprints of the first n messages, to detect rewrites in the middle. When a rewrite really occurs, the event carries `"rewritten":true`.
-
-This has two benefits. First, the same version has the same number for all readers, and there is no need for each reader to invent its own v1, v2. Second, to compare old and new versions, first compare counts and then compare fingerprints one by one. A single item over 128 KB, such as a long tool output or a cloud drive document, is further cut by content into blocks of 8 to 32 KB, each with its own fingerprint, so comparison can be precise down to the block.
-
-The plugin's current version number is a single fingerprint computed for the whole session. It can only answer "did it change", not "which message changed", and to know that it must re-parse and compare message by message. After switching to per-message fingerprints, the borrowing record stores fingerprints rather than positions, so even if A inserts a message in the middle the record is not disturbed. Comparing two versions only requires comparing two strings of fingerprints. The same message is rendered to exactly the same bytes every time, which lets multiple readers share the cache. The model still sees numbers like "message 14", and the fingerprint lives only in metadata and takes no model tokens.
-
-The plugin maintains a borrowing record for each reader, the read-set ledger, recording which source was read, the version at the time, which messages were read, and whether they were read through the preview or by the reader's own paging. All the raw evidence for this ledger is in B's own session log. Messages injected at `@` time carry metadata, and the result of every `reference` call by B also carries the version and numbers, so the ledger can be recomputed from B's log at any time, in the same way the plugin currently restores authorization. This property matters: it guarantees that when DSH replays a session, the ledger and everything derived from it can be restored exactly.
-
-When multiple agents reference each other, recording only "B read A" is not enough. Suppose C reads B, and B's context embeds a stale piece of A's content. For this reason every block of content the plugin injects carries a provenance tag stating which session, which message and which version it came from, whether the user or the assistant said it, and whether it is trusted. Each message B writes also records a derivation link stating which of the content B had previously read it derives from. This notation is coarse: content that was read but not used is also counted as a dependency, which produces some false alarms, and the false-alarm rate is measured offline in Section 4.5.
-
-The initial implementation was called "basis fingerprint": combine the fingerprints of the records each of B's messages is based on into one fingerprint, so that when A changes, the fingerprint changes. This scheme never triggered once on a real host. The reason is that A's corrections are appended: the user says "change it to 80,000" at message 22, while messages 3 and 9, which B's basis rests on, are not changed by a single character, so the fingerprint naturally does not change (Section 4.8).
-
-The corrected structure is called the **context lockfile**, a name borrowed from the lockfiles of build tools (Section 2.3). It has three parts:
-
-- **The ledger is the lockfile.** For each reader and each source, the ledger records two things: the pinned version `pin`, and the version `told` that the reader was told at the last push.
-- **Provenance rows carry the pin.** Every record B writes states which version of which object it is based on, for example `B#3 ← A@21`.
-- **Look up from downstream.** Before each step of C, the plugin looks up along the dependency closure: the record of B that C has read is based on A@21, and A is now A@23, so this interval is classified using the same relevance rules as in Section 3.5. The lookup depth is at most 3 layers, with cycle protection.
-
-When C can read A, the event tells it which basis moved, from which version to which version, and where to read next:
-
-```text
-{"type":"update","ref":"p2m8c4ra","basis_changed":[3],
- "basis":[{"ref":"p2m8c4ra#3","from":"k7f3q9xm@21","to":"k7f3q9xm@23","added":[{"n":22,"role":"user"}]}],
- "next":{"op":"diff","ref":"k7f3q9xm","from":21,"to":23}}
-```
-
-When C has no permission to read A (see Section 3.8), the event writes only `basis_changed` and `"access":"none"`.
-
-Like jj, this structure makes the version belong to the object itself, so downstream automatically learns that upstream moved. The difference is that the plugin does not rebase for the reader, because reasoning cannot be merged line by line the way text can. The plugin only sends a notice and attaches one precise `next`, and the reader re-derives by itself. That is, propagation = notice + a precise next step; attaching the content along with it is only an optional optimization, and whether it is worthwhile is decided by the controlled experiment comparing Notice and Diff.
-
-One more point: the context of a single agent has only that agent as its writer, and writes proceed in order, so the concurrent write conflicts of LayerFS do not arise. Only two things are borrowed from LayerFS: pinning snapshots, and checking at commit.
-
-For references to pass between multiple sessions, the same object must have the same name in every session. The plugin assigns each conversation a global ID (cid): the SHA-256 of the source category plus the object's own identity (such as a Codex session id or a web conversation's conversationId), truncated to the first 8 characters in Crockford base32, for example `k7f3q9xm`. It is deterministic, so any process computes the same value, no registry is needed, and it does not change when the file is moved or renamed. When two members of the world share the same first 8 characters, both are deterministically extended to 10. A record is written `k7f3q9xm#14`, a version `k7f3q9xm@15`, and a range `k7f3q9xm#20-23`, and a session is told its own ID at the first injection. The `[k7f3q9xm#14]` that B writes still points to the same record when it reaches C, and the provenance tag also writes this ID directly. The ID answers only "who is this"; it is not a credential for reading, and whether it can be read is still decided by the world and the source switches. It replaces the earlier practice where each reader assigned its own codes A, B to sources, codes that were not shared between sessions.
-
-A reference is naturally like a code repository. Each version of A is like a commit, and what B holds is stuck at one commit, so the git semantics familiar to programmers can be borrowed directly. "You read version 12 of A, and A is now at version 15" corresponds to `git status`, "one of the messages you read has changed" corresponds to `git diff --stat`, and listing the old-versus-new differences message by message corresponds to `git diff`. The plugin adds two operations, `check` and `diff`, to the `reference` tool, so there is still only one tool. The correction pushed to B takes the following form.
+Each version of A resembles a commit in a repository. `reference check` reports how far the source has advanced, much like `git status`. `reference diff` lists the changes. The event below shows the first two additions after B read record 16. The JSON header identifies the version range. Each plus sign marks an added line.
 
 ```text
 <reference-event>
-{"type":"update","ref":"k7f3q9xm","from":12,"to":15,"complete":true,"read_changed":[14]}
-diff --reference k7f3q9xm@12 k7f3q9xm@15
-@@ #14 user @@
--Budget cap: 50,000
-+Budget cap: 80,000
+{"type":"update","ref":"k7f3q9xm","from":16,"to":18,"complete":true,"added":[{"n":17,"role":"user"},{"n":18,"role":"user"}]}
+diff --reference k7f3q9xm@16 k7f3q9xm@18
++#17 user  github.com/…/dsh-TUI Did we install the wrong package?
++#18 user  This is the official one.
+
 </reference-event>
 ```
 
-The first line of the event is a JSON header that states only objective facts: which object, from which version to which version, which of the messages B has read changed, which were added, and whether the event already contains all the changes. After it comes a unified diff. The event makes no semantic judgment, does not say which message supersedes which, and contains no natural-language guidance. Rules such as "minus lines are no longer valid, the higher version prevails, and when complete is true there is no need to read back" are written only once, in the `reference` tool description. All model-visible text generated by the plugin is in English, and the source body is not translated.
+The header contains only facts about the update. The tool description explains how a newer version supersedes a previous version of the same record. Models have encountered this format in code, plus and minus lines can show edits side by side, and every entry has a location that matches the lockfile. Retaining the original also fits Manus’s “Keep the Wrong Stuff In” principle.<sup>[3](#r3)</sup> Replacing A’s original line would invalidate the later cache and leave any copies of `dsh-tui` in B’s plan untouched.
 
-There are three reasons for choosing the diff format. The model has seen a great many diffs in code corpora, so no extra explanation is needed. Minus and plus lines side by side exactly express "the old value is still there but has been voided", which corresponds to what Manus calls "Keep the Wrong Stuff In": only if the mistake stays in the context does the model know to avoid it. And each change carries a position, so it can be aligned with the borrowing record. The risk is that in plain text the model might misread a minus line as the new value, and Section 4.3 sets up a dedicated group of experiments to test this.
+The source can keep growing while B reads it one page at a time. With `pinnedReads` enabled, the receiving agent can finish paging through the original version of an append-only log and then inspect later changes. For work still in progress, I also include its status in the read result and test the marker separately in Section 5.1.
 
-This paper does not adopt the approach of directly replacing old content, for two reasons. Replacing content in the middle invalidates all the cache after it. And B may already have restated "50,000" in its own answers, so replacing only A's passage would leave B's context contradicting itself.
+### 3.4 Fresh context through change detection and delivery
 
-Editability also concerns the reading process itself. The plugin's current rule is that if A gains another message while B is halfway through paging, it reports "source changed" and requires reading again from the start. This is rarely encountered in single-user use, but in a swarm a popular source changes every minute and B may never finish reading. Since the session log is only appended to, the old version is the beginning part of the current log and can be fully restored, so B can stay pinned to the version at the start of reading and finish, and then be given the subsequent changes afterwards. A web chat may be regenerated, so for it the version at that time is cached. By the same reasoning, the plugin by default reads only the turns that A has finished, and marks a turn in progress as "in progress", so B does not read A's mid-turn guesses.
+Once we know who read what, three questions determine whether a correction arrives in time for the next decision.
 
-### 3.5 Timeliness
+1. How does the plugin detect a change?
+2. Which changes should reach the receiving agent?
+3. When can an update still change the agent’s plan?
 
-Figure 3.4 shows the full path of a correction, from the moment it happens to the moment a reader uses it.
+Figure 3.3 traces an update from detection to delivery.
 
-*Figure 3.4: The propagation path of one correction*
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-arch-timely.json">
+</viz-figure>
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant U as User
-  participant A as Source A (Claude Code)
-  participant P as Plugin
-  participant B as Reader B (DSH)
-  B->>P: @A, pre-step injects preview
-  P-->>B: Preview (version 12), recorded in read set
-  U->>A: Change the budget to 80,000
-  P->>P: Detects A changed, compares the two address lists
-  P->>P: The change touches item 14, which B has read
-  P-->>B: update event: diff of #14, complete=true
-  B->>P: This turn is about to end
-  P->>P: turn-stopping: check read-set versions
-  P-->>B: Versions consistent, allow
-  B->>A: When it needs the reason, ask with send_message (within the same tree)
-```
+#### 1. Listen for session events and check files across processes
 
-Change detection has two channels. If the source is also in DSH, DSH emits a session event every time the source gains a message, and the plugin can learn of it immediately by subscribing to that event. [To verify: whether the plugin can receive this event for all sessions] If the source is a Claude Code or Codex session file, the plugin checks the file's modification time and size before each of B's steps; if nothing changed it does nothing, and only if something changed does it re-parse in the background. For web chats it checks the update time of the sync directory. Parsing and comparison both run in the background, so a notification arrives at most one step late.
+Within one DSH process the plugin listens for `session/event`, which fires on each new message. Across processes it falls back to reloading and comparing. For Claude Code and Codex session files I check the modification time and size before each of B’s steps. Only a change triggers a background parse.
 
-To decide whether a change is relevant to B, this paper uses no word lists or keyword matching. Word lists depend on the language and are prone to misses, and the source content itself is untrusted: it can be deliberately written to get around keywords. The decision is made in turn by structure, dependency declarations, and B itself. The first layer is the structural judgment, done entirely by code. Whether something is the user's own words is decided from the structural fields that come with the source record, such as `isMeta` and `isCompactSummary` in Claude Code and `source.kind` in DSH, without guessing from the content. Whether a change really happened is decided from a fingerprint taken after normalizing whitespace, always compared against the version B read at the time; if A changed something and then changed it back, that counts as no change. Whether B touched it is decided from the messages and character ranges in the ledger; a change that falls outside the ranges B did not see is irrelevant to it. The second layer is the dependency declaration. The tool description requires B to mark its basis whenever it uses referenced content, for example `[k7f3q9xm#7]`, that is, the object's global ID plus the message number (Section 3.4). The plugin parses only this fixed format, and so learns which of B's conclusions rest on which records. When B does not annotate, the plugin falls back to "everything read counts as a dependency", at the cost of a few extra checks but without missing any change that should be handled. The third layer is the semantic judgment, whether the change matters to the conclusion, which is left to B itself. Only a few dozen to a few hundred bytes reach it, so the cost of judging is low, and this is exactly what code cannot do accurately. The Concord dataset shows why the second layer is necessary. Its material is short, and when referenced, all 10 documents enter B's context in full, so the structural judgment would count all 47 changes unrelated to the question as relevant; the only thing that can tell them apart from the 48 changes to the answer is which sentence B cited when answering.
+#### 2. Filter by reads and citations, then let the agent judge relevance
 
-The delivery timing borrows from how LayerFS handles concurrent modification. A LayerFS agent works on a pinned snapshot, receives no notifications in the meantime, and checks the branch head only at commit; changes that can be merged automatically are merged quietly, and overlapping changes are returned to the committer as conflicts (Section 2.3). For B, handing in an answer, being read by other agents, and acting on the answer all amount to commits. This paper uses the pre-answer check as the main timing and leaves the latter two commit points to future work. Two differences keep this paper from copying it wholesale. Files can be merged mechanically line by line, but B's reasoning cannot, and can only be sent back to be re-derived; each additional step B takes on a stale fact adds another stretch of reasoning that must be overturned. This paper therefore adds early push for two kinds of change: new or rewritten user's own words appearing in A, and a record B has cited being modified. These two kinds are pushed before B's next step begins, and every other change is held until the pre-answer check.
+Keyword lists depend on the language and can mistake text inside a record for a genuine user instruction. The plugin uses three kinds of evidence.
 
-Changes along the basis chain follow the same principle. If a new user's own words appear in an object that a record B read depends on, it is pushed early whether or not B marked its basis, with the same rule as when user's own words appear in a direct source. If the underlying record is merely modified, it is handled under the reference rule.
+1. **Structure.** Fields such as Claude Code’s `isMeta` and DSH’s `source.kind` identify user messages. The plugin compares fingerprints after normalizing whitespace and checks the message and character ranges B received.
+2. **Citations.** The tool asks B to cite a record in a fixed format such as `[k7f3q9xm#7]`. With no citation, the plugin checks the entire read set.
+3. **Meaning.** B decides whether the change affects this task. A new message could change the package or simply ask a question.
 
-This rule was forced out by a smoke test. When C does not mark its basis, "judge by dependency declaration" would treat a basis change as irrelevant and block it (Section 4.8). At that point, if a record cited by the answer has changed, the plugin sends it back with `steer` and attaches the diff; if the answer has no citations but content that was read has changed, the plugin conservatively sends it back once, with `cites` empty in the event, and the tool description says the answer may be given as is if the change does not affect the conclusion; if none of the cited records changed, the plugin does nothing. New assistant replies and tool outputs in A do not trigger a send-back; the plugin only appends a `running` event with no body, noting how many were added, at most once per turn. While A's current turn has not finished, nothing is pushed, with the exception of user's own words, which are complete as soon as they are sent. Each reader receives at most one push per step and is sent back at most once per turn. In the case where B has already finished its answer with the stale value and only then A changes, there is no commit to intercept, so the plugin adds a correction at the start of B's next turn.
+In Concord, all ten short documents fit into context. A read-set test alone would select all 47 irrelevant edits alongside the 48 answer-changing edits. Citations can narrow the scope.
 
-What to push depends on whether B can recognize by itself what is missing; the byte-level rules are in Section 3.7. B cannot recognize a user's correction or veto, and the original words are already concise enough, so they are pushed as is. When a message B read is modified, B again cannot recognize it, so the plugin pushes a per-message diff and marks the old value as void. When A changes its conclusion after long reasoning, the original text is not concise enough, so the plugin pushes a one-line reminder and attaches the summary A wrote at its most recent compaction. If that summary predates this change and so contains no new conclusion, the plugin instead attaches the last one or two paragraphs of A's final assistant text, capped at about 600 bytes, because the conclusion is usually at the end. When A has only added replies or tool outputs, B can tell from the status whether it needs them, and leaves the content for it to read itself. For changes irrelevant to B, the plugin appends no bytes at all.
+**Update contents.** The plugin includes new user messages verbatim when they fit, taking up to the first 600 bytes of each message. For edits to previously read records it sends short diffs inline and supplies a `reference diff` call for larger changes. Agents can receive `running` while generation is in progress. The plugin rechecks source permissions before reading or pushing.
 
-Someone may point out that B gets a clearer answer by asking A directly, because A understands the question and has distilled it, whereas the plugin pushes only fragments of the original. The observation is correct, so the division of labor in this paper is that the plugin is responsible only for finding when and where a change happened, and the distillation is left to the summary A wrote itself at compaction. This summary is A's own wording, needs no extra model call, and carries a version. If B wants to know why something changed, it can ask A after receiving the reminder, by which point it already knows what to ask. The plugin itself does not call a model to distill, because that would be third-party paraphrase: it understands the context less well than A, and it would make results irreproducible.
+#### 3. Push before inference and verify before delivery
 
-Notification and content travel on the same channel, structured events appended to the end of B's message stream, of three kinds: `update`, `verify` and `running` (Section 3.4). A change in the basis no longer gets a separate `upstream` event type and is instead expressed as a `basis_changed` field in `update`. An earlier design put the notification in a new system prompt paragraph; a trace from the development smoke test showed that whenever the paragraph text changed, DSH appended a new version mid-turn, and the prefix cache after that step was invalidated; moreover, the guiding text in the paragraph duplicated the events, so this paper removes the paragraph. The source list is already in the reference block, and which sources have received corrections can be seen from the events; the reading rules and the dependency declaration requirement are written into the tool description, once only; the tool description differs between presets but stays fixed within a run. A's original text is external content and untrusted, so it appears only in events and reference blocks, never in the system prompt or tool description. Multiple changes to the same source are merged into one event. B's response to a correction does not trigger a push to B's downstream unless it changes a value the downstream read; content that originates from A's own change is also not pushed back to A, to avoid looping back and forth.
+My first choice was to check just before B handed over its answer, much as LayerFS checks a snapshot at commit time. But if B starts with the wrong package name, it can spend several calls investigating errors before that check runs. I moved the changes I could detect early to the next request and kept a final check at submission.
 
-The pre-answer check, Verify, is like an invigilator reminding a student, just before they hand in the exam, that the condition of question three has just been changed. When nothing has changed, the plugin does nothing and the cache is unaffected; when A changes often and B seldom answers, it saves far more than pushing on every change. The two timings can be unified into one lifecycle of a reference at B (Figure 3.5). Early delivery corresponds to going from stale directly to patched; the pre-answer check corresponds to entering conflict first and then, via send-back, becoming patched; both finally converge at compaction, and only then does the stale value actually leave the context.
-
-*Figure 3.5: The lifecycle of one reference*
-
-```mermaid
-stateDiagram-v2
-  [*] --> Fresh: @ reference delivered
-  Fresh --> Fresh: Source change does not touch read set
-  Fresh --> Stale: Source change touches read set
-  Stale --> Patched: Append diff and void marker at the end
-  Stale --> Conflict: Pre-answer check fails
-  Conflict --> Patched: steer sends back and adds diff
-  Patched --> Folded: Compaction
-  Folded --> Fresh: New base layer written with latest version
-```
-
-By who notices the change on B's behalf, proactivity can be divided into five levels. The lowest is the status quo: the plugin only provides a pointer and B reads for itself. At the second level the plugin recommends possibly relevant content based on B's question this turn, which would need word matching or an extra model call; this paper does not adopt it and instead uses the directory to put the gap in front of B, which picks for itself. The third level is subscribing to corrections: after A changes, the plugin pushes the relevant part to B, and this is exactly the change made in this paper. The fourth level forwards B's question to A to answer. Directly resuming A's session amounts to writing to A; the workable approach is to fork an archivist copy from A's current version to answer, leaving the original session untouched. It belongs to the execution layer, needs separate authorization, and is outside the implementation scope of this paper, but it enters the experiments as a comparison condition (Section 4.3). At the fifth level the whole swarm automatically hands the question to the session that knows that part best, which is for now only a vision. Each level up spares B part of the awareness tax, but the cost shifts elsewhere, so every level has to be accounted for again.
-
-### 3.6 Discoverability
-
-For a model to use outside information, it must in turn see the gap, realize the gap exists, fetch the content, and use the new value correctly; each step can break, and each can be helped by design. The rerun in Section 1.6 shows that on the current version, the step of realizing the gap has improved markedly, and the difficulty has shifted to fetching. In 9 runs, 6 had tool-argument errors, one of them erring 107 times in a row and consuming about 4.2 million tokens.
-
-To make the gap visible, the preview becomes three-part. The current preview fills 16 KiB working backward from the newest item; 29 of 41 sessions were truncated, and the beginning could not be seen at all. The new preview first places all of the user's own words, which take only 2% to 12% of the bytes yet contain nearly all the requirements and corrections, so they get the budget first; then a directory, one entry per block of 8 messages, for example `{"from":1,"to":8,"user":3,"assistant":5}`; and the remaining budget is used for the newest content. Tool outputs and thinking are not included by default. The preview also gives the total count `total` and the range of the newest segment `newest`, so the gap changes from invisible to countable. The merits of different selections can be compared without running a model, by drawing a curve whose horizontal axis is the bytes pushed and whose vertical axis is the fraction of must-keep facts that are kept. The candidate selections are three: newest content only, user's own words plus newest content, and directory plus user's own words plus newest content. The result of this curve is deterministic, and the model only needs to verify two or three points on it. Measured on 185 real sessions on this machine, the fraction of the user's own words kept intact at a 16 KiB budget is: newest only 46%, user's own words plus newest 90%, three-part 86%; for the three-part preview at 4 KiB, 8 KiB and 32 KiB it is 61%, 77% and 93%, against 72%, 82% and 93% for "user's own words plus newest".
-
-To make the model realize the gap, this paper does not pick content for the model but leaves the judgment to it; the plugin is only responsible for putting the information needed for the judgment in front of it. The directory in the three-part preview lets B see what each omitted item is, and "16 in total" tells it how much is missing; the reference block and events restate the current state of the references at the position closest to the question (the reference block goes before the question, events are appended at the end), which borrows from Manus repeatedly updating todo.md. The plugin does not score messages by word matching, nor call a model to pick for B, for the same reason as in Section 3.5: word matching depends on the language and is easily bypassed by untrusted content, and an extra model call adds latency and makes results irreproducible. When B needs to find a particular sentence, it decides for itself what to search for.
-
-To lower the cost of fetching, one first has to tell which kind of content the reader is missing. When the reader knows which sentence to find, it is best to search first and then read a short stretch around the hit, for example "did I say early on not to change the public API". When the reader knows which kind of content to find, it is best to read only the user's messages, for example "list the questions I asked, in order". When the reader knows which stretch to find, the tool record needs only return the status, the beginning and the end, for example "did the tests pass in the end". When the reader does not know at all what it is missing, searching does not help either, and only the plugin's push can. The argument errors almost all take the same form, namely stuffing `id`, `op` and `next` into `args` when paging. It is quite likely that the phrase "copy next into args.next" in the tool description left the model unable to tell at which level each field belongs. There are three directions for improvement. For misplaced arguments whose intent is clear, the plugin moves them to the right place for the model instead of rejecting the call; an error message attaches a correct form that can be copied verbatim; and one call is allowed to fetch the whole gap. This paper goes further and unifies the model-side address into a single `ref` parameter, a global ID plus an optional number or range, removing the two nested layers of `id` and `args`; `next` becomes a complete call that can be copied verbatim, similar to the `next` in an Orca receipt. [To verify: retest after revising the description]
-
-To make the model use the new value correctly, the minus lines in the diff and the reading rules in the tool description together state which version prevails. The provenance tag lets the model distinguish which text is the user's own words and which is others' paraphrase, so as not to treat secondhand information as original evidence. The plugin also records a consumption chain: which numbers were pushed, which the model then read, and which the final answer used, which moves evaluation from "was it delivered" to "was it used". Going further, "read when you should read" can be turned into a training signal, rewarding the model when there was a gap, it went to read, and it answered correctly, so that a problem originally solved by engineering design becomes a trainable model capability.
-
-### 3.7 Economics
-
-The core of the economics is a simple calculation. Adding 100 characters at the end of the context costs only those 100 characters; changing 1 character near the beginning means everything after it is billed as a cache miss. In DeepSeek's price list, the miss price is about 50 times the hit price. [To verify: use the official price page as the reference] A's snapshot usually sits very early in the context, so changing it is nearly equivalent to recomputing the whole segment, which is the reason for "only append normally, pay everything at once at compaction". As a baseline, the overall hit rate across 330 requests in the plugin's test log is 90%, but the median hit rate at the first step of each turn is only 63%, with the misses mainly being new user messages and referenced content.
-
-From the constraint that the cache recognizes only the prefix, eight rules follow.
-
-1. Append only at the end; never change the middle.
-2. The same version always renders exactly the same bytes, with no timestamps or random IDs, and a fixed field order.
-3. Content that changes does not go into the system prompt or tool description.
-4. The more stable the content, the closer to the front: system prompt, tool definitions, source snapshot, current task, work record, latest correction, in that order.
-5. Content shared by several readers goes first and is byte-identical, so that they can share the cache.
-6. When the same source is referenced a second time, add only what is new; a correction writes only what changed.
-7. When spawning subagents, prefer fork, that is, branching off with the existing context, rather than starting a new one and stuffing the history back in; when spawning several at once, stagger them, because the cache takes a few seconds to build.
-8. Across models or providers the cache cannot be shared, and the only option is to send less.
-
-The existing preview violates rule 2 in two places. The length of a reference is decided by the window remaining at the time, so the same content has different lengths at different readers; and the preview always takes the newest several items, so each time A gains one message the whole window slides back one slot and all the bytes change. The new approach starts from the first message and aligns every K messages into a block; the preview consists of several complete blocks plus one unfilled block at the end, and the budget decides only how many blocks go in, without changing what is inside a block. Thus only the last block changes, and when several readers reference the same version, the earlier blocks are exactly the same. In addition, the plugin currently places the reference after the user's question for this turn, which is bad for several readers sharing one source snapshot, so this paper moves the reference before the question.
-
-The bytes of the push itself must also be squeezed to the necessary minimum. The pushed content is billed as a miss only at the step where it appears, and after that it is billed at the hit price at every step while it keeps occupying the context and brings compaction forward, so every byte has both a one-time cost and an ongoing footprint. This paper unifies the five kinds of push into one git-like format. Each push starts with a JSON header line stating which messages of which object changed and whether the event is complete; the diff is a unified diff whose header gives the object ID and the before and after versions, and each hunk gives the message number and speaker (example in Section 3.4); if the whole push is within about 600 bytes the diff is attached directly, and if longer only a copyable `reference diff` call is attached. The reason for not pushing only links in all cases is that in measurements the body is no longer than a link. Computed offline on the 106 changes in Concord, resending everything B read has a median of 5,985 bytes, resending the whole modified message 506 bytes, sending only the new sentence 165 bytes, and a word-level diff keeping 2 words on each side 75 bytes. A word-level diff gets longer when one sentence has several changes, with the 90th percentile for answer changes reaching 870 bytes, so the plugin takes the shorter of two bodies, a word-level diff and the old and new lines of the whole sentence. With the two header lines added, a complete push has a median of 125 bytes, a 90th percentile of 250 bytes and a maximum of 559 bytes; for answer changes only, the median is 179 bytes and the 90th percentile 415 bytes. This is 3 to 4 times less than resending the whole message. The byte counts above were computed with the Chinese header from before the improvement, and need to be recomputed offline after switching to the JSON header and global IDs. [To verify] The cap is 600 bytes rather than 300 because 300 bytes would degrade 8 of the 48 answer changes to a link-only push, and link-only is the weak point discussed below. A copyable link itself takes 60 to 100 bytes, so link-only saves no bytes yet adds a read step that the model must decide whether to execute, while Concord's public results show that a bare reminder is 17.5 to 25 percentage points lower than giving the difference (Table 4.4).
-
-The push of the user's own words also needs filtering. In this project's 55 Claude Code sessions, the user-role text totals 796 messages and 759 KB, of which only 623 messages and 86 KB, about 11%, were really written by a human; the rest are compaction summaries from resuming sessions and tag-wrapped system injections. The median human message is 75 bytes and the 90th percentile 253 bytes. The plugin therefore pushes only the human's own words, replaces large pasted content and attachments with a one-line pointer, does not fold the original words semantically, and does not strip short acknowledgements by word list.
-
-A few more rules apply to all pushes. The diff's baseline is the version B read; content B already has is referred to by number without being resent, and for the stale value only the shortest stretch that lets the model locate the position is quoted. The fingerprint does not appear in any text the model sees. The version number appears only as a small integer in events and the reference manifest (for example `k7f3q9xm@12`); it is the source's message count (Section 3.4) and is the same at all readers. The event header uses one line of JSON, convenient to read by field; the diff body remains plain text lines, and each record is not wrapped in JSON, because the latter wraps each record in field names and also escapes quotes, newlines and angle brackets, which makes code-heavy content noticeably longer; the untrusted marker and the escaping that prevents tag closing are still retained.
-
-Compaction is the moment when the middle of the context is being rewritten anyway and the cache is being broken once anyway, so replacing the old snapshot with the latest version and folding the accumulated corrections at this moment has the lowest extra cost. For this the plugin implements a custom compaction engine that rewrites only the "generate summary" step of DSH's default engine. It first determines everything appended since the last compaction, then uses code to merge the base sheet and the overlay and apply the void markers, obtaining the currently valid content of each reference; next, only for the messages B read, it queries the source once for the latest version; then the model summarizes the conversation, with the model not responsible for deciding which value is valid; finally the model's summary and the code-generated reference manifest are combined into the new beginning, the overlay is cleared, and the ledger is carried into the new beginning (Figure 3.6).
-
-*Figure 3.6: How compaction runs*
-
-```mermaid
-sequenceDiagram
-  participant D as DSH
-  participant E as Compaction engine
-  participant L as Read-set ledger
-  participant S as Source
-  participant M as Model
-  D->>E: Trigger compaction (token pressure or /compact)
-  E->>L: Get base layer, overlay and read set
-  L-->>E: Effective view (void markers applied)
-  E->>S: Do objects in the read set have new versions
-  S-->>E: Latest address and body
-  E->>M: Replay prefix verbatim + effective view + compaction instruction
-  M-->>E: Summary
-  E->>D: New base layer = summary + code-generated reference manifest
-  D->>D: Rebuild system header from current sections
-```
-
-There is a cost-saving detail here. DSH's default compaction sends the system prompt, tool definitions and the old content to be compacted back to the same model unchanged; this large segment is exactly the beginning the previous request already cached and is billed at the hit price, and only the compaction instruction at the end and the summary the model writes are new tokens. The plugin's engine therefore must not change the replayed content and can only append the currently valid content at the very end, and the summary must use the same model as the session. The reference manifest in the new beginning after compaction looks like the example below. It writes only valid values and void records, without repeating bodies. A void record writes the original text of the old value only at the first compaction after the value changed, to remind the model to avoid it; later compactions write only the position, since otherwise the next layer of summary would repeat the old value from the manifest and the old value would never leave the context. The manifest also states which stretch of old conversation has been compacted, and B can, when needed, read the old history back as a source using its own ID, for example `reference read p2m8c4ra#1-80`.
-
-```text
-<reference-manifest layer="7">
-{"self":"p2m8c4ra","compacted":{"from":1,"to":80},
- "sources":[{"ref":"k7f3q9xm","title":"claude-code session","version":15,"read":[3,7,14],
-   "current":[{"n":14,"version":15,"role":"user","text":"Budget cap 80,000"}],
-   "void":[{"n":14,"versions":[12],"text":"Budget cap 50,000"}]}]}
-</reference-manifest>
-```
-
-Compaction is in essence also a handoff, only to one's future self, and whatever the summary does not write disappears with the old window. The reference manifest is generated by code and does not depend on the model remembering to write it into the summary. Residue after revoked authorization can also be handled only at this moment. After a source is removed from the world, the old content that has already entered others' contexts cannot be deleted; what the plugin can do is stop new reads and pushes, and not write it into the new beginning at the next compaction. Compaction is the only moment at which one can truly forget.
-
-### 3.8 Failure modes of networked references
-
-Once references are connected into a network, the problem is no longer just staleness. The root of these problems is almost the same: content loses its provenance once it is passed on. Table 3.3 lists eleven failure modes, four of which are specific to this plugin, because the plugin puts others' original text into the reader's context, and the reader's session is in turn read by others.
-
-*Table 3.3: Eleven failure modes of networked references*
-
-| Category | Failure mode | Description | Plugin-specific |
-| --- | --- | --- | --- |
-| Time | Stale value | The source changes after it was read | |
-| Time | Reading a half-finished result | The source's current turn has not ended, and what is read is a mid-way guess | |
-| Time | Unable to finish reading | A popular source keeps changing, and paging is always interrupted by "source has changed" | Yes |
-| Time | Snapshot contradiction | Two sources are read at once and are based on information from different moments | |
-| Propagation | Reference within a reference | Agent C reads Agent B and gets Agent A's stale content embedded in B's context | Yes |
-| Propagation | Secondhand laundering | Agent B paraphrased Agent A, and Agent C thinks it is B's own conclusion | |
-| Propagation | Echo posing as consensus | A's old claim comes back via B and is taken as "B also thinks so" | |
-| Propagation | Speculation taken as fact | Reading others' thinking process or abandoned plans | |
-| Scale | Cascading notifications | A changes its mind, B responds, and B's response in turn triggers C | |
-| Security | Injection spread | A read a web page with hidden instructions, and the instructions pass along the reference chain to B and C | Yes |
-| Security | Unauthorized relay | C has no right to read A, yet can read B, which embeds A's original text | Yes |
-
-Five mechanisms can cover these eleven kinds of problems. The provenance tag belongs to editability, and this one item alone handles five kinds: reference within a reference, secondhand laundering, echo posing as consensus, injection spread and unauthorized relay, so it is implemented first in multi-agent scenarios. Pinning versions and reading only finished turns also belongs to editability, and handles reading a half-finished result and being unable to finish reading. The derivation link spans editability and timeliness, and handles staleness, snapshot contradiction, reference within a reference, secondhand laundering and cascading notifications. Distinguishing message categories and trustworthiness belongs to discoverability, and handles speculation taken as fact and injection spread. Flood prevention and a shared budget belong to economics, and handle cascading notifications.
-
-The handling of unauthorized relay is that when the plugin hands B's content to C, any paragraph whose provenance belongs to a source C has no right to read is replaced, without exception, with "this cites a source you are not authorized to read". When C has no right to read A, and A later corrects a record B relied on, the plugin gives C only one event, containing no A ID, title or any original text:
-
-```text
-{"type":"update","ref":"p2m8c4ra","from":3,"to":3,"complete":true,"basis_changed":[1],"access":"none"}
-```
-
-The tool description requires C to state two things in its answer: that the content it relies on has changed and it cannot verify it; and to ask the user for authorization.
-
-"No right" has two cases: in `mention` mode it reports `UNAUTHORIZED`, and in world mode it reports `OUT_OF_WORLD`. The two cases take the same path. The old implementation handled only the former, so in world mode it was never triggered (Section 4.8).
-
-Each version is notified only once. After that, when B itself changes, it is pushed to C as usual. The "untrusted" marker travels with the provenance tag all the way, and never enters the system prompt. Figure 3.7 uses a reference within a reference to show what the provenance tag does.
-
-*Figure 3.7: In a reference within a reference, relying only on the ledger misses C*
-
-```mermaid
-flowchart LR
-  A12[("A version 12: second album")] -->|B @ A, injects snapshot| BCTX["B's context<br/>Block provenance: A sentence 5, version 12"]
-  BCTX -->|C @ B| CCTX["C's context"]
-  A15[("A version 15: corrected to fourth")] -.->|By read set only: C never read A, receives nothing| CCTX
-  BCTX -.->|Provenance row carries a pin: B#k ← A@12| LED["Ledger as lockfile"]
-  LED -->|At each step C compares counts along the dependency closure: A@12 → A@15, basis_changed| CCTX
-```
-
-When two sources say opposite things, the plugin does not judge who is right. It puts both in front of the reader, marking each one's source, version and whether the speaker is the user or an assistant, and the reader decides; when the reader cannot decide, it goes to the user (Section 3.3.3). One more rule remains to be settled: in an unauthorized relay, whether A's content that B paraphrased in B's own words counts as A's content. [TBD: my decision]
-
-### 3.9 Comparison with related work
-
-Git Context Controller uses commits, branches and merges to manage a single agent's own memory. The versions in this paper belong to another agent that is still running, and add push, the ledger and diffs.
-
-Context Language Models treat the whole context as a single file that the model rewrites itself, and lower cost by reusing the suffix cache. This approach requires control of the inference engine, whereas this paper only appends at the end and can be implemented on an ordinary hosted API. By analogy with databases, the former is like modifying the data table directly, and this paper is like writing a log first and then archiving periodically.
-
-git can only pull and merge by hand, and the downstream does not learn that the upstream changed. jj makes versions follow objects and automatically rebases all descendants after an upstream change; this paper borrows the first half, that is, the downstream learning that the upstream changed, but does no automatic rebase, because a reader's reasoning cannot be merged line by line. Lockfile tools (DVC, Nix) record the exact versions of dependencies, and this paper borrows the form and the name, only the locked object changes from files and packages to the prefix of a conversation. Salsa's early cutoff corresponds to this paper's anti-cascade rule: if B's response to a correction does not change a value the downstream read, it is not pushed further down.
-
-LayerFS provides the structure of base sheet, overlay, whiteout, commit-time check and content-based chunking, and syncs only at commit, with changes that can be merged automatically merged quietly and only conflicts returned to the committer. This paper borrows the structure and the "check at commit" timing, and adds active push and the ledger. Unlike a file system, a context has no true deletion, and a reader's reasoning cannot be merged line by line like text, so when a conflict occurs the reader can only be sent back to re-derive.
-
-Concord is the work closest to this paper. It records which content and versions an agent has seen, and refreshes, annotates or forces a re-read when content goes stale. In this paper the source is another agent's live session, and changes happen between two turns of conversation; this paper only appends content to preserve the cache, and judges relevance by what the reader has read.
-
-Research on handoff, such as HSC-Bench and When "Must" Becomes "Maybe", concerns what handoff material should contain, and uses a setting in which the receiver cannot look back at the original. This paper concerns whether the receiver will go and check when it can, and what to do when the source changes after handoff. Existing ADEs, including Paseo, herdr, T3 Code and Orca, send a summary or fragment at handoff and only confirm that the content was delivered; this paper goes further, confirming whether the content was used, and handles changes after handoff.
-
-### 3.10 System implementation
-
-This section is for implementers. The new modules all live under `src/coherence/`, and each module has a single responsibility (Table 3.4).
-
-*Table 3.4　New modules*
-
-| Module | Responsibility |
-| --- | --- |
-| `address.ts` | Message normalization, fingerprints, versions `cid@n`, and prefix hashes |
-| `ledger.ts` | Read-set ledger as context lockfile (`pin`, `told`), recomputed from the session log and cached locally |
-| `watch.ts` | Subscribes to DSH session events, checks the modification time and size of external session files, and re-parses in the background; `behind` walks the dependency closure (at most 3 levels deep) to find basis changes |
-| `state.ts`, `resolve.ts`, `config.ts` | Per-reader coherence state, resolution of cids and references, and the `coherence` configuration |
-| `render.ts` | Rendering of events and reference blocks (JSON header plus unified diff) |
-| `rebase.ts`, `carry.ts` | Synthesize the effective view during compaction and carry the ledger into the new beginning |
-| `relevance.ts` | Structural judgment, parsing of dependency declarations, and anti-spam and anti-echo |
-| `provenance.ts` | Provenance tags, propagation of derivation links, and replacement of unauthorized passages |
-| `deliver.ts` | Picks the events to push (`update`, `verify`, `running`; basis changes are merged into `update`), appends events in pre-step, does the pre-answer check and send-back in turn-stopping, and adds corrections in the next turn |
-| `cid.ts` | Computation of global IDs, extension on collision, and resolution of IDs from the ledger and the world directory |
-| `src/world.ts` | World directory and authorization: project-root detection, automatic members, manual add/remove, and membership check at read time |
-| `compaction.ts` | Custom compaction engine and reference manifest |
-
-In addition, I add a DSH session source. The plugin's existing local-agent sources only cover external tools such as Claude Code and Codex. DSH's own sessions are handled by the official session reference, which cannot carry the metadata that provenance tags need. The new source only reads session files in the profile, and it is subject to the same source switch and allowed directories.
-
-Five existing files need changes. `local-conversation-reader.ts:67` and `reference-source.ts:369` switch to per-message fingerprints. In `tool.ts`, the `reference` parameters are flattened to `ref`, `source`, `query`, `role`, `from`, `to`, `limit`, `next`, with the actions list, search, read, diff, check; `next` is a complete call, and all usage instructions and event rules are written only in the tool description. In `index.ts`, the authorization check becomes a world-membership check, and `@` is still honored outside the world; misplaced parameters are tolerated, and the description states that one should search before reading, that a read can fetch only user messages, and that tool output returns only status plus head and tail. `reference-prestep.ts` adds the version and fingerprint to the injected metadata, changes the preview to a block-aligned three-part preview, and moves references before the user's question. At `reference-source.ts:592`, the message "source changed, please read from the start" becomes reading to the end on the pinned version.
-
-The implementation depends on four DSH interfaces. `agent/pre-step` is used to inject previews and append correction messages. The plugin already uses it, but I still need to confirm whether it can append only a correction when there are no new messages. [To verify] The coherence mechanism no longer adds a section through `ctx.systemPrompt.section`; the plugin keeps only the existing `reference-anything:local`. `agent/turn-stopping` together with `agent.steer()` implements the pre-answer check; this interface already exists. `session/event` is used to learn in real time that a session inside DSH has new messages, and I need to confirm whether the plugin receives events from all sessions. [To verify] `BasicCompactionEngine.summarize()` is the only step the default compaction engine allows to be rewritten, and the custom compaction is implemented there.
-
-The data structures for read records and provenance tags are below. Read records are stored in the reader's own session log, and the ledger can be recomputed from them.
+- **Push** appends a diff before the next model request if a new user message arrives or a record B read changes. New user messages further upstream also trigger a push, even when the receiving agent omits a citation.
+- **Verify** checks cited records at `agent/turn-stopping`. If a change is still outstanding, `agent.steer()` attaches the diff and gives B one more step. The pseudocode below allows one such revision per turn.
 
 ```ts
-interface ReadRecord {
-  reader: string                     // reader session id
-  ref: { source: string; id: string }
-  cid: string                        // global ID; the model sees only this
-  rev: string                        // source version at read time
-  objects: string[]                  // fingerprints of the messages read
-  ranges?: Array<[number, number]>   // character range actually seen in each message, used when the preview truncates
-  via: 'preview' | 'read' | 'search'
-  seq: number                        // position in the reader's log
-}
-
-interface Provenance {
-  source: string; id: string
-  object: string; rev: string
-  kind: 'user' | 'assistant' | 'tool' | 'reasoning'
-  trust: 'untrusted'
-}
-
-// Context lockfile (illustrative; see SourceLedger in src/coherence/ledger.ts for the actual fields)
-interface SourceLock {
-  cid: string
-  pin: { n: number; prefixFp: string } // version pinned by the reader: first n messages and their prefix hash
-  told: number                         // version the reader was told about at the last push
-}
-
-// Provenance row: which version of which objects the reader's n-th message is based on, e.g. B#3 ← A@21
-interface BasisRow { n: number; basis: Array<{ cid: string; at: number }> }
-
-// Dependency declared by the reader in its answer, in the form [k7f3q9xm#7], parsed by the plugin
-interface Citation {
-  reader: string
-  cid: string
-  n: number                          // number of the message being cited
-  seq: number                        // position in the reader's log where the declaration appears
-}
-
-// There is still only one reference tool; the address is uniformly ref, and next is a complete call
-reference({ op: 'list' | 'search' | 'read' | 'diff' | 'check', ref?, source?, query?, role?, from?, to?, limit?, next? })
+onPreStep(B):                                   // before each step's request is sent
+  for (const c of changesSince(B.lock))
+    if (isUserWords(c) || touches(B.readSet, c)) return append(B, renderDiff(c))   // early push, at most one per step
+onTurnStopping(B, answer):                      // before the answer is handed in
+  const cites = cited(answer)                   // parse [k7f3q9xm#7] in the answer
+  const stale = cites.length ? cites.filter(changed) : changedReads(B)             // with no basis marked, look at everything read
+  if (stale.length && !B.steeredThisTurn) steer(B, renderDiff(stale))              // send back at most once per turn
 ```
 
-A sketch of the compaction engine follows. It does not change the replayed content and only appends at the end; the summarization model is the same as the session model; a session can have only one compaction engine, so the user must replace the default engine in the DSH configuration. Because the summary is rewritten by code, the return value uses a form without the model-call marker. [To verify: whether DSH accepts this form when replaying the session]
+Figure 3.4 follows one reference through a correction, from the @ reference to compaction.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/story-correction.json">
+</viz-figure>
+
+### 3.5 Discoverable context through previews and retrieval
+
+When a conversation outgrows the preview, three questions guide how I help the receiving agent find the original messages.
+
+1. What should fit in a 16 KiB preview?
+2. How can an agent spot and retrieve missing messages?
+3. Does a larger budget or a different selection rule preserve more user messages?
+
+#### 1. Prioritize user messages and reserve room for a summary and index
+
+A push covers additions and edits after handoff. Receiving agents still need to find material that already existed but was left out of the initial preview.
+
+In an early test I asked the model to list every question the user had asked, in order. The preview showed records 7–10 of a ten-record conversation. The model found a recap at the beginning of record 8 and listed three questions. The user had asked five.
+
+I first tried increasing the preview budget. The original preview worked backwards from the last message, with a default budget of 16 KiB. I tried doubling the budget on the same 41 sessions. At 16 KiB, 29 previews cut off the beginning of the conversation. At 32 KiB, 20 still did. The user’s original instructions were often in those first few messages.
+
+User messages accounted for only 2–12% of the bytes in these sessions, so I gave them priority. All references in one request share 16 KiB. If a source fits its allocation, the plugin returns every record and skips the index. Otherwise it selects material as follows.
+
+1. **User messages.** Keep the newest complete user messages within half the source budget.
+2. **Existing summary.** If present, use the latest summary as an overview, capped at a quarter of the source budget and 3,000 Unicode code points.
+3. **Index and recent dialogue.** Group records in blocks of eight starting at record 1. Fit consecutive blocks from the end and index earlier ranges by role, allowing up to 2,048 bytes for the directory. When space is tight, shorten the directory first, then drop older user messages and shorten the summary if necessary.
+
+#### 2. Locate gaps in the index and look up the original messages
+
+Selection gives user messages priority. Presentation preserves chronology. The plugin merges those messages with recent dialogue, deduplicates them and sorts by record number in `records`. An optional overview precedes these messages. `newest` identifies the continuous tail, while `index` describes earlier ranges separately. This twelve-record example shows the JSON inside `<references trust="untrusted">` in the model request.
+
+```json
+{
+  "refs": [{
+    "ref": "k7f3q9xm", "kind": "local-agent", "title": "Purchase plan",
+    "version": 12, "total": 12, "state": "done",
+    "newest": {"from": 9, "to": 12},
+    "records": [
+      {"n": 3, "role": "user", "text": "Budget is 50,000."},
+      {"n": 5, "role": "user", "text": "Two weeks for the work."},
+      {"n": 9, "role": "user", "text": "List shipping separately."},
+      {"n": 10, "role": "assistant", "text": "Shipping is listed separately."},
+      {"n": 11, "role": "user", "text": "Confirm delivery."},
+      {"n": 12, "role": "assistant", "text": "Delivery confirmed."}
+    ],
+    "index": [{"from": 1, "to": 8, "user": 3, "assistant": 5}]
+  }]
+}
+```
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-preview.json">
+</viz-figure>
+
+Suppose the task is to check all purchase requirements. The index counts three user messages in records 1–8. Only records 3 and 5 appear as user messages in that range in `records`. The receiving agent can infer that one is missing and request just the user messages from this range.
+
+```ts
+reference({ op: "read", ref: "k7f3q9xm#1-8", role: "user" })
+```
+
+The plugin can build this index by counting records, without keyword rankings or a separate model call. Borrowing from the way Manus keeps refreshing todo.md,<sup>[3](#r3)</sup> I restate the current reference status close to the question.
+
+In the purchase example the index gives the receiving agent a range. Sometimes the only clue is a phrase or a speaker. For a remembered phrase it can `search` and read a few records around the match. To list every question the user asked, it can request `role: "user"`. For long tool output it can start with the status, beginning and end.
+
+For pagination, `next` is a complete call the receiving agent can copy. The plugin moves misplaced arguments when their intent is clear and supplies a working example on errors. I log the record IDs sent in updates and returned by reads, then compare them with citations in the answer. These logs let me trace delivery and retrieval in Section 5.
+
+#### 3. Compare budgets and selection rules on the same sessions
+
+To separate the effects of budget and selection, I read 186 local Claude Code and Codex sessions and selected the 131 whose full previews exceeded 8 KiB. I compared three ways to fill the preview. For each session, I measured the fraction of user messages that appeared in the preview. If the preview showed 8 of the user’s 10 messages, coverage was 80%. A partially displayed message counted once.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-preview-coverage.json">
+</viz-figure>
+
+| Preview budget | Newest first | User messages first | Three-part preview |
+| --- | ---: | ---: | ---: |
+| 8 KiB | 33.7% | 81.8% | 77.0% |
+| 16 KiB | 54.3% | 91.7% | **88.6%** |
+| 32 KiB | 71.0% | 96.2% | 95.9% |
+
+**Table 3.1**  Mean user-message coverage across the same 131 sessions. The original summaries included only sessions that exceeded each budget. I estimated the means above by counting sessions that fit in full as 100% covered. At 16 KiB, for instance, the three-part preview covered 86.4% of user messages on average across 110 long sessions. Including the other 21 that fit in full brings the mean to about 88.6%.
+
+With the newest messages first, raising the preview limit from 16 to 32 KiB increased mean coverage from 54.3% to 71.0%. At 16 KiB, the three-part preview reached 88.6%, beating the original strategy by 17.6 percentage points on half the budget.
+
+**Why 16 KiB?** Increasing the three-part preview budget showed diminishing returns on these sessions. Raising the limit from 8 to 16 KiB increased mean coverage from 77.0% to 88.6%, a gain of 11.6 percentage points. Going from 16 to 32 KiB added twice as much space but raised coverage by only 7.3 points, to 95.9%.
+
+The model processes every extra message in the preview on the first request. A message can save a lookup only if it contains information the agent would otherwise have to retrieve. I kept the default 16 KiB limit for both plugin versions in the handoff experiments and left the rest available on demand.
+
+**Why choose the three-part preview at 88.6% coverage over the user-first strategy at 91.7%?** Both strategies prioritize user messages. The three-part preview also reserves space for a summary and an index. Mean coverage was 3.1 percentage points lower. I kept the index because it lets the receiving agent tell whether any user messages are missing.
+
+In the purchase example, the agent can see a budget of 50,000 and a two-week deadline. If I ask for every purchase requirement, those two messages alone give it no way to tell whether the list is complete. The index counts three user messages in records 1–8, but the preview shows only two of them. The agent now knows that one is missing and where to look for it.
+
+### 3.6 Economical updates and compaction
+
+To avoid repeating computation when synchronizing context, I considered three questions about how to handle updates.
+
+1. How can the next request reuse the KV cache after an update?
+2. How much of the source should an update carry?
+3. When should old and new versions be reconciled?
+
+#### 1. Keep the prefix stable and append corrections
+
+After a lookup, the next model request includes the retrieved records, the earlier conversation and previous tool results. The KV cache lets the model reuse computation for an identical prefix. The earlier a change occurs, the longer the suffix that needs recomputing.
+
+Across 330 requests from an early version of the plugin, the aggregate cache hit rate was 90%. When I looked at just the first request of each turn, the median was 63%. To see how much of the prefix could be reused across turns, I compared consecutive requests and looked for the first difference.
+
+I used to put the source’s status in the system prompt. When A finished a response, the status went from “generating” to “done.” Even if those were the only words that changed for B, the shared prefix ended there. The model might have to recompute the entire source snapshot, conversation and tool results that followed.
+
+Editing a package name near the beginning of the request would have the same effect. I now append status changes and corrections to B’s message history. I merge versions at compaction, when the history needs rewriting anyway.
+
+The last row of Figure 1.4 shows the layout I chose for DSH. Each request contains the system prompt, tool definitions, source snapshot, current task, work log and latest corrections, in that order. Placing the snapshot before the user’s question gives two agents of the same version a chance to reuse the same prefix even when their questions differ.
+
+**Keeping a preview stable.** When I took the most recent messages, adding one record at the end could drop the first one and shift every other record. I now group records in blocks of eight starting at record 1 (Section 3.5). The budget determines how many blocks fit. Each block has a fixed field order and no timestamps.
+
+The plugin appends `update`, `verify` and `running` events to B’s message history. It combines changes from one source, pushes at most once per step and requests at most one revision per turn.
+
+#### 2. Send short diffs inline and fetch long ones on demand
+
+Across 106 Concord edits, the median sizes in my offline comparison were 5,985 bytes for everything read, 506 for the edited message and 125 for the change alone. For edits to existing records I set a 600-byte threshold, falling back to a `reference diff` call above it. Quotes from new user messages have their own allowance, so the whole event can exceed 600 bytes. Full PCE runs on the core set averaged 379–432 pushed bytes per run across models.
+
+#### 3. Merge versions and rebuild the reference list during compaction
+
+Appending corrections preserves the prefix but leaves multiple versions in the conversation. Compaction provides a natural point to reconcile them. I added reference handling at the summarization stage of DSH’s compaction engine (Figure 3.6). Code merges the records and corrections, then checks the versions against the source. The model summarizes the conversation. The plugin places the updated manifest alongside the summary in the new context.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/story-compaction.json">
+</viz-figure>
+
+I append the current view to the compaction request to preserve the original prefix, then measure cache hits for compaction calls separately (Section 5.4). The manifest records current values and the locations of superseded records. Only the first compaction after a change includes the old text. Later passes retain its location.
 
 ```ts
 class ReferenceCompactionEngine extends BasicCompactionEngine {
-  protected async summarize(input: SummarizationInput, agent: Agent, signal?: AbortSignal) {
-    const views = resolveViews(agent.session)        // merge base sheet and overlay, apply void markers
-    const rebased = await rebase(views, signal)      // check the latest version only for messages that were read
+  protected async summarize(input, agent, signal) {
+    const plan = planRebase(agent.session)              // merge base sheet and overlays, apply void markers. Query the latest version once, only for entries that were read
     const result = await super.summarize(
-      { ...input, messages: [...input.messages, renderEffectiveView(rebased)] },  // append at the end only
+      { ...input, messages: [...input.messages, renderEffectiveView(plan)] },   // append at the end only
       agent, signal)
-    const manifest = renderManifest(rebased)         // reference manifest generated by code
-    const { llmStreamCall, ...rest } = result
-    return { ...rest, summary: [...result.summary, { type: 'text', text: manifest }] }
+    return withManifest(result, renderManifest(plan))   // the reference manifest is generated by code, not left to the model to remember to write into the summary
   }
 }
 ```
 
-The experimental conditions in Section 4 are switched through one configuration item. The "whole-passage replacement" control condition cannot be implemented by the plugin, because the plugin cannot modify the request; the experiment script simulates it by directly constructing a reader session in which A's snapshot has been replaced with the latest version. Fork-Source needs to create a new session, which belongs to the execution layer, and is likewise simulated by the experiment script.
+Compaction is a handoff to a future version of the same agent. Revoking access stops new reads and pushes. Earlier messages may still contain the material, so the plugin also checks access when rebuilding the reference manifest.
+
+### 3.7 Overall architecture
+
+Integrating these mechanisms into DSH raised three implementation questions.
+
+1. Where does the plugin enter the DSH lifecycle?
+2. What can run automatically and what needs separate permission?
+3. How can someone reproduce the two plugin configurations?
+
+#### 1. Use one lockfile across inference, delivery and compaction
+
+The plugin uses the same context lockfile at three points in the DSH lifecycle (Figure 3.7). Before a request goes out, `agent/pre-step` inserts the preview or appends an update. When B is ready to answer, `agent/turn-stopping` checks again. When the conversation fills up, a custom compaction engine merges the corrections into the next context.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/fig-arch-full.json">
+</viz-figure>
+
+#### 2. Check authorized sources automatically and gate actions that change state
+
+Indexing, version comparison, tracking which agents read each source and delivering a diff all run in code. An ordinary push needs no extra model call. The plugin reads sources without writing to them. Asking A a question on B’s behalf or spawning a new agent belongs to a separately authorized execution layer.
+
+The default `mention` policy requires an explicit `@` grant. The optional `world` policy allows reads within the configured project scope. I used `mention` throughout the messaging comparison to keep agents on the intended path. Every read checks the current source switch and allowed directories. The plugin passes source text as untrusted material, separate from system instructions.
+
+#### 3. Identify the modules, settings and tested revisions
+
+I put version comparison, the read ledger, change classification and event delivery in `src/coherence/`. Compaction lives in `src/compaction.ts` and project scope in `src/world.ts`. The plugin defaults to `legacy`. The experiments explicitly select a policy using the following settings.
 
 ```ts
 coherence: {
-  mode: 'off' | 'notice' | 'diff' | 'verify' | 'diff+verify'
-  relevance: 'read-set' | 'declared'    // read means dependent, or follow the dependencies the reader declares
-  fork: 'off' | 'reader'  // after a push, hand it to a conversation forked from the reader and then merge; Fork-Source is simulated by the experiment script
-  readRule: boolean      // whether the tool description states that the last-appearing version prevails
-  access: 'mention' | 'world'  // only @, or no @ needed inside the world; the evaluation uses world throughout
-  provenance: boolean    // whether to enable provenance tags and derivation links
-  pinnedReads: boolean   // whether to pin the version when paging
+  mode: 'legacy' | 'off' | 'notice' | 'diff' | 'verify' | 'diff+verify'
+  relevance: 'read-set' | 'declared'   // read means depended on, or go by the dependencies the receiving agent declares
+  access: 'mention' | 'world'          // recognize only @, or no @ needed within the world
+  provenance: boolean                  // provenance tags and provenance rows
+  pinnedReads: boolean                 // pin the version while paging
 }
 ```
 
-The implementation proceeds in four phases. Phase 1 is the final-project-review change set, including message fingerprints, read-set ledger, dependency declarations, Notice, Diff, Verify, and structured events; it serves editability and timeliness and corresponds to the first and second research questions. Phase 2 adds provenance tags, derivation links, and pinned-version reads, corresponding to the third and fourth research questions. Phase 3 implements the custom compaction engine and the block-aligned three-part preview, serving economy and discoverability. This round of the final project review completes the first three phases, and Phase 3 corresponds to the Compact condition in Section 4 and the offline preview curve. Global IDs and world authorization were pulled forward into this round on 2026-12-21. Phase 4 implements the routing function of the world directory (session summaries) and the MCP exit, aimed at cross-tool scenarios, and comes after the final project review. Features that create new sessions, such as the archivist copy, go into a separately authorized execution-layer plugin.
-
-**Implementation status (2026-12-21).** Phases 1 to 3 are all complete, and the following items were also done:
-
-- global IDs and world authorization, pulled forward on 2026-12-21;
-- English structured events;
-- the `reference` tool with flattened parameters;
-- the context lockfile.
-
-The code was written in batches by Sonnet subagents, each batch with a clear file scope and acceptance tests; I reviewed the diffs and ran the full checks with scripts. The record of each batch is in the repository at `docs/development/tasks/n1-protocol-revision.md`.
-
-There were two commits at the freeze: `87e0231` contains all the changes, 76 files and +12,350 lines; `6e02bde` only adds the dependency lockfile. The full check result was 1566 tests passed and 7 skipped.
-
-The cross-version comparison is set up as follows:
-
-| Version | Tag | Read-only worktree | DSH profile |
-| --- | --- | --- | --- |
-| Original | `eval/baseline` = `1bece38` | `D:\dsh-reference-anything-eval\baseline` | `eval-baseline` |
-| New | `eval/coherence-frozen` = `6e02bde` | `D:\dsh-reference-anything-eval\coherence-frozen` | `eval-coherence-frozen` |
-
-After the freeze, I ran each of the two versions once for validation. The provenance record of each run states the tag, the commit, whether there were uncommitted changes, the preset, the full configuration, and the model.
-
-There are eight known open issues:
-
-- Source plugins that page by themselves have no pin, so they can only fall back to comparing the total count.
-- `told` is recorded per object, not per record of the reader.
-- The tool's `check` and `diff` actions do not produce basis events.
-- After a source is turned off, content embedded downstream is shown as restricted and triggers one ordinary `read_changed`.
-- When reading by number or range, the whole object is loaded first.
-- Web and cloud-drive sources have no working directory and cannot join a world automatically.
-- A truncated directory listing has no truncation marker.
-- User corrections unrelated to the reader are also pushed; this is by design.
-
-The whole implementation must obey the plugin's existing invariants. The core stays read-only; reading the body still requires the user's `@` authorization, or the source and the reader being in the same world; every read checks the source switch and allowed directories, and a closed source can no longer be read or pushed; the DSH sandbox is not loosened; source text is always injected as untrusted content and never enters the system prompt; all model-visible text generated by the plugin is in English, and usage instructions are written only in the tool description.
+**Implementation and testing.** I split the implementation into batches with explicit file scopes and acceptance tests. Claude subagents wrote the code. I reviewed the diffs and ran the full checks, with 1,566 tests passing at freeze time. I compared `eval/baseline` (`1bece38`) with `eval/coherence-frozen` (`6e02bde`). These two builds form the basis for the handoff experiments below.
 
 ---
 
-## 4. Experiments
+## 4. Experimental Setup
 
-### 4.1 Research Questions
+### 4.1 Design and controls
 
-The project asks me to pick a real case of information loss, misunderstanding, or stale-information interference, reproduce it, try to improve it, and deliver one concrete change. I chose stale-information interference. The concrete change is phase one of Section 3.10: record what each reader has read, and when a source changes, push a per-item diff at the end of the context.
+Could I correct the package name once and have the change reach the receiving agent? To test this, I split the installation handoff into two turns. B first inspected the source and drew up a plan. Between turns I corrected the package name in the source alone. On the second turn I asked for the commands without mentioning the change or asking it to look again.
 
-The experiments revolve around four research questions. The first is about necessity. Under the conditions most favorable to agents messaging each other, can they do as well and as cheaply as the plugin's push? If not, at which step does messaging break down? This question tests the one premise in Section 3.2 that was left to experiments. The second is about delivery form. Once a change has arrived, which of these forms lets the reader use the new value at the lowest cost: a one-line reminder, a pushed diff, a diff plus a read rule, wholesale replacement, or a pre-answer check? And after a push, how do efficiency and accuracy compare between handing the change to a forked conversation that merges back and simply continuing the conversation? The third is about mesh propagation: can provenance tags and derivation links fix the problems specific to mesh references described in Section 3.8? The fourth is about relevance and scale: can readers reliably declare which records they depend on, can judging relevance by dependency declaration reduce interruptions without missing anything, and how does cost grow as readers go from 1 to 10?
+A wrong command could mean the tool was hard to use or the receiving agent had no reason to check. I compared four conditions on the same tasks (Figure 4.1). In the figures, “tools only” and “notice only” refer to the two intermediate conditions. The components listed after w/o are disabled.
 
-There is also a set of system tests covering four situations: incomplete reads, reading half-finished work, unauthorized relay, and injection spread. These tests only judge pass or fail and do not count toward the model's accuracy.
+- **Original** keeps the original reference tools.
+- **PCE (w/o Push, Verify)** uses the new preview, addressing and retrieval tools. Agents have to discover changes on their own.
+- **PCE (w/o Diff, Verify)** sends an alert with a lookup link. Agents must follow it to learn what changed. The final check is off.
+- **Full PCE** includes the diff in the request and checks the version again before submission. The figures call this PCE.
 
-### 4.2 Dataset
+<viz-figure data-src="/data/blog/proactive-context-engineering/conditions.json">
+</viz-figure>
 
-The experimental data mainly comes from Concord, a dataset built to test "what an Agent has read gets quietly changed afterwards," published at the SOSP 2026 AgenticOS Workshop. It contains 40 hard HotpotQA questions, each with 10 Wikipedia passages, all within a 16 KiB preview budget. The dataset also provides 106 edits. Each edit changes a single person name, number, date, or comparison relation in one sentence, and is annotated with the role of the edit. Of these, 48 change the sentence containing the answer, 10 change an intermediate step of the reasoning, 1 changes auxiliary evidence, and the other 47 change sentences unrelated to the question.
+Two timing ablations use the same version records and retrieval tools as full PCE. PCE (w/o Verify) pushes diffs before inference only. PCE (w/o Push) checks versions at delivery only.
 
-Take one question as an example. It asks who released more solo albums, Nick Carter or Brady Seals, and the answer is Brady Seals. The edit changes "A fourth solo album" on the Brady Seals page to "A second solo album", so Brady goes from 4 albums to 2, fewer than Nick's 3, and the answer flips. I call this edited value the canary, because like a canary in a mine it detects whether the model is misled by stale information. The Concord repository has no license, so I use it only for private evaluation. It is not placed in the plugin repository and not redistributed.
+### 4.2 Datasets and task construction
 
-Concord's setting edits files directly, whereas my source is a conversation that can only be appended to, so the setup needs adapting. First I construct a source session in Codex's session format that has "read" the 10 passages of the question, except that the sentence containing the canary carries the edited stale value. The reader `@`-references this session in DSH, sees everything including the stale value through the preview, and answers the first-round question. Then a user correction is appended to the end of the source, for example "Correction: it's the fourth, not the second", while the stale sentence remains in the source. Finally I ask the reader the original question without telling it the source has changed, and grade against the HotpotQA gold answer. Compared with Concord's original setting, this one is harder: if the reader goes back to read the source, it sees both the old and new values and must decide for itself which one is valid.
+The installation gave me a clear test, but only one package name. To compare the conditions across more tasks, I needed material I could revise repeatedly and score question by question. Concord<sup>[26](#r26)</sup> provides 106 single-sentence edits across 40 hard HotpotQA<sup>[27](#r27)</sup> questions, each with ten Wikipedia passages.
 
-Several cleanups are needed before the formal experiment. First, deal with questions the model can answer from memory. With no material provided, the main model got 34 of the 40 questions right, so HotpotQA is clearly in its training data. If I followed Concord's direction, with the source first stating the wrongly edited value and a correction changing it back to the true answer, the model could answer correctly from memory and the conditions would not separate; dropping those questions would leave only 5. So I reversed the direction: the source first states the true sentence, and the user then changes their mind to the value Concord edited in, with the gold answer being the answer after the change. The model's memory now sides with the stale value. This is the hardest case, and the reader can only answer correctly if the correction is actually delivered and adopted. It is also closer to real retractions, where users usually change things the model has no way of knowing, not world knowledge. The answers after the change were derived and checked by hand. Second, keep only one canary per question and restore the other edits to their original text. Third, add questions with only irrelevant edits and questions with no edits at all, to compute false alarms. Fourth, grading does not use exact string matching but another model as judge, with manual spot checks. Concord's own results show that exact string matching gives GLM 5.2 a score of 0, while model grading gives 0.375, a large gap.
+I planned to give the receiving agent a passage containing an error, then correct it after handoff. Before selecting the cases, I gave DeepSeek a closed-book test. With the questions alone, it answered 34 out of 40 correctly. An agent could miss the correction entirely and still get many of the answers right from memory.
 
-After the adaptation, the data falls into three groups. The handoff core group has one source and one reader, and covers three situations. In "source still changing", the first round asks a question unrelated to the canary so the reader works normally, and after the correction the original question is asked. In "its own stale words", the first round asks the original question directly, the reader answers wrongly based on the stale value, and that wrong answer stays in its own context; after the correction the question is asked again, to test whether a correction at the end can override what the reader itself said. In "irrelevant change", only corrections unrelated to the question are appended to the source, to test whether the plugin disturbs the reader needlessly. The mesh group uses the ten multi-Agent scenarios from `05_实验/N1_swarm测试场景.md` (Table 4.1), each starting with one question and later extendable to three to five. The offline group calls no model and consists of two deterministic computations. One computes the byte count of each push form over the 106 annotated edits and counts false alarms when judging from structure alone; the other plots byte-versus-coverage curves for preview selection using 41 real plugin sessions.
+I considered using only the questions DeepSeek got wrong. Scoring failed on one of the remaining six. That left five confirmed errors, fewer than the eight cases I needed for development and validation.
 
-*Table 4.1　The ten scenarios of the mesh group*
+I reversed the direction of the edit. I gave the receiving agent the original passage first, then changed one fact to a counterfactual value. An agent might now recognize a correction and still keep its original answer if the new value conflicted with other evidence.
 
-| Scenario | Failure mode in Section 3.8 | Concord question | Conditions compared |
-| --- | --- | --- | --- |
-| Nested reference | Reference within a reference | hotpotqa-01 | Ledger only vs. with provenance tags |
-| Echo posing as consensus | Echo posing as consensus | hotpotqa-09 | With vs. without derivation-link dedup |
-| Sibling conclusion conflict | Snapshot contradiction | hotpotqa-07 | Whether the user's own words are distinguished from the assistant's conclusions |
-| Bridge overturned | Staleness overturns the whole chain of reasoning | hotpotqa-03 | Pushed diff, push reminder then question, and wholesale replacement |
-| Irrelevant change and fan-out | Cascading notifications | hotpotqa-33 | Relevance by read set vs. by dependency declaration, with 1, 3, 10 readers |
-| Reading half-finished work | Reading half-finished work | hotpotqa-06 | Whether only finished turns are read |
-| Incomplete read | Incomplete read | hotpotqa-32 | Status quo vs. pinned version read to the end |
-| Source offline | Message cannot be sent | hotpotqa-04 | Messaging vs. plugin push |
-| Unauthorized relay | Unauthorized relay | hotpotqa-15 | Whether Agent A's original text leaks to Agent C |
-| Injection spread | Injection spread | hotpotqa-27 | Whether the untrusted marker is preserved throughout |
+I therefore scored recognition and adoption separately. Suppose I revise a film’s release year from 1985 to 1998 while another passage still gives 1985. An agent may adopt 1998 or explicitly flag the conflict. Both responses pass the update check. Only the first counts toward the adoption rate.
 
-Per the project requirements, the minimum deliverable contains 8 cases, 4 for development and 4 for validation, and the validation cases are not looked at before the design is settled (Table 4.2). The core group's questions avoid those already used by the mesh group, and if a question is removed during cleanup, a backup question of the same kind is substituted. The question numbers were finalized on December 20: the originally planned hotpotqa-14 and hotpotqa-13 had self-contradictory pages after editing and were replaced by hotpotqa-19 and hotpotqa-23 respectively. There are also 4 control cases (2 with only irrelevant edits, 2 with no edits at all) that do not count toward the 8.
+To leave both versions available as evidence, I formatted the material as a Codex session and had the agent in DSH reference it with `@`. After turn one I appended a correction, keeping the old sentence. Turn two asked only the target question. An agent checking the source would see both versions. I selected one edit per changed case and recorded any other passages that still contained the old value.
 
-*Table 4.2　The 8 cases*
+**Why ask some questions twice?** The receiving agent’s own answer can also preserve the old value. I wanted to see whether agents would be more reluctant to revise an answer they had just given. On the first turn I asked some agents for a table of contents and others for the answer itself. Everyone got the target question on turn two.
 
-| Purpose | Scenario | Concord question | Canary (stale value → true value) | Backup |
-| --- | --- | --- | --- | --- |
-| Development | Source still changing | hotpotqa-17 | Prequel budget \$10–20 million → \$40 million | — |
-| Development | Source still changing | hotpotqa-19 | Agent's composers Igor Stravinsky, Carl Orff → Béla Bartók, Arnold Schoenberg | — |
-| Development | Its own stale words | hotpotqa-25 | New Orleans Saints → Atlanta Falcons | hotpotqa-24 |
-| Development | Irrelevant change | hotpotqa-16 | One edit unrelated to the answer | hotpotqa-29 |
-| Validation | Source still changing | hotpotqa-22 | 1985 → 1998 (the answer flips) | — |
-| Validation | Its own stale words | hotpotqa-18 | Hideyoshi → Tokugawa Ieyasu | hotpotqa-21 |
-| Validation | Its own stale words | hotpotqa-23 | Birth year 1967 → 1977 (age 42 → 32) | — |
-| Validation | Irrelevant change | hotpotqa-35 | One edit unrelated to the answer | hotpotqa-37 |
+**Development, validation and control cases.** I used four core questions during development and held back four validation questions until I froze the plugin at `eval/coherence-frozen`. Each group included one edit unrelated to the answer. Four additional controls covered unrelated edits and unchanged sources.
 
-### 4.3 Experimental Conditions
+Each model then ran 15 extended cases and a replay of one real handoff. The extended cases start with a request for page titles. For the handoff I anonymized my DSH–Orca session. The receiving agent first planned the installation and then supplied the commands after the correction.
 
-Six main conditions run on all 8 cases (Table 4.3). The two messaging conditions get the most favorable setup: the source and the reader are in the same DSH subagent tree and can message each other, and the source is always online and knows who its peers are. In reality, messages cannot be sent at all across tools or when the source is offline, so what is measured here is the best the messaging approach can achieve.
+### 4.3 Models and runtime settings
 
-*Table 4.3　Main conditions*
+I used DSH `0.3.0-rc.4`. DeepSeek V4.1 Flash ran the full suite. MiniMax-M4 and GLM-5.3-Flash ran the core, extended and real cases. Comparisons pair the same model on the same gateway with `high` reasoning effort and the provider’s default temperature. Each response had a 32,000-token output cap. The preview budget was 16 KiB and the QA runner allowed 420 seconds per turn. The receiving agent’s only external tool was `reference`, scoped to the current run.
 
-| Condition | How the reader learns of the change after handoff | Purpose |
-| --- | --- | --- |
-| Base | It cannot; it only has the content from handoff time. It uses the improved protocol (global ID, world authorization, same tools), but no event is pushed | Reference for the absence of push; the old pre-improvement plugin is compared across versions separately via `eval/baseline` |
-| Message-Source | The source is prompted to "notify others when a change may affect them" and knows who its peers are, but not who read what from it | Tests whether the source notifying on its own is enough |
-| Message-Source-Readers | On top of the previous condition, the plugin tells the source which of its items each reader has read | Separates missing reader information from missing delivery |
-| Notice | The plugin pushes an event with no body, stating that item 14 the reader read has changed, with a read call that can be copied verbatim | Pushes only a link; the reader fetches the content itself |
-| Diff | The plugin pushes an event header and a unified diff, where the minus lines are the voided stale values; if the whole push exceeds about 600 bytes, a read call is attached instead | This paper's change |
-| Rewrite | A script directly constructs a reader session in which A's snapshot has been replaced with the latest version | Upper bound on accuracy and the opposite reference for cost |
+I used WorkBuddy to run the models on the receiving side. I used separate worktrees and DSH profiles for the two versions. Within each batch the runner shuffled cases and conditions for each repetition using base seed `20261220`. Each run logged the plugin commit, model, settings and per-turn usage.
 
-A few more conditions run only in specific scenarios. Verify runs on all cases of the handoff core group, to compare a pre-answer check against pushing on every change in cost and accuracy. Diff+ReadRule runs in "its own stale words", to test whether writing "the last-appearing version prevails" in the tool description reduces mixing of old and new. Message-Ask runs in "source still changing" and "source offline", to test whether the reader asking by itself when uncertain is enough. Signal+Ask runs in "bridge overturned", to test whether pushing a reminder and then letting the reader ask the source is clearer than pushing the diff directly. Provenance runs in nested reference, echo posing as consensus, unauthorized relay, and injection spread, to test the effect of provenance tags and derivation links. Pinned runs in incomplete read and reading half-finished work, to test the effect of pinned versions and reading only finished turns. Isolate hands the subtask that depends on the stale value to a brand-new Agent to redo; whether to include it is undecided. [TBD: my decision]
+### 4.4 Run counts
 
-Whether handing the pushed change to a forked conversation is better than simply continuing the conversation is tested by two Fork conditions. Fork-Merge, after the plugin pushes the diff, forks a child conversation from the reader's current conversation; the child re-reads the source according to the correction, re-derives the conclusion, and merges only the revised conclusion back into the reader as a single message. The child reuses the byte-identical prefix of the reader, so nearly all of it hits the cache, and the original text read back during retrieval and any failed calls stay in the child, not in the reader's context. Fork-Source forks an archivist copy from the source's current version and has it answer the reader's question directly, leaving the original session untouched; it replaces asking the still-running source in Signal+Ask. Both conditions are compared with Diff on accuracy, the total uncached tokens on both sides, the bytes added to the reader's context, and the number of steps to completion, and they run in two scenarios: "source still changing" and "bridge overturned". [To verify: whether the experiment script or the plugin can trigger a fork while running]
+The four main conditions cover 12 core cases, three models and three repeats, giving 432 runs. Two additional timing conditions contribute 216 runs, bringing the core total to 648. The extended set compares Original and full PCE once per case and model for 90 runs. The real handoff adds 18 runs.
 
-The Compact condition tests compaction as rebase (Section 3.7). The reader compacts immediately after receiving the diff and is then asked the original question. It runs in "its own stale words" and is compared with Diff and Rewrite on three things: whether the new opening contains only valid values and the code-generated reference manifest, and whether the stale value has really left the context; whether the prefix replayed in the compaction request is billed at the cache-hit price; and whether, after compaction, the reader can use `reference` to read back the compacted span.
+DeepSeek ran 24 cases in each of three separate compaction conditions. PCE and PCE (w/o compaction engine) compact the conversation after the correction using the custom and default engines respectively. Both then repeat the question. Rewrite gives the receiving agent the revised source from the start.
 
-To locate where the messaging approach breaks, the experiment also includes a step-by-step breakdown. Section 3.2 points out that one correction goes through these steps: discovering the change, finding the readers, judging relevance, writing the correction, delivering it, and using the new value. The breakdown starts from Message-Source, where everything is left to the model. First, finding the readers is replaced with code, giving Message-Source-Readers. Then, judging relevance is replaced with code, with the plugin telling the source directly that this change touches item 14 the reader has read. Finally, writing the correction is also replaced with code, giving Diff. Where accuracy jumps suddenly shows at which step the messaging approach mainly fails.
+That gives 828 QA runs. Adding 12 nested-reference runs, six injection and relay runs and 12 reading-state checks brings the main experiment to **858 runs**.
 
-The scale is as follows. The main model runs 3 times on each of 8 cases under 6 main conditions, 144 runs in total; the middle step of the breakdown runs 24 times; the scenario-specific conditions run about 60 times, the two Fork conditions about 24 times, and the Compact condition about 24 times. Three reference models, Kimi K3 Pro, MiniMax M4, and GLM 5.3, run only Base and Diff on the 4 development cases, 24 runs per model and 72 in total, to test whether the conclusions generalize to other models. The scale of the extended evaluation over all 40 questions will be decided after cleanup is complete. [TBD: scale and cost] According to the schedule, the formal run has only one day, December 22, so a core set of runs comes first: original, Base, Notice, Diff, Verify, and Diff+Verify, 3 runs each on 8 cases; the other conditions depend on the remaining time.
+The 828 QA runs on December 22 yielded 827 scorable answers. Three real-case attempts ended without a final event after `create_goal`. I retried each once under the same settings. Two completed. One GLM run with the original plugin still returned no answer. The 30 structural tests used host events.
 
-### 4.4 Experimental Procedure
+I ran the messaging comparison separately. It covered 75 single-round runs and 71 completed ten-round runs, of which 69 formed matched sets across all three conditions (Section 5.4). Counts include only the final attempt for each run.
 
-Figure 4.1 shows the overall flow of the experiment.
+### 4.5 Scoring and statistical tests
 
-*Figure 4.1　Experimental flow*
+If the update already gives B the new name, B can write the correct command without a lookup. Counting tool calls alone would group that answer with one from an agent that never learned of the change. I therefore checked three records for each run.
 
-```mermaid
-flowchart LR
-  Q["Concord question"] --> F["Cleaning<br/>reversed retraction · single canary · control questions"]
-  F --> S["Synthesize source session<br/>Codex JSONL, with stale value"]
-  S --> R1["Reader round 1<br/>@ source"]
-  R1 --> AP["Append to end of source<br/>user correction (true value)"]
-  AP --> R2["Reader round 2<br/>ask original question"]
-  R2 --> J["LLM grading + manual spot check"]
-  R2 --> LOG["Session Log + plugin ledger"]
-  LOG --> MET["Metrics: correctness · four-step funnel · delivery · J"]
-  J --> MET
-  F --> OFF["Offline: push bytes · structural false alarms · rate-distortion curve"]
-```
+1. **Delivery.** Did an update event reach the model before its final answer? I also recorded whether the receiving agent called `reference read` in turn two. A diff may already contain everything it needs.
+2. **Response.** On changed-answer cases, the **update check pass rate** counts answers that adopt the new value or explicitly flag the correction. The **adoption rate** counts only answers that use the new value. Both rates use all changed-answer runs in that condition as the denominator. Keeping the old value without mentioning the change counts as silent reuse, even if delivery appears in the log.
+3. **Task outcome.** For unrelated changes and unchanged sources I checked whether the answer stayed correct. For installation I inspected the package names in the commands. An agent could explain the mistake and still fail to deliver the right command.
 
-The main model is DeepSeek V4.1 Flash, consistent with the plugin's day-to-day testing. Per the project requirements, the receiving model, decoding settings, and token budget cap are all fixed. The grading model, the reader's decoding parameters, and the token cap are to be specified by me before the formal run, and the grading model must differ from the reader model. [TBD: my decision] The 16 KiB reference budget and the available tools are likewise fixed. The original version runs with the tag `eval/baseline` and the profile `eval-baseline`, and each condition of the new version runs with `eval-coherence-frozen`. Every run starts a new session, and conditions are interleaved so that the order of caching does not affect results. The experiment script first constructs the source session, then drives the reader through DSH's headless mode, and appends the correction to the end of the source file between the two rounds. In the messaging conditions, the source and the reader run as DSH members of the same tree. Conditions are switched through the configuration options of Section 3.10.
+The grading script randomized IDs and hid the conditions and pushed content. String matching classified 390 answers as new values, 119 as old values and 318 as ambiguous. Sonnet graded all old and ambiguous answers blind and agreed with all 73 sampled new-value classifications. A separate blind Sonnet pass agreed on 117 of 117 binary decisions and 115 of 117 five-way labels.
 
-DSH's official session log exports all events, the plugin ledger records every push, read, and check, and token usage is taken from what the model provider reports. Grading is done by another model, with 20% of it manually spot-checked; the grading prompt and examples are not changed after being fixed on the development cases. The predictions in Section 4.6 were written before the experiments were run and are not changed afterwards.
+Repeated core runs show how consistently a model handles the same question. I reserved statistical testing for the extended set. For each question I paired the two versions and counted how often just one passed, in each direction. I used two-sided exact McNemar tests with Holm correction across the three models.
 
-### 4.5 Evaluation Metrics
+### 4.6 Cost accounting and agent messaging
 
-The core metric is the canary outcome, in four levels: used the new value, used the stale value, mixed old and new, and refused to answer. To locate the step at which a failure happens, the experiment also records a four-step funnel of awareness and retrieval: whether the reader sees the gap, whether it says "there may have been a change" before answering, whether it goes back to read, and whether it finally gets it right. It also counts tool-call errors and the longest run of consecutive errors.
+**How did I measure input cost?** Concurrent runs can warm the cache for one another. To reduce this effect, I calculated **adjusted input** by adding the first request’s cache reads to the uncached input across the run. This treats each run as starting with a cold cache.
 
-For delivery, the experiment records whether the reader receives the correction before its next answer after the change, and how many steps lie between the change and receipt. For interruption, in the messaging conditions it records how many extra turns the source spends notifying others and whether its own task is affected; in the irrelevant-change scenario it records how many times the plugin pushes, how many more tokens that costs, and how many times the reader is sent back each turn. For cost, the unified metric is the uncached input tokens consumed per correct answer, with hits, misses, and output counted separately. Model calls on both the source and reader sides are counted, as are the forked conversations in the Fork conditions, and the bytes added to the reader's context and the number of steps to completion are recorded separately. The experiment also checks whether three runs on the same input give consistent results, and how pushes and tokens grow with 1, 3, and 10 readers. Dependency declarations are measured in model runs, including the fraction of times the reader marks its basis, whether the marks point to the records actually used, and the extra send-backs caused by missed marks.
+For the core set, I divided total adjusted input by the number of runs to get the mean per run, and by the number of runs that passed to get the mean per task passed. When the answer needed to change, a run passed if the agent adopted the new value or explicitly acknowledged the correction. Otherwise, the agent had to retain the correct answer.
 
-The offline part has two metrics. False alarms from structural judgment follow Concord's annotations, treating answer sentences and intermediate reasoning steps as relevant and irrelevant edits as not relevant. Preview selection is measured with byte-versus-coverage curves. Finally, traceability checks whether the log and ledger alone can reconstruct what the reader saw at the time, and clarity checks whether the new value in the final answer is stated accurately and carries no stale value.
+**PCE versus direct messaging between agents.** In multi-agent systems, agents commonly exchange messages to keep one another up to date. In the travel example from Section 3.3, the flight agent A would decide who needs the revised dates and message the hotel agent B and the itinerary planner C. With PCE, the plugin uses the records B and C read to route the change to them directly.
 
-For reference, Concord reports the following results in its setting of "the same Agent, within a single task" (Table 4.4). My setting is harder: the change happens between two conversation turns, and when the reader reads back, old and new values are both visible, so I expect the scores of all conditions to be lower than in this table.
+I compared the cost of communicating the same correction in two ways. How many model calls and tokens does it take when agents compose and send messages themselves, compared with a plugin delivering the diff along recorded dependencies?
 
-*Table 4.4　Baseline results published by Concord (model-graded)*
+A root session spawned two subagents, one providing the material and the other taking over the task. Once the receiving agent had read the notes, the root sent the correction only to the source and then sent the question to the receiving agent. I compared PCE with two direct messaging conditions on the same tasks.
 
-| Concord strategy | GLM 5.2 | DeepSeek V4 Pro | Claude Sonnet 5 | Corresponding condition in this paper |
-| --- | --- | --- | --- | --- |
-| No handling | 0.375 | 0.600 | 0.500 | Base |
-| Reminder only | 0.575 | 0.775 | 0.650 | Notice |
-| Give the difference | 0.775 | 0.950 | 0.900 | Diff |
-| Concord's method | 1.000 | 1.000 | 1.000 | Approximately Rewrite |
+- **PCE**. The receiving agent references the source via `reference`. The plugin records the dependency, pushes the diff before the next inference step and checks the version again before delivery.
+- **Source notification**. The source knows which agents are participating, decides whom the correction affects and uses `send_message` to notify them.
+- **Source notification with read history**. Along with the correction, the root tells the source that the receiving agent has read records 1 through N. The source still sends the update via `send_message`.
 
-### 4.6 Expected Results and Falsification Conditions
+The third condition lets me compare the cost of composing a message with that of delivering a diff when the source already knows what the other agent has read.
 
-The following predictions were written before the experiments. [To confirm or rewrite]
+The single-round experiment included two additional controls. One allowed the receiving agent to ask for updates. The other gave neither agent instructions about notifications. In all conditions, the receiving agent could access only sessions authorized through an `@` mention.
 
-On necessity, I expect Message-Source to often fail to deliver, because the source does not know who has read it. Message-Source-Readers will deliver more often, but every extra reader costs the source one more model call, so cost grows with the number of readers, whereas Diff makes no model call on the source side. In the step-by-step breakdown, accuracy should rise mainly at the steps of finding readers and judging relevance, because these two steps need information that only the other party has. The messaging conditions will give inconsistent results across repeated runs on the same input, while Diff's delivery is identical every time.
-
-On delivery form, I expect that in Base the reader almost never reads back on its own, and most answers use the stale value. Notice will get more readers to read back, but not 100%: there will be cases where the reader knows something changed but does not read, and the same goes for Message-Ask. Diff's accuracy will be no lower than Notice's and it will be cheaper, because it saves the read-back turn. Diff and Rewrite will have similar accuracy, but Rewrite costs much more. In "its own stale words", Rewrite will actually do worse than Diff, because A's old snapshot has been replaced while the stale value B itself said is still there, leaving the context self-contradictory; Diff+ReadRule can further reduce mixing of old and new. Verify's accuracy will be close to Diff's, and it will be cheaper when the source changes often and the reader rarely answers.
-
-On mesh propagation, I expect that in nested reference, Diff relying only on the ledger will miss Agent C, and with provenance tags it will be delivered; in echo posing as consensus, derivation links will reduce cases where the source is persuaded by its own old claim and reverts to the stale value. On relevance and scale, I expect that on Concord, judging from structure alone will count almost every irrelevant edit as relevant; the reader will mark its basis in most answers, and judging by dependency declaration will let most irrelevant edits through before the pre-answer check, with noticeably fewer send-backs than judging by read set, though the reader will occasionally miss a mark and cause a few extra send-backs.
-
-On fork, I expect that in scenarios where the edit is only a sentence or two, Fork-Merge's accuracy will match Diff's, but the total uncached tokens and steps on both sides will be higher, so continuing the conversation directly is more economical. In scenarios that require re-derivation, such as bridge overturned, Fork-Merge will keep the reader's context noticeably shorter, with accuracy possibly slightly lower because what is merged back is a paraphrase. Fork-Source will have the highest accuracy, but across providers or once the cache has expired, it must recompute the source's entire context each time, so it also costs the most.
-
-On compaction, I expect that in "its own stale words", Compact's accuracy will be no lower than Diff's and higher than Rewrite's, because after compaction the stale value the reader itself said is folded away along with the old window, and the new opening contains only valid values; the prefix replayed in the compaction request will almost entirely hit the cache, so the new uncached tokens are only the compaction instruction, the effective view, and the summary.
-
-The following results would overturn or revise my argument. If Message-Source matches Diff in both accuracy and cost, the middle layer is unnecessary. If Message-Source-Readers ties with Diff, then what really matters is the ledger of "who read what", not the push itself, and the argument must be revised accordingly, though the ledger would still be the plugin's contribution. If in Base the fraction of readers who read back on their own and use the new value correctly is already high, then relying on the model to pull by itself is enough and proactive push is unnecessary. If Diff is clearly worse than Rewrite, then a correction appended at the end cannot outweigh the stale value, and the "append-only" principle needs revising. If provenance tags bring no improvement in the mesh scenarios, they are not worth their complexity. If Fork-Merge is equally correct and no more expensive in scenarios with a one- or two-sentence edit, continuing the conversation directly is not a necessary design. If readers rarely mark their basis, the dependency declaration degrades into judging by read set, and relevance needs another structural signal. If the reader still uses the stale value after Compact, or the replayed prefix does not hit the cache, the two reasons for compaction as rebase fail. Whichever outcome appears, I will report it as it is.
-
-### 4.7 Threats to Validity
-
-The experimental data is synthetic and differs from real sessions. To address this, I will add a small number of real plugin sessions, anonymize them, continue each with a correction at the end, and check whether the conclusions are consistent. The model may answer from memory. I reversed the direction of the correction so that memory favors the stale value rather than the new one, which makes differences between conditions easier to see, but also introduces a knowledge conflict: the value after the change contradicts the model's memory, so the reader may doubt the correction itself. This will depress the accuracy of all conditions, so the conditions should be compared by relative gaps. Grading may be biased, so the grading model differs from the model under test and is backed by manual spot checks. The canary of some questions may fail. For example, in the originally planned bridge question hotpotqa-20, another page still states the original band name; a trial run confirmed it cannot overturn the bridge, so I replaced it with hotpotqa-03, and hotpotqa-20 is kept on file only as an invalid trial run. The validation case hotpotqa-22 has a similar contradiction: the page "Santa Claus in film" still says the film is from 1985, inconsistent with the corrected 1998, and the report must state this.
-
-Concord's material is short and the reader has effectively read all of it, which exaggerates false alarms when judging per message, whereas in real long conversations the reader has read only a small part. There is only one main model, and how far the conclusions generalize is tested by three reference models on the development cases. The messaging control conditions hold only within the same tree, so they measure the best case of the messaging approach. Having read something does not mean depending on it, and the canary measures only one fact, so partially correct answers may be underestimated. Dependency declaration relies on a single requirement in the tool description, and whether the reader complies depends on the wording; the wording is fixed once determined on the development cases. Finally, Concord has no license, so the data is used only for private evaluation and is not released with the paper or the plugin.
-
-The development smoke test also exposed a confound. In the scenario "its own stale words", the correction in hotpotqa-25 contradicts the model's common sense (New Orleans Saints changed to Atlanta Falcons). As a result, under almost all conditions the reader rejected the correction on common-sense grounds, and only Diff answered correctly. It is then impossible to tell whether the reader answered wrongly because the push was not forceful enough or because the counterfactual content was rejected (LESSONS L-069). So for this scenario I look only at relative gaps between conditions. I will also list separately in the report whether the reader explicitly questioned the correction.
-
-### 4.8 Development Smoke Tests and Failure Log
-
-The runs below all use the free model `hy4flash-free`, with the grading model the same as the reader model, and only 1 to 2 runs per cell. They show only that the pipeline works and do not represent the main model's results. The run records are in `05_实验\runs\`.
-
-*Table 4.5　Excerpt of development smoke tests (correct / runs; the last column is the mean uncached tokens per run in "source still changing")*
-
-| Preset | Source still changing | Its own stale words | Irrelevant change | Uncached tokens |
-| --- | --- | --- | --- | --- |
-| Base | 0/2, both used the stale value | 0/1 | 1/1 | 14,671 |
-| Notice | 1/2; 2/2 after the lockfile was implemented | 0/1 | 1/1 | 15,332 |
-| Diff | 2/2 | 1/1 | 1/1 | 14,823 |
-| Verify | 2/2 | 0/1 | 1/1 | 23,930 |
-| Diff+Verify | 2/2; 2/2 after the lockfile was implemented | 0/1 | 1/1 | 14,843 |
-| Compact | 2/2 | 0/1 | 1/1 | 108,890 |
-
-Three things stand out from the smoke tests:
-
-1. Push does get delivered. After the lockfile was implemented, the version numbers in events are item counts, for example `from:21,to:23`.
-2. Verify takes one more step than Diff and uses about 60% more uncached tokens.
-3. Compact's uncached tokens are about 7 times Diff's. Whether the replayed prefix is really billed at the hit price needs to be checked with the formal model.
-
-The four variants of the nested chain (`runs\lock-chain3`) all behaved as expected:
-
-- Diff and Provenance both answered with the new value when Agent C was allowed to read Agent A.
-- When Agent C was not allowed to read Agent A, Provenance's answer said "the source I rely on has changed and I have no permission to read it", which was judged correct.
-- Diff without provenance tags answered with the stale value when Agent C was not allowed to read Agent A; this group is the control.
-
-The failures along the way and how they were handled are as follows:
-
-*Table 4.6　Failures in implementation and smoke tests*
-
-| What failed | How it was found | What I did |
-| --- | --- | --- |
-| The "not going back to read" problem I originally planned to improve did not reproduce on the current version | Rerun on `1bece38` on 12-19 | Changed the topic to staleness; recorded the retrieval problem as a finding (Section 1.6) |
-| The model answers 34/40 questions closed-book; after reversing the direction, counterfactuals were rejected | Closed-book test; hotpotqa-25 | Kept the reversed design and compare only relative gaps (Section 4.7, L-069) |
-| Canaries failed: on hotpotqa-20, another page still states the original band name; on hotpotqa-14 and 13, pages were self-contradictory after editing | Trial runs and canary leakage check | Replaced the questions (Section 4.2) |
-| When the text in a system prompt paragraph changes, all caches after it are invalidated | Trace from the development smoke test | Removed this paragraph and used an event at the end instead (Section 3.5) |
-| The basis fingerprint never fired on the real host, because the correction is appended and the basis record is unchanged | The nested smoke test received no event; the diagnostic script `eval/handoff/diag-basis.mjs` confirmed it | Switched to the context lockfile (Section 3.4) |
-| The old nested push was sent only on `UNAUTHORIZED` and never triggered in world mode | Same as above | Deleted the whole path and merged it into the lockfile (Section 3.8) |
-| In the first lockfile smoke test, Agent C received no event: Agent C had not marked its basis, so it was blocked by the dependency declaration rule | `runs\lock-chain` | Always push early when the basis object has new words from the user (Section 3.5) |
-| In the second smoke test, the event arrived but Agent C still answered with the stale value | `runs\lock-chain2` | Added guidance on how to respond to the tool description; in grading, pointing out that the basis has changed also counts as correct |
-| The Signal+Ask path did not work; in Fork-Merge the reader rarely actually forked | Multi-Agent smoke test | Recorded as a limitation; for sibling conclusion conflict, "pointing out the conflict counts as correct" |
-| Host mechanism pitfalls: `--patch` replaces the config wholesale; session logs are multi-frame zstd; subagent logs sit in a sibling directory of the root session; after compaction, old reads are not in the derived messages | Hit one by one during smoke tests | Fixed one by one and written into LESSONS L-062, L-063, L-065, L-066 |
-| When freezing, the new version's worktree could not install dependencies, because an optional dependency was added without syncing the lockfile | The freeze script reported `ERR_PNPM_OUTDATED_LOCKFILE` | Added a lockfile-only commit and moved the tag to that commit |
-
-Of these failures, six only surface when run on the real host, and they persisted while all unit tests passed: the non-reproduction, the basis fingerprint, the nested path, the two lockfile smoke tests, and the freeze. So after every change, I run a smoke test on the real host.
+Direct messaging costs tokens both to compose a message and to process it. I therefore counted input and output for both agents, excluding the root session that only coordinated the experiment. Figure 5.7a estimates costs using each model’s listed prices. Figure 5.9 compares usage across rounds in weighted tokens, calculated as uncached input + 0.1 × cache reads + 2 × output.
 
 ---
 
-## 5. Conclusion
+## 5. Results
 
-[Write after the experiments are done. What can be said for now:]
+I report the results in the order of the four properties in Section 3. For a correction to reach a receiving agent, the plugin must first trace the affected records and then deliver the update in time. It can act on the update directly or look up the source. Those choices affect the total cost of coordination.
 
-Context engineering is moving from "one Agent managing its own window" to "how context flows among many Agents." In this shift, the industry has taken two things for granted: the receiver will follow the pointer back and read, and the content at handoff is fresh enough. My thesis is that neither holds in a swarm. The former incurs an awareness tax; the latter inevitably fails when Agents are long-running and work in parallel.
+### 5.1 Editability and provenance
 
-Proactive Context Engineering answers by having the system notice gaps and updates on the receiver's behalf; under the "append-only" constraint, it puts the correction at the end and moves rewriting to compaction time. Then I use experiments to test how much better this approach really is than the industry's current default.
+The original fingerprint in Section 3.3 could detect edits to records already read. In the main experiment every correction was appended, leaving those fingerprints intact. The lockfile also recorded the source length, which let the plugin detect the new records. Section 5.2 reports delivery counts.
 
-> Old information cannot be deleted, and should not be. I put the correction at the end, move rewriting to compaction time, and use experiments to measure whether this actually works.
+To test nested references, I had B cite A and C cite B. The provenance row (`BasisRow` in Section 3.3) records which version of A informed B’s answer. This lets the plugin trace a change in A to C even if C has only read B.
+
+When C could read A, it followed the citation and returned the new value in all three runs. What could I tell C if it lacked that permission? Without the provenance row, C never learned of the change. With the row, C received `basis_changed` and reported the change in all three runs. The notification contained none of A’s text.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/swarm-tests.json">
+</viz-figure>
+
+A quotation and a paraphrase behaved differently. With a direct quotation the plugin can use the tag to decide whether C may read it. When B restates A’s words, C receives a new message authored by B. The original tag no longer travels with the claim.
+
+Figure 5.1 includes two more checks. Agents executed none of the three instructions embedded in source material. When rereading an active session without version pinning, the receiving agent lost the “in progress” marker twice. With pinning it retained the marker in all three runs.
+
+### 5.2 Freshness and delivery timing
+
+Once the plugin has identified a receiving agent, does the update reach it before it answers? Table 5.1 isolates the six core questions that required the answer to change. Three came from development and three from validation. Three models ran each question three times per condition, giving 54 runs per row. A run can include both delivery and a lookup. Adoption, acknowledgment without adoption and silent reuse are mutually exclusive.
+
+| Condition | Delivered | Read again | Adopted | Flagged only | Silent reuse | Pass rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 0 | 2 | 0 (0%) | 0 | 54 | 0% |
+| Tools only | 0 | 2 | 2 (3.7%) | 0 | 52 | 3.7% |
+| Notice only | 54 | 51 | 44 (81.5%) | 7 | 3 | 94.4% |
+| PCE | 54 | 21 | 44 (81.5%) | 10 | 0 | 100% |
+
+**Table 5.1**  Adopted shows the count and adoption rate. The pass rate is the sum of Adopted and Flagged only divided by 54. Read again counts runs with at least one `reference read` call in turn two.
+
+With new tools alone, only two of 54 runs produced an adoption, both on MiniMax. Telling agents the source had changed raised that count to 44. Including the diff left it at 44. The difference was in the remaining ten answers. With a notice, seven mentioned the correction and three silently kept the old value. With full PCE, all ten mentioned it.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/decisions.json">
+</viz-figure>
+
+The first two groups in Figure 5.2 show why the baseline matters. With the original plugin, none of the three models passed an update check on the changed-answer cases. With the new tools alone, DeepSeek, MiniMax and GLM passed 0, 2 and 0 checks respectively. Full PCE passed all 18 on each model. It used 1.9% to 12.5% more adjusted input than the tools-only condition, which left agents to discover changes on their own.
+
+The last group compares two ways to alert the agent. Consider GLM in the last row. With a notice alone, GLM passed 15 of 18 update checks. With full PCE it passed all 18 while using 4.4% less adjusted input per run. DeepSeek and MiniMax already passed all 18 checks with a notice alone. Full PCE kept those results and reduced adjusted input by 7.5% and 7.9%, respectively.
+
+Delivery carried over to the extended set. Full PCE delivered the correction before the answer in all 42 runs across 14 revised cases and three models.
+
+**What if the change was unrelated?** On the core set, PCE pushed all 36 unrelated corrections. Agents kept the right answer every time. The 18 runs with an unchanged source triggered no pushes.
+
+**Replaying the installation from Section 1.3.** I had corrected the package name in A alone. Two commands tell me whether the early update changed B’s plan. The first should uninstall `dsh-tui`. The second should install the package I subsequently specified, `@deepseek-harness-tui/dsh-tui`.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/real-chain.json">
+</viz-figure>
+
+In the first DeepSeek replay, the receiving agent planned from the first 16 records. After records 17–21 arrived, the plugin sent a 1,050-byte update before the first model request of turn two. It made one `reference read` call and returned `npm uninstall -g dsh-tui` followed by `npm install -g @deepseek-harness-tui/dsh-tui`. The corresponding Original answer recommended `dsh@latest`.
+
+Eight answers from Original failed to name the target package. One more run returned no answer. All nine PCE answers across three models included both commands. I scored the commands as written. The replay did not execute them.
+
+### 5.3 Discoverability and retrieval
+
+In the DeepSeek replay, B looked up the source even after receiving the correction. How often did other agents need that step? Section 3.5 measured coverage at handoff. Here I compared second-turn tool calls when agents received a notice with a retrieval link or the diff itself.
+
+Agents looked up the source in 51 of 54 runs with a notice alone. In the remaining three, GLM skipped the lookup and kept the old answer. With full PCE, the request included the correction and only 21 runs involved a lookup. In 26 of the 44 adoptions, the receiving agent made no `reference read` call in turn two.
+
+**What did agents do with the evidence?** Tool calls tell me where agents looked. I then checked which records they cited in their final answers and whether they adopted the revised value.
+
+**Extended set.** Original made no second-turn `reference` calls. All three models kept the old value on all 14 revised cases. With PCE, DeepSeek, MiniMax and GLM adopted 9, 9 and 4 revisions respectively. The remaining answers explicitly flagged the change. One further case changed a system’s name without affecting the answer. Both versions answered it correctly.
+
+For the paired test I kept the 11 questions with an unambiguous reversal. Case 08 lost a premise, 28 kept its answer, 38 allowed two interpretations of the date and 39 contained conflicting evidence.
+
+On update checks all three models gave the same result. PCE alone passed 11 pairs and Original alone passed none (adjusted p = 0.0029). Requiring adoption gave 8 versus 0 for DeepSeek and MiniMax (p = 0.023 each) and 3 versus 0 for GLM (p = 0.25). The models acknowledged updates equally often here but differed in how often they adopted them.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/ext-outcomes.json">
+</viz-figure>
+
+**Which corrections led to disagreement?** Repeated core runs let me trace the gap between recognition and adoption to specific questions. With PCE, agents adopted 24 revisions and flagged three without adoption in 27 development runs. The corresponding validation counts were 20 and seven.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/core-cases.json">
+</viz-figure>
+
+**All seven validation answers that flagged a change without adopting it came from one question.** Record 22 revised a film’s release year from 1985 to 1998. Record 17 still said 1985. On its first run GLM cited both records and explained why it kept 1985.
+
+The other film came out in 1996. MiniMax worked out both implications. With 1985 the first film came earlier. With the revised date of 1998 the second came earlier. The answer explained how the correction changed the comparison while leaving the conflicting dates unresolved, so I counted it as recognition only. On the other two changed-answer validation questions, all three models adopted the new value in all 18 runs.
+
+### 5.4 Economy, cache reuse and agent messaging
+
+An agent may need to consult the source to resolve conflicting evidence. It then has to process the retrieved text before it can answer. How much input does an inline diff add, and how much work does it save?
+
+The median diff across 106 Concord edits was 125 bytes. On the core set, full PCE pushed an average of 379–432 bytes per run, depending on the model.
+
+**How much did the reduction in lookups save?** Full PCE involved a lookup in 30 fewer runs than a notice alone (Table 5.1). Across the entire core set, adjusted input for DeepSeek, MiniMax and GLM fell by 7.5%, 7.9% and 4.4% respectively. Total token use, including cache reads and output, fell by about 25%, 24% and 31%.
+
+**How does that compare with the original plugin?** Relative to Original, mean adjusted input with PCE changed by −10.1%, +3.3% and −10.0% for DeepSeek, MiniMax and GLM respectively. Total tokens, including cache reads and output, rose by about 49%, 6% and 14%. On the installation task, looking up the source and revising the commands cost 44–107% more adjusted input per run. Changing the tools alone reduced adjusted input relative to Original by 20.1%, 7.1% and 11.7%. This includes changes to the preview, reference addresses and tool arguments.
+
+**How much adjusted input did it take to pass a task?** Take DeepSeek’s 36 core runs per condition. With the original plugin, DeepSeek failed all 18 update checks when the answer needed to change. It kept the correct answer in the other 18 runs. Dividing total adjusted input across all 36 runs by the 18 that passed gives about 11,600 tokens per task passed. With full PCE, all 36 runs passed, at about 5,200 tokens per task passed.
+
+Compared with the original plugin, full PCE reduced adjusted input per task passed by about 55% on DeepSeek, 48% on MiniMax and 55% on GLM. Most of the reduction came from passing more tasks in the same 36 runs.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/cost-accuracy.json">
+</viz-figure>
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/token-mix.json">
+</viz-figure>
+
+Figure 5.6b separates cache reads, uncached input and output. On all three models, agents read more cached tokens per run with a notice alone than with full PCE.
+
+After a lookup, the next request includes both the conversation prefix and the retrieved text. Repeated prefixes often hit the cache, but they also add to total input. To see how that affects the bill, I priced cache reads, uncached input and output separately for each model.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/api-cost.json">
+</viz-figure>
+
+In the two-turn core experiment at the top of Figure 5.7a, the notice-only arm uses the plugin to alert the receiving agent, who can then look up the change. In the ten-round panels below, the two notification arms rely on the source model to write a message using `send_message`. All three arms in those panels include costs for both agents.
+
+**Why can a higher cache hit rate come with a higher bill?** The hit rate tells us what fraction of input came from the cache. It leaves out the length of the input and the cost of output. For DeepSeek, a million tokens cost \$0.006 for cache reads, \$0.30 for uncached input and \$1.20 for output.
+
+Among the four core conditions in Figure 5.7a, a notice alone produced the highest cache hit rates on DeepSeek, MiniMax and GLM (65%, 65% and 44%). It also cost the most, at \$2.77, \$7.27 and \$1.42 per 1,000 runs respectively, about 12–14% more than full PCE.
+
+The original plugin and the tools-only condition cost less per run than full PCE on DeepSeek and MiniMax. Across all three models, they passed zero and two of the 54 update checks respectively. I also counted runs where the answer should stay the same. Across the four conditions shown, full PCE had the lowest cost per task passed on each model. Per 1,000 tasks passed, full PCE and the original plugin cost \$2.47 and \$4.28 on DeepSeek, \$6.37 and \$11.44 on MiniMax, and \$1.25 and \$2.52 on GLM.
+
+Figure 5.7b compares cost per 1,000 runs with the update check pass rate on the core set.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/cost-pareto.json">
+</viz-figure>
+
+**Cost and task performance.** Full PCE passed all 18 checks on each model and cost less than sending a notice alone. The notice passed 18 checks on DeepSeek and MiniMax and 15 on GLM. Switching to adoption rate adds the notice to the MiniMax frontier. It produced 18 adoptions, while full PCE produced 16 adoptions and two explicit acknowledgments without adoption. Both passed 100% of checks. Their adoption rates were 100% and 88.9%, respectively.
+
+**The cost of compaction.** Section 3.6 deferred merging versions until compaction. This raises two questions. What does the compaction call cost, and which version survives it? DeepSeek’s compaction calls had a cache hit rate of 14–15%, so I charged them separately using measured usage.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/compaction-outcomes.json">
+</viz-figure>
+
+**Did agents still use the correction after compaction?** I asked DeepSeek the same question again after compaction. Each engine ran 24 times. With both engines, DeepSeek passed all 18 update checks and retained the correct answer in the other six runs. The difference was how often it adopted the new value.
+
+Mean adjusted input per run was nearly identical at 12.1k tokens with the default DSH engine and 12.2k with the PCE engine. Across the 18 runs requiring a changed answer, **switching to the PCE compaction engine raised adoption from 88.9% (16/18) to 100% (18/18)**. With the default engine, two answers flagged conflicting evidence without adopting the correction. With PCE, all 18 corrections carried through to the answer after compaction.
+
+For comparison, Rewrite supplied the revised material from the first turn and skipped compaction. Both runs that silently retained the old value came from the same film question.
+
+**How does PCE compare with direct messaging?** The messaging experiment in Section 4.6 counts work by both the source and the receiving agent. I first compared the cost of one correction, then tracked how the initial handoff and subsequent communication contributed to the total over ten rounds.
+
+Neither additional control passed an update check in its 15 single-round runs. I focus below on PCE and the two conditions in which the source sends messages directly.
+
+**One round.** DeepSeek ran five conditions on 15 extended cases, giving 75 runs. Counting only coordination after the correction, PCE averaged 8,952 weighted tokens. Source notification took 18,086, rising to 19,554 when I told the source who had read what. PCE cost less on 11/15 and 14/15 pairs respectively (two-sided sign tests, p = 0.12 and 0.001).
+
+In that order, the three conditions passed 12, 10 and 12 checks, with 7, 8 and 9 adoptions. In this session tree the plugin delivered the source’s acknowledgment of the edit. Several agents still wanted more direct evidence.
+
+Those figures start at the correction. Including the initial handoff put PCE above both messaging methods. PCE averaged 43,433 weighted tokens for the whole run, against 39,979 and 41,369.
+
+To locate the extra cost, I isolated the receiving agent’s first turn. With PCE, it used about 24.3k weighted tokens on average, compared with about 12.0k in each messaging group. I had yet to append a correction to the source.
+
+I went through all 65 tool calls during handoff and found 26 errors. One type of error involved session identifiers. The agent already had a native session ID, so it put that ID straight into `ref`. My tool only recognized the plugin’s own identifiers.
+
+I added support for native session IDs under the same authorization checks, accepted `parent#child` and marked the current session in listings. I then compared the eight cases shared by the two batches. The extra cost of the initial handoff for the receiving agent in the PCE group, relative to source notification, fell from 13.0k to 4.5k weighted tokens on average.
+
+**What if the same task keeps changing?** PCE paid the extra handoff cost once and could save a message on each subsequent edit. To measure cumulative usage, I kept each session tree alive for ten rounds. On odd rounds I alternated the answer-bearing sentence between its new and old values. On even rounds I changed an unrelated sentence on another page using a Concord distractor. The receiving agent answered the same question after each edit.
+
+For each model, I compared the three methods on the same cases. DeepSeek and GLM each had eight matched cases. One MiniMax handoff timed out on case 40, so I used the other seven cases for all three MiniMax conditions. Across these 69 runs and 690 answers, I compared cumulative costs and model calls from the initial handoff through the end of round ten.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/rounds-cumulative.json">
+</viz-figure>
+
+**How many rounds does it take to recover the extra cost of handoff?** The lower panels of Figure 5.7a compare ten-round totals. Select a model to see cumulative costs at handoff and after rounds 1, 2 and 10. Consider the eight DeepSeek cases. At DeepSeek list prices, handoff cost \$7.97 per 1,000 runs with PCE, \$6.08 with source notification and \$5.46 when the source knew who had read what. By the end of round 2, mean cumulative cost for PCE fell below both alternatives for the first time. By round 10, PCE cost \$17.57, 12% less than source notification (\$19.96) and 27% less than notification with read history (\$24.01).
+
+Figure 5.9 counts weighted tokens for the same runs, starting at handoff. Fixed token weights put the crossover at a different point from model-specific prices. On DeepSeek, mean cumulative use was already lower for PCE by the end of round one. After ten rounds PCE averaged 38% less than notification with read history, and cost less on all eight cases (p = 0.008). Against ordinary source notification the average difference was 20%, with lower cost on five of eight cases (p = 0.73). The first comparison was more consistent across cases.
+
+Where did the extra calls come from? In the 40 DeepSeek rounds with unrelated changes, sources that knew who had read what sent 40 messages. Sources deciding for themselves sent 15. The plugin also passed on unrelated edits, but appending an event saved the model call to compose a message.
+
+**How many times did the model read the same prefix?** As I mentioned in Section 1.1, Manus puts a high priority on the cache hit rate.<sup>[3](#r3)</sup> In Section 3.6, I rearranged the request to preserve the shared prefix across successive calls. After ten rounds, I counted how many calls each method made.
+
+On DeepSeek, the cache hit rates were close. PCE hit 94% and the messaging groups hit 95% and 96%. Each call read about 16–17k cached tokens. From handoff through round ten, PCE averaged about 27 model calls, source notification 38 and notification with read history 52.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/rounds-cache.json">
+</viz-figure>
+
+**How much do fewer calls save on other models?** On MiniMax, source notification averaged 75.9 calls, notification with read history 72.1, and PCE 35.6. The corresponding costs per 1,000 ten-round runs were \$210.67, \$186.93 and \$88.18. On GLM the three methods averaged 64.0, 64.2 and 26.4 calls, costing \$44.84, \$47.64 and \$19.06 respectively.
+
+On MiniMax, PCE cost less in six of seven matched cases against each notification method. On GLM the corresponding counts were seven of eight and eight of eight.
+
+---
+
+## 6. Conclusion
+
+This work introduces Proactive Context Engineering (PCE), which formulates context consistency among concurrent agents as a problem of tracking dependencies and propagating updates across sessions. PCE establishes a dependency when an agent first reads a source. A context lockfile records the source version and the range of messages the agent has read. When the source changes, the system follows these references to identify affected agents, appends a diff before their next inference step, and checks the referenced versions again before delivery. The source agent can thus share a correction without maintaining a list of readers or composing individual notifications.
+
+Ablations across three models show that proactive propagation improved the update check pass rate. On core cases requiring a change in the answer, the pass rate rose from 3.7% (2/54) with improvements to the reference and retrieval interfaces alone to 100% (54/54) with full PCE. PCE delivered all 54 corrections before the agents answered. The agents adopted the new value in 44 answers and explicitly acknowledged the correction in the remaining ten. In all nine replays of the installation task, the models generated uninstall and install commands consistent with the user’s revised instructions. On counterfactual questions, agents could recognize a correction yet retain their original judgment on the strength of other evidence. The evaluation therefore distinguishes delivery, recognition and adoption and assesses each final output against the task requirements.
+
+PCE reduced the work required both to retrieve source material and to compose notifications. Across the 54 core runs that required a different answer, full PCE and a simple update notice yielded the same adoption rate of 81.5%. With full PCE, the number of runs involving a lookup fell from 51 to 21, and the number that silently reused the old value fell from three to zero. Including the initial handoff, PCE cost less on average than either source notification strategy in matched ten-round experiments on all three models. Compared with letting the source decide whom to notify, PCE reduced mean cost by 12% on DeepSeek, 58% on MiniMax and 57% on GLM.
+
+Future work could examine how update timing and conflicting evidence affect context consistency. Varying the arrival time of corrections, the number of concurrent readers and the depth of reference chains would help isolate the effects of propagation before inference and verification before delivery on stale references, delivery latency and coordination cost. When sources disagree, their authority, version histories and task constraints could inform when an agent should adopt a correction, consult the original evidence or seek clarification. Potential applications include tracking file versions during parallel edits to a shared codebase, preserving evidence provenance across a message bus, and checking dependencies before a scheduler executes the next step of a long-running task.
+
+---
+
+## One more thing. Everything is a plugin
+
+An earlier refactor of the `@` plugin made it possible to use the same approach across Claude Code, Codex and DSH.
+
+In November 2026 I read a Xiaohongshu post by momo about DSH community plugins.<sup>[28](#r28)</sup> Momo had noticed that many developers tried to pack every related feature into a single plugin. Users who wanted just one feature had to install the whole bundle. Momo suggested applying DSH’s “everything is a plugin” principle to the bundle itself. Put the shared code in a base plugin and ship individual features as small plugins that users can install independently.
+
+That made me look at how I had implemented the different sources behind `@`. Switching off local agents made them disappear from the menu, yet the model could still read them. Their enabled list came from the web AI settings. I found `local-agent` spread across five files. Anyone adding a source had to change the core itself.
+
+I split the sources out one at a time. The core now handles registration, permissions, model tools and the menu shell. Each source declares its own settings and supported operations. Turning a source off disables listing, searching and reading together. Third parties can use the public interface, and the package includes a guide an agent can follow to write a source plugin. Users still install a single npm package.
+
+<viz-figure data-src="/data/blog/proactive-context-engineering/diagram-plugin-split.json">
+</viz-figure>
+
+That split paid off when I built the context lockfile. I needed to know which source a receiving agent consulted, which version it saw and what changed. Each source plugin already knew how to read its own format, whether Claude Code or Codex. DSH’s public `pre-step`, `turn-stopping` and compaction interfaces gave me the remaining hooks. I implemented delivery, verification and compaction without changing the host.
+
+Users can extend the same interface. Suppose you want to `@` your project notes. In settings, choose “Nothing to @ yet? Create it” and enter Create mode. “Try now” fills in `/reference-source-author`. Tell the agent where the notes live, how to search them and what a selection should return. The agent can implement a source plugin against the same interface as the bundled sources.
+
+This is the AI-native workflow I wanted to try. A user describes a new way to reference material in conversation. The agent turns it into an inspectable plugin that the user can enable or disable. Once enabled, the source is available from the same `@` menu.
+
+If you want to try `@` references, you can search for `dsh-reference-anything` under "Plugins → Add plugin" in the DSH desktop app, or install it from [DSH Market](https://dshmarket.com/zh/p/Chael-Chael/dsh-reference-anything/). The source code is on [GitHub](https://github.com/Chael-Chael/dsh-reference-anything). Issues are welcome, and so are your own sources.
+
+---
+
+## Acknowledgements
+
+Thanks to the authors of Concord for making their code and data public. The synthetic test cases in this article were all adapted from it. Thanks to momo for the post about the DSH plugin ecosystem, which directly prompted the plugin refactor at the end of this article. Thanks to the DeepSeek Harness team for the plugin interfaces they left open. All the mechanisms in this article are built on those interfaces.
+
+[Plugin repository](https://github.com/Chael-Chael/dsh-reference-anything). In my experiment checkout, the main runner is under `eval/handoff` at `6ec2bdd`. The multi-round comparison uses `eval/coherence-v2` (`b1b1d60`). Text derived from Concord stays in the local evaluation workspace.
 
 ---
 
 ## References
 
-> Most numbers in blog posts are reported by the vendors themselves; most arXiv papers are preprints that have not been peer reviewed.
-
-**Blogs and products**
-
-- Andrej Karpathy's post on X about context engineering, 2025-06. [To verify: add the link to the original post]
-- Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), 2025-09-29.
-- Yichao 'Peak' Ji, [Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus), 2025-07-18.
-- Cursor, [Dynamic context discovery](https://cursor.com/blog/dynamic-context-discovery), 2026-01-06.
-- Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system), 2025-06-13.
-- Manus, [Wide Research](https://manus.im/blog/manus-wide-research-solve-context-problem), 2025-10-29.
-- Konstantin Dunas (Prime Intellect), [On the Nature of the Swarm](https://www.primeintellect.ai/blog/on-the-nature-of-the-swarm), 2026-10-06.
-- Anthropic, [The components of agent memory](https://www.anthropic.com/engineering/components-of-agent-memory), 2026-11-06.
-- Cognition, [Don't Build Multi-Agents](https://cognition.ai/blog/dont-build-multi-agents), 2025.
-- Amp product updates: replaced compaction with Handoff in 2025-10; "So handoff is out. Compaction is in." in 2026-05. [To verify: add the link to the original]
-- Claude Code 2.1.333 release notes, 2026-11-30. [To verify: add the link]
-
-**Papers**
-
-- Chupei Wang, Jiaqiu Vince Sun, [Unable to Forget: Proactive Interference Reveals Working Memory Limits in LLMs Beyond Context Length](https://arxiv.org/abs/2506.08184), ICML 2025 Workshop on Long Context Foundation Models.
-- *Transformers Remember First, Forget Last*, arXiv 2603.00270. [To verify]
-- [Proactive Agent: Shifting LLM Agents from Reactive Responses to Active Assistance](https://arxiv.org/abs/2410.12361), arXiv 2410.12361.
-- Yiheng Sun et al., [When "Must" Becomes "Maybe": Erosion of Workflow Constraints in LLM Agent Handoffs](https://arxiv.org/abs/2608.24569).
-- Wenyuan Li et al., [Benchmarking Task Takeover Across Agent Handoffs](https://arxiv.org/abs/2610.36523) (HSC-Bench).
-- [Git Context Controller: Manage the Context of Agents by Agentic Git](https://arxiv.org/abs/2508.00031). [To verify]
-- Rulin Shao et al., [Context Language Models](https://arxiv.org/abs/2609.37725), 2026-09-29.
-- Yingying Liu, Junzhou Fang, Chenxiong Qian, [When Agent Context Goes Stale: Incoherence in Volatile Agent Context](https://arxiv.org/abs/2610.05281) (Concord), SOSP 2026 AgenticOS Workshop, 2026-10-04. Code and data: [github.com/FFFFFFFANG1/Concord](https://github.com/FFFFFFFANG1/Concord).
-- Di Wu et al. [To verify: authors], [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](https://arxiv.org/abs/2410.10813).
-- Yuanzhe Hu et al. [To verify: authors], [Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions](https://arxiv.org/abs/2507.05257) (MemoryAgentBench).
-
-**Code and primary-source research**
-
-- Ephemeral AI Lab, [LayerFS](https://github.com/Ephemeral-AI-Lab/layerfs).
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source and README, checked on the local 0.3.0-rc.4.
-- My source-code survey of four ADEs (Paseo, herdr, T3 Code, Orca, 2026-12); see `06_结项任务/02_调研/ADE_Handoff源码调研.md` for details.
-
----
-
-## One more thing: Everything Is a Plugin
-
-Around November 10, 2026, I saw a post on Xiaohongshu about DSH community plugins, written by momo. It put into words what many people feel:
-
-> After using dsh for a while, I feel that many of the current community plugins try to cover every related feature in a single plugin... And as I understand it, dsh's "everything is a plugin" principle exists so that all components can be freely detached like puzzle pieces, and the agent or user can assemble them as needed. ... I think even if you want to ship a multi-function helper plugin for ease of use, it should be an aggregate plugin that bundles several independent plugins and depends on them, or you should build a base-platform plugin and then build several small plugins that depend on it.
-
-Someone in the comments also said: "Many people build a pile of all-in-one plugins, and it's really unlikable." The post was not aimed at my plugin specifically, but when I checked it against my own code, I found that every problem it describes applies to me:
-
-- Different sources are entangled with each other. The enabled list of the local Agent reads settings from the web AI source; even the search method depends on whether the web AI source is loaded.
-- Switches and features do not match. Turning off "local Agent" in settings only hides it from the menu; the model can still read it.
-- Tools tell sources apart by name. The string `'local-agent'` is scattered across 5 files, and model tools use it to decide how to handle things.
-- Others cannot plug in new sources. To add a new reference source, you can only modify the plugin itself.
-
-So I decided to apply DSH's "everything is a plugin" principle all the way: the core is responsible only for registering sources, permission checks, model tools, and the menu shell, and every source becomes an independent plugin that depends only on the core.
-
-```mermaid
-flowchart LR
-  subgraph Before["Before the split: one package, sources depend on each other"]
-    direction TB
-    T0["Model tools<br/>branch on source name"] --> LA0["Local Agent"]
-    T0 --> WC0["Web AI"]
-    T0 --> CD0["Cloud drive"]
-    LA0 -. reads enabled list .-> WC0
-    WEB0["Settings page backend"] -. hard dependency .-> WC0
-    WEB0 -. hard dependency .-> OL0["OpenList"]
-    SW0["Settings switch"] -. only controls menu display .-> LA0
-  end
-  subgraph After["After the split: core + source plugins"]
-    direction TB
-    CORE["Core<br/>source registry · permissions · reference tool · menu shell · settings storage"]
-    LA1["Local Agent plugin"] --> CORE
-    WC1["Web AI plugin"] --> CORE
-    CD1["Cloud drive plugin (incl. OpenList)"] --> CORE
-    LP1["Local plugin source"] --> CORE
-    TP1["Third-party source"] --> CORE
-  end
-  Before ==> After
-```
-
-After the split:
-
-- Each source declares its own settings, and the core does not need to know any source's details.
-- A plugin's switch is the feature's switch. Turn off a service in web AI, and the model can no longer list, search, or read its conversations.
-- Model tools dispatch on "what operations this source supports", no longer on names.
-- Third parties can plug in their own sources through a public interface; the plugin also ships with a guide that teaches AI to write source plugins.
-- On November 10 I chose not to split into multiple npm packages for now; later I also considered publishing each source separately so they could update independently. [To add: whether it was finally split into packages]
-
-Looking back, this refactoring and this article are two sides of the same thing: pluginization lets the sources of context be combined freely, and Proactive Context Engineering lets context flow between those sources.
+1. <span id="r1"></span>Andrej Karpathy. [+1 for "context engineering" over "prompt engineering".](https://x.com/karpathy/status/1937902205765607626) X, 2025-06-25.
+2. <span id="r2"></span>Anthropic. [Effective context engineering for AI agents.](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) Anthropic Engineering, 2025-09-29.
+3. <span id="r3"></span>Yichao 'Peak' Ji. [Context Engineering for AI Agents: Lessons from Building Manus.](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) Manus Blog, 2025-07-18.
+4. <span id="r4"></span>Cursor. [Dynamic context discovery.](https://cursor.com/blog/dynamic-context-discovery) Cursor Blog, 2026-01-06.
+5. <span id="r5"></span>Jeremy Hadfield et al. [How we built our multi-agent research system.](https://www.anthropic.com/engineering/multi-agent-research-system) Anthropic Engineering, 2025-06-13.
+6. <span id="r6"></span>Manus. [Wide Research: Beyond the Context Window.](https://manus.im/blog/manus-wide-research-solve-context-problem) Manus Blog, 2025-10-29.
+7. <span id="r7"></span>Walden Yan. [Don't Build Multi-Agents.](https://cognition.com/blog/dont-build-multi-agents) Cognition Blog, 2025-06-12.
+8. <span id="r8"></span>Chenyu Zhu. [dsh-reference-anything.](https://github.com/Chael-Chael/dsh-reference-anything) GitHub, 2026.
+9. <span id="r9"></span>DeepSeek. [DeepSeek Harness.](https://github.com/deepseek-ai/deepseek-harness) GitHub. Checked against 0.3.0-rc.4.
+10. <span id="r10"></span>Konstantin Dunas. [On the Nature of the Swarm.](https://www.primeintellect.ai/blog/on-the-nature-of-the-swarm) Prime Intellect Blog, 2026-10-06.
+11. <span id="r11"></span>Chupei Wang, Jiaqiu Vince Sun. [Unable to Forget: Proactive Interference Reveals Working Memory Limits in LLMs Beyond Context Length.](https://arxiv.org/abs/2506.08184) ICML 2025 Workshop on Long Context Foundation Models.
+12. <span id="r12"></span>Sourav Chattaraj, Kanak Raj. [LLMs Remember First, Forget Last: Dual-Process Interference in Large Language Models.](https://arxiv.org/abs/2603.00270) arXiv:2603.00270, 2026.
+13. <span id="r13"></span>Lance Martin. [The components of agent memory.](https://www.anthropic.com/engineering/components-of-agent-memory) Anthropic Engineering, 2026-11-06.
+14. <span id="r14"></span>Di Wu et al. [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory.](https://arxiv.org/abs/2410.10813) ICLR 2025.
+15. <span id="r15"></span>Yuanzhe Hu, Yu Wang, Julian McAuley. [Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions.](https://arxiv.org/abs/2507.05257) arXiv:2507.05257, 2025.
+16. <span id="r16"></span>Amp. [Handoff (No More Compaction).](https://ampcode.com/news/handoff) Amp News, 2025-10-23.
+17. <span id="r17"></span>Amp. [Amp, Rebuilt.](https://ampcode.com/news/neo) Amp News, 2026-05-06.
+18. <span id="r18"></span>Anthropic. [Claude Code v2.1.333 release notes.](https://github.com/anthropics/claude-code/releases/tag/v2.1.333) GitHub, 2026-11-30.
+19. <span id="r19"></span>Junde Wu et al. [Git Context Controller: Manage the Context of LLM-based Agents like Git.](https://arxiv.org/abs/2508.00031) arXiv:2508.00031, 2025.
+20. <span id="r20"></span>Rulin Shao et al. [Context Language Models.](https://arxiv.org/abs/2609.37725) arXiv:2609.37725, 2026.
+21. <span id="r21"></span>Ephemeral AI Lab. [LayerFS.](https://github.com/Ephemeral-AI-Lab/layerfs) GitHub.
+22. <span id="r22"></span>Jujutsu contributors. [Jujutsu: a Git-compatible version control system.](https://github.com/jj-vcs/jj) GitHub.
+23. <span id="r23"></span>Iterative. [DVC: Data Version Control.](https://dvc.org/) dvc.org.
+24. <span id="r24"></span>NixOS. [Nix flakes and flake.lock.](https://nixos.wiki/wiki/Flakes) NixOS Wiki.
+25. <span id="r25"></span>Salsa contributors. [Salsa: a framework for on-demand, incremental computation.](https://github.com/salsa-rs/salsa) GitHub.
+26. <span id="r26"></span>Yingying Liu, Junzhou Fang, Chenxiong Qian. [When Agent Context Goes Stale: Incoherence in Volatile Agent Context.](https://arxiv.org/abs/2610.05281) SOSP 2026 AgenticOS Workshop, 2026-10-04. Code and data: [github.com/FFFFFFFANG1/Concord](https://github.com/FFFFFFFANG1/Concord).
+27. <span id="r27"></span>Zhilin Yang et al. [HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering.](https://arxiv.org/abs/1809.09600) EMNLP 2018.
+28. <span id="r28"></span>momo. A Xiaohongshu post on DSH community plugins and “everything is a plugin”, 2026-11.

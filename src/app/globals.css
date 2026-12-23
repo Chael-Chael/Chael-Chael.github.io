@@ -99,7 +99,7 @@ html.dark {
   --font-fangzheng: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-tiempos: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-tiempos-headline: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  --font-mono: 'Maple Mono', var(--font-cjk), ui-monospace, 'SF Mono', Consolas, monospace;
   
   /* Font sizes */
   --font-size-xs: 0.75rem;

@@ -18,6 +18,7 @@ import SchemeToggle, { type Scheme } from './SchemeToggle';
 import AsciiSkyBackdrop from './AsciiSkyBackdrop';
 import PublicationThumb from './PublicationThumb';
 import ProjectBox from './ProjectBox';
+import NpmDownloads from './NpmDownloads';
 import NoteCover from './NoteCover';
 
 interface PortfolioHomeProps {
@@ -287,7 +288,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                     <span className={styles.projectDetails}>
                       <span className={styles.projectTitleRow}>
                         <strong>{item.title}</strong>
-                        <span className={styles.projectStars} aria-live="polite">{stars}</span>
+                        <span className={styles.projectStars} aria-live="polite">{item.npm && <NpmDownloads name={item.npm} />}{stars}</span>
                       </span>
                       <span className={styles.projectDescription}>{item.description}</span>
                       <span className={styles.projectFooter}>

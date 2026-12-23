@@ -5,7 +5,7 @@ import { PiFlask as FlaskConical, PiNotePencil as NotebookPen } from 'react-icon
 import type { BlogPost } from '@/types/blog';
 import FlowShell, { FlowFooter, FlowMarkdown, FlowSection } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
-import { CopyBlock } from '@/components/flow/PublicationDetailPage';
+import Code from '@/components/flow/Code';
 import { VizLang } from '@/components/viz/Viz';
 import { ReadMoreCard, RelatedContext } from './ReadMore';
 
@@ -128,7 +128,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
           </RelatedContext.Provider>
           <div className={`${flow.prose} ${flow.article}`}>
             <h2 id="cite" data-rail="">{zh ? '引用' : 'Cite'}</h2>
-            <CopyBlock text={bibtex(post, section)} />
+            <Code text={bibtex(post, section)} lang="bibtex" wrap />
           </div>
         </article>
       </FlowSection>

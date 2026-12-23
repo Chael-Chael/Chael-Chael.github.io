@@ -57,52 +57,79 @@
 .pageHeadCompact .back, .pageHeadCompact .headAside { margin-top: 0; padding-top: 0; }
 
 /* ------------------------------------------------------------ section rail */
-/* bars beside the column: one per section, the one in view long and dark; hover reveals the titles */
+/* docked to the window's left edge. Wide windows list every title; narrower ones get RailWheel's ticks.
+   .flow keeps a transform from its entrance animation, so position: fixed would pin to the column;
+   instead both sit absolutely inside the sticky rail and reach back to the window edge. */
 .rail { position: sticky; z-index: 5; top: 28px; height: 0; }
 .rail ul {
   position: absolute;
   top: 14px;
-  right: calc(100% + 20px);
-  display: grid;
+  left: calc((100% - 100vw) / 2 + 24px);
+  display: none;
   grid-template-columns: minmax(0, 1fr);
-  width: 220px;
-  max-height: min(70vh, 640px);
+  width: min(260px, calc((100vw - 100%) / 2 - 48px));
+  max-height: calc(100vh - 120px);
   margin: 0;
   padding: 6px 0;
   overflow-y: auto;
   scrollbar-width: none;
   list-style: none;
-  border-radius: 12px;
-  transition: background-color 200ms ease;
 }
 .rail ul::-webkit-scrollbar { display: none; }
-.rail ul:hover, .rail ul:focus-within { background: var(--flow-bg, #fff); }
 .rail a {
   display: flex;
-  flex-direction: row-reverse;
   align-items: center;
   gap: 10px;
-  height: 18px;
+  min-height: 26px;
   padding: 0 8px;
+  border-radius: 8px;
   color: var(--fg-muted);
   font-size: 13px;
+  line-height: 1.35;
   text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
 }
-.rail i { flex: none; width: 14px; height: 2px; border-radius: 2px; background: var(--dash); transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease; }
-.rail li[data-level='3'] i { width: 8px; }
-.rail a:hover i { width: 20px; background: var(--fg-muted); }
-.rail a[aria-current] i { width: 26px; background: var(--title); }
-.rail a span,
-.rail a small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
-.rail a small { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
-.rail li[data-level='3'] a { font-size: 12px; }
-.rail ul:hover a span, .rail ul:hover a small,
-.rail ul:focus-within a span, .rail ul:focus-within a small { opacity: 1; transform: none; }
-.rail a:hover { color: var(--title); }
+.rail li[data-level='3'] a { padding-left: 22px; font-size: 12.5px; }
+.rail a i { flex: none; width: 8px; height: 2px; border-radius: 2px; background: var(--dash); transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease; }
+.rail a:hover { background: var(--muted-bg); color: var(--title); }
+.rail a:hover i { background: var(--fg-muted); }
 .rail a[aria-current] { color: var(--title); font-weight: 600; }
+.rail a[aria-current] i { width: 16px; background: var(--title); }
+.rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a small { flex: none; margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
 
-/* narrow screens: no table of contents (the left rail only shows when there is room for it) */
-@media (max-width: 1139px) {
+/* the wheel (RailWheel.tsx): ticks centered in the window, one title beside the lit tick */
+.wheel { position: absolute; top: calc(50vh - 28px); left: calc((100% - 100vw) / 2 + 16px); display: flex; flex-direction: column; width: 24px; transform: translateY(-50%); }
+.wheel button { display: flex; flex: none; align-items: center; justify-content: center; width: 100%; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; }
+.wheel button:focus-visible { outline: 2px solid var(--title); outline-offset: 1px; }
+.wheel i { display: block; height: 2px; border-radius: 2px; background: var(--title); transition: width 150ms ease-out, opacity 150ms ease-out; }
+.wheelCount { position: absolute; left: 0; width: 24px; padding: 4px 0; color: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; pointer-events: none; }
+.wheelTip {
+  position: absolute;
+  left: 32px;
+  max-width: min(320px, calc((100vw - 100%) / 2 + 220px));
+  overflow: hidden;
+  padding: 5px 10px;
+  border: 1px solid var(--dash);
+  border-radius: 8px;
+  background: var(--flow-bg, #fff);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  color: var(--title);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .wheel i { transition: none; } }
+@media (min-width: 1280px) {
+  .rail ul { display: grid; }
+  .wheel { display: none; }
+}
+
+/* phones and narrow windows: no table of contents (the bars need a margin beside the column) */
+@media (max-width: 899px) {
   .rail { display: none; }
 }
 
@@ -279,41 +306,50 @@ div.headSky {
 
 /* ------------------------------------------------------------ code block */
 
-.codeBlock { position: relative; }
+.codeBlock { margin: 0 0 16px; overflow: hidden; border: 1px solid var(--dash); border-radius: 12px; background: var(--muted-bg); }
 
-.codeBlock pre {
-  margin: 0;
-  padding: 14px 16px;
-  overflow-x: auto;
-  color: var(--title);
-  border: 1px solid var(--dash);
-  border-radius: 9px;
-  background: var(--muted-bg);
-  font: 12px/1.65 ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-cjk), monospace;
-  scrollbar-width: thin;
-}
+.codeBar { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--dash); }
+.codeLang { color: var(--fg-muted); font: 600 11px/1 var(--font-mono); letter-spacing: 0.04em; }
 
 .copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   cursor: pointer;
-  color: var(--title);
-  border: 1px solid var(--dash);
-  border-radius: 8px;
-  background: var(--flow-bg, #fff);
-  font: inherit;
-  font-size: var(--type-caption);
-  font-weight: 500;
-  transition: background-color 300ms ease;
+  color: var(--fg-muted);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
-.copy:hover { background: var(--muted-bg-hover); }
-.copy svg { width: 12px; height: 12px; }
+.copy:hover { color: var(--title); background: var(--muted-bg-hover); }
+.copy svg { width: 14px; height: 14px; }
+
+/* .codeBlock .codePre outranks .prose pre. */
+.codeBlock .codePre {
+  margin: 0;
+  padding: 14px 18px 16px;
+  overflow-x: auto;
+  color: var(--title);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 12.5px/1.7 var(--font-mono);
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dash) transparent;
+}
+
+.codeBlock .codePre code { padding: 0; border: 0; background: none; font: inherit; }
+.codeBlock .codeWrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.codeLine { display: block; min-height: 1lh; }
+
+/* Shiki dual theme: each token carries both colours. */
+.codePre span[style] { color: var(--shiki-light); font-style: var(--shiki-light-font-style); font-weight: var(--shiki-light-font-weight); }
+:global(html[data-scheme='dark']) .codePre span[style] { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); font-weight: var(--shiki-dark-font-weight); }
 
 /* ------------------------------------------------------------ markdown */
 
@@ -355,8 +391,8 @@ div.headSky {
 
 .prose blockquote { margin: 0 0 14px; padding: 2px 0 2px 14px; color: var(--fg-muted); border-left: 2px solid var(--dash); }
 
-.prose code { padding: 1px 5px; color: var(--text-strong); border: 1px solid var(--dash); border-radius: 5px; background: var(--muted-bg); font: 0.86em ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-cjk), monospace; }
-.prose pre { margin: 0 0 14px; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--dash); border-radius: 9px; background: var(--muted-bg); font-size: var(--type-caption); line-height: 1.65; }
+.prose code { padding: 1px 5px; color: var(--text-strong); border: 1px solid var(--dash); border-radius: 5px; background: var(--muted-bg); font: 0.86em var(--font-mono); }
+.prose pre { margin: 0 0 14px; padding: 14px 16px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; border: 1px solid var(--dash); border-radius: 9px; background: var(--muted-bg); font-size: var(--type-caption); line-height: 1.65; }
 .prose pre code { padding: 0; border: 0; background: none; font-size: inherit; }
 
 .prose hr { height: var(--hair, 1px); margin: 20px 0; border: 0; background: var(--dash-h); }
@@ -430,10 +466,17 @@ div.headSky {
 .takeaways li::before { content: counter(tk); color: var(--fg-muted); font-size: var(--type-caption); font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .prose .inlineLogo { display: inline-block; height: 1em; vertical-align: -0.15em; }
 
-.prose table { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: var(--type-body); }
+/* markdown tables: framed like code blocks, scroll sideways on narrow screens */
+.tableWrap { margin: 0 0 14px; overflow-x: auto; border: 1px solid var(--dash); border-radius: 12px; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; }
+.prose .tableWrap table { width: 100%; margin: 0; border-collapse: collapse; font-size: var(--type-caption); line-height: 1.55; }
 .prose th,
-.prose td { padding: 8px 10px 8px 0; border-bottom: 0 none; text-align: left; vertical-align: top; }
-.prose th { color: var(--title); font-size: var(--type-caption); font-weight: 650; }
+.prose td { padding: 9px 14px; border: 0; border-top: 1px solid var(--dash); text-align: left; vertical-align: top; }
+.prose thead th { border-top: 0; background: var(--muted-bg); color: var(--title); font-weight: 650; white-space: nowrap; }
+.prose th + th,
+.prose td + td { border-left: 1px solid var(--dash); }
+/* a table caption is the paragraph right after the table, styled like a figure caption */
+.prose .tableWrap + p:has(> strong:first-child) { margin: -2px 0 22px; color: var(--fg-muted); font-size: var(--type-caption, 14px); line-height: 1.55; }
+.prose .tableWrap + p:has(> strong:first-child) strong { color: var(--title); font-weight: 650; }
 
 @media (max-width: 768px) {
   .pair { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
