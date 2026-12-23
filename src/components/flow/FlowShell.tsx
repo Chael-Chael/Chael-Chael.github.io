@@ -52,7 +52,7 @@ interface FlowShellProps {
  * A subpage: one head (back, title, intro, aside) at the top of the homepage's dashed column, a rail of
  * the column's sections beside it on wide screens (a row of chips on narrow ones), then the sections.
  */
-export default function FlowShell({ lead, intro, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, rail = true, children }: FlowShellProps) {
+export default function FlowShell({ lead, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, rail = true, children }: FlowShellProps) {
   const flowRef = useRef<HTMLDivElement>(null);
   const [scheme, setScheme] = useState<Scheme>('light');
   return (
