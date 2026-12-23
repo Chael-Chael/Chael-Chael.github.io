@@ -7,7 +7,8 @@ author = "Chenyu Zhu"
 language = "zh"
 
 [cover]
-image = "/images/blog/proactive-context-engineering/cover.webp"   # scripts/gen-pce-cover.py
+image = "/images/blog/proactive-context-engineering/propagation.svg"   # scripts/gen-pce-cover.py
+share = "/images/blog/proactive-context-engineering/share.png"
 motif = "blocks"
 title = "Proactive Context"
 subtitle = "propagation in agent swarms"

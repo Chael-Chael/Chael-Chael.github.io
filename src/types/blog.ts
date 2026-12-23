@@ -34,6 +34,8 @@ export interface BlogCover {
   seed?: number;
   /** A hand-made cover under public/ (e.g. an animated gif); it replaces the generated svg. */
   image?: string;
+  /** Static png/jpg for link previews; most sites reject svg. Falls back to the cover. */
+  share?: string;
 }
 
 /** One language of a post: `<slug>.<lang>.md` (+ optional `<slug>.<lang>.toml` overriding title/excerpt/takeaways). */

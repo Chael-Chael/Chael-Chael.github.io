@@ -67,7 +67,7 @@ tags = ["Undergraduate", "EIC"]
 
 # 首页各区块展示数量。
 [limits]
-publications = 2
+publications = 3
 projects = 4
 
 # 研究方向，可自由增删并调整顺序。

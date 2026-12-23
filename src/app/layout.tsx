@@ -11,6 +11,8 @@ import ViewTransitionProvider from '@/components/transition/ViewTransitionProvid
 export async function generateMetadata(): Promise<Metadata> {
   const config = getConfig();
   return {
+    // Link previews need absolute image URLs.
+    metadataBase: new URL('https://chael-chael.github.io'),
     title: {
       default: config.site.title,
       template: `%s | ${config.site.title}`,

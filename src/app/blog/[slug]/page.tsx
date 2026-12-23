@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = getPostBySlug(slug);
   if (!post) return {};
 
+  const share = (typeof post.cover === 'object' && post.cover.share) || post.image;
   return {
     title: post.title,
     description: post.excerpt,
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: 'article',
       title: post.title,
       description: post.excerpt,
-      images: post.image ? [post.image] : undefined,
+      images: share ? [share] : undefined,
     },
   };
 }

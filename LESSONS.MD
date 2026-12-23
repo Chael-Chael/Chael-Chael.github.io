@@ -22,6 +22,7 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 书本、软件盒子、精装书这类拟物封面已整体删除，用户明确否决，不要再加阴影、书脊、反光之类的装饰。现在所有封面都走 `PublicationThumb.tsx` 里的 `Cover` 组件（`.cover`：圆角 8px，1px 淡描边，白底）。
 - 论文：直接用论文首页（bib 里的 `first_page`），竖版 3:4。项目：用 `open-source.toml` 里的 `image`（用户上传的 logo/banner）。只有博客用生成的封面。
 - 博客封面由 `scripts/gen-covers.mjs` 生成（在 toml 里写 `[cover]` 表），风格参考 Wenhao Chai 的博客：纯白底（不要米黄）、黑色 grotesk 标题、等宽小标签、黑色线稿配一种橙色强调。中文标题要在 `[cover] title` 里另写一个英文短标题，因为嵌入的 Space Grotesk 没有中文字形。
+- `cover.svg` 每次 `npm run dev` / `build` 都会被 `gen-covers.mjs` 重写，手工做的封面不能用这个文件名；用别的名字，再在 toml 的 `[cover] image` 里指过去。动画封面用 SVG + CSS（在 `<img>` 里能播放，比 WebP 小很多），社交分享图另给一张 PNG（`[cover] share`），因为多数平台不认 SVG。
 - 论文到列表项的映射仍然有两份（`src/lib/showcase.ts` 和 `DynamicPageClient.tsx`），都调用 `src/lib/publicationImages.ts`，改封面来源只改这一个文件。
 - `.workRow > img` 有一条旧规则把图片固定成 94×68，博客行的封面要单独覆盖 `width:100%; height:auto`。
 
