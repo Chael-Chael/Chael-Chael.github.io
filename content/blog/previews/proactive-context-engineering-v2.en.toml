@@ -1,2 +1,0 @@
-title = "Proactive Context Engineering for Multi-Agent Handoffs"
-excerpt = "How do agents learn that a conversation they relied on has changed? I use a context lockfile to track dependencies across sessions and measure delivery, acknowledgment and adoption across three models."
