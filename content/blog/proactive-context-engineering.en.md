@@ -555,9 +555,13 @@ Each model then ran 15 extended cases and a replay of one real handoff. The exte
 
 ### 4.3 Models and runtime settings
 
-I used DSH `0.3.0-rc.4`. DeepSeek V4.1 Flash ran the full suite. MiniMax-M4 and GLM-5.3-Flash ran the core, extended and real cases. Comparisons pair the same model on the same gateway with `high` reasoning effort and the provider’s default temperature. Each response had a 32,000-token output cap. The preview budget was 16 KiB and the QA runner allowed 420 seconds per turn. The receiving agent’s only external tool was `reference`, scoped to the current run.
+The main QA experiments used DSH `0.3.0-rc.4` with receiving models accessed through WorkBuddy. DeepSeek V4.1 Flash covered all conditions. MiniMax-M4 and GLM-5.3-Flash covered the core set, the extended set and real handoffs.
 
-I used WorkBuddy to run the models on the receiving side. I used separate worktrees and DSH profiles for the two versions. Within each batch the runner shuffled cases and conditions for each repetition using base seed `20261220`. Each run logged the plugin commit, model, settings and per-turn usage.
+For each case, paired conditions used the same receiving model, gateway and client-side decoding settings. Reasoning effort (`reasoningEffort`) was set to `high` throughout. For each model, all conditions used the server’s default temperature setting.
+
+All conditions used an output limit of 32,000 tokens per model call (`maxTokens`). A QA run could involve multiple calls, and reported token usage sums across those calls. Each turn had a 16 KiB reference preview budget and a 420-second timeout. The receiving agent’s only external tool was `reference`, with access restricted to the current run directory.
+
+The two versions used separate worktrees and DSH profiles. The runner shuffled cases and conditions within each batch for each repetition. The base seed `20261220` controlled only the order of execution. Each run logged the plugin commit, model, settings and per-turn usage.
 
 ### 4.4 Run counts
 
