@@ -100,7 +100,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
             )}
           </div>
           <div className={flow.articleHead}>
-            <p className={flow.articleTitle} role="heading" aria-level={1}>{post.title}</p>
+            <p className={`${flow.articleTitle} dfx-title`} role="heading" aria-level={1}>{post.title}</p>
             {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
           </div>
           <div className={flow.byline}>

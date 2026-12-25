@@ -43,7 +43,7 @@
 .left::-webkit-scrollbar { display: none; }
 
 .visitorCounter { display: flex; justify-content: center; padding: 32px 16px; border-top: 1px solid var(--line); }
-.visitorCounter img { display: block; max-width: 100%; height: auto; }
+.visitorCounter img { display: block; width: 70%; height: auto; }
 
 .flow {
   width: min(720px, calc(100% - 32px));
@@ -220,40 +220,7 @@
   transition: background 180ms ease;
 }
 
-.socialPills a:hover { background: #e7e7e4; }
 .socialPills svg { flex: none; width: 15px; height: 15px; }
-
-.commitHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.commitHead strong { font-size: var(--type-caption); font-weight: 600; }
-.commitHead a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #454542;
-  font-size: var(--type-caption);
-  text-decoration: none;
-}
-
-.commitHead a svg { width: 14px; height: 14px; transition: transform 180ms ease; }
-.commitHead a:hover svg { transform: translateX(3px); }
-
-.contributionScroll { max-width: 100%; margin-top: 8px; }
-.githubCalendar { width: 100% !important; color: #72726d; font-variant-numeric: tabular-nums; }
-.contributionScroll :global(.react-activity-calendar__scroll-container) { display: flex; justify-content: flex-end; width: 100%; overflow: hidden !important; }
-/* fixed height (natural block size); on narrow screens the oldest weeks are cropped on the left */
-.contributionScroll :global(.react-activity-calendar__calendar) { flex: none; width: auto !important; height: auto !important; }
-.contributionScroll :global(.react-activity-calendar__footer) { color: #72726d; font-size: var(--type-caption); }
-.contributionBlock { outline: none; transition: opacity 180ms ease; }
-.contributionBlock:hover,
-.contributionBlock:focus { opacity: 0.72; }
-.contributionTooltip { z-index: 20; padding: 6px 8px !important; border-radius: 6px !important; background: #18181b !important; font-size: var(--type-caption) !important; }
 
 .experienceList { display: grid; }
 .experienceItem { padding-block: 12px; border-bottom: 0 none; }
@@ -308,7 +275,6 @@
   transition: background var(--motion-fast) var(--motion-ease);
 }
 
-.workRow:hover { background: #fafaf8; }
 .publicationEntry .workRow > svg { align-self: center; }
 
 .publicationActions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 12px 112px; }
@@ -692,7 +658,6 @@
   .flowSection { padding: 22px 18px; }
   .profileHeader { grid-template-columns: 76px minmax(0, 1fr); }
   .avatar { width: 76px; }
-  .contributionScroll { margin-inline: -18px; padding-inline: 18px; }
   .workRow { grid-template-columns: 70px minmax(0, 1fr) 16px; gap: 12px; }
   .workRow > img { width: 70px; height: 54px; }
   .publicationActions { padding-left: 82px; }
@@ -703,7 +668,6 @@
 
 @media (max-width: 520px) {
   .profileHeader { align-items: start; }
-  .commitHead a { white-space: nowrap; }
   .experienceRow { grid-template-columns: 42px minmax(0, 1fr) 16px; }
   .experienceLogo { width: 42px; height: 42px; }
   .experienceMeta { grid-column: 2; text-align: left; }
@@ -745,7 +709,7 @@
   --fg-muted: #6f6f78;
   --muted-bg: #f1f1f1;
   --muted-bg-hover: #e6e6e6;
-  --row-hover: #f7f7f7;
+  --card-hover: #f7f7f7;
   --primary: #52525b;
   --primary-hover: #3f3f46;
   width: min(690px, calc(100% - 32px));
@@ -804,7 +768,6 @@
   font-weight: 500;
   transition: background-color 200ms ease;
 }
-.socialPills a:hover { background: var(--muted-bg-hover); }
 
 /* list rows: hover tint, dashed line between rows */
 .experienceList,
@@ -829,7 +792,6 @@
 /* experiences */
 .experienceItem { padding: 0; }
 .experienceRow { padding: 12px; transition: background-color 300ms ease; }
-.experienceRow:hover { background: var(--row-hover); }
 .experienceRow:active { transform: none; }
 .experienceMain strong { color: var(--title); font-size: var(--type-heading); font-weight: 600; }
 .experienceMain small,
@@ -855,10 +817,7 @@
 .publicationMeta span { padding: 1px 6px; color: var(--title); }
 
 /* publications + blog */
-.publicationEntry:hover { background: var(--row-hover); }
 .workRow { padding: 12px; }
-.workRow:hover { background: transparent; }
-.workList > .workRow:hover { background: var(--row-hover); }
 .workCopy strong { color: var(--title); font-weight: 700; }
 .workCopy small,
 .workCopy .publicationAuthors { color: var(--fg-muted); }
@@ -909,8 +868,6 @@
   font-weight: 500;
   transition: background-color 300ms ease;
 }
-.viewAll:hover,
-.projectViewAll a:hover { border: 0; background: var(--primary-hover); }
 .viewAll:active,
 .projectViewAll a:active { transform: none; }
 .viewAll svg,
@@ -922,7 +879,6 @@
 
 /* news */
 .newsItem { padding: 12px; }
-.newsItem:hover { background: var(--row-hover); }
 .newsItem time { color: var(--title); font-size: 14px; font-weight: 500; }
 .newsItem p { color: var(--fg-muted); }
 
@@ -998,7 +954,7 @@
   --fg-muted: #9a9aa3;
   --muted-bg: #1f1f22;
   --muted-bg-hover: #2a2a2e;
-  --row-hover: #18181b;
+  --card-hover: #18181b;
   --primary: #e4e4e7;
   --primary-hover: #ffffff;
   background-color: #0e0e0f; /* same as the page: the column must not read as a card (design.md) */
@@ -1019,10 +975,6 @@
 /* profile */
 :global(html[data-scheme='dark']) .profileBio { color: #d4d4d8; }
 :global(html[data-scheme='dark']) .profileCollaboration { color: #9a9aa3; }
-:global(html[data-scheme='dark']) .commitHead a { color: #a1a1aa; }
-:global(html[data-scheme='dark']) .githubCalendar,
-:global(html[data-scheme='dark']) .contributionScroll :global(.react-activity-calendar__footer) { color: #8a8a92; }
-:global(html[data-scheme='dark']) .contributionTooltip { color: #141414 !important; background: #ededed !important; }
 
 /* rows, logos, previews */
 :global(html[data-scheme='dark']) .experienceLogo { border-color: var(--dash); background: #fff; }
@@ -1073,7 +1025,6 @@
 
 /* notes index: the newest note as a feature (cover across the column, title, excerpt) */
 .featureNote { display: grid; gap: 14px; margin-inline: -11px; padding: 12px; color: inherit; text-decoration: none; transition: background var(--motion-fast) var(--motion-ease); }
-.featureNote:hover { background: var(--row-hover); }
 .featureCopy { display: grid; gap: 5px; }
 /* same type as the list rows below it: only the cover is bigger */
 .featureCopy strong { color: var(--title); font-size: var(--type-heading); font-weight: 700; line-height: 1.35; }
@@ -1107,8 +1058,7 @@
 .publicationMeta span,
 .publicationActions a,
 .publicationActions a:hover { border: 0; background: var(--muted-bg); }
-.experienceTags a:hover,
-.publicationActions a:hover { background: var(--muted-bg-hover); }
+.experienceTags a:hover { background: var(--muted-bg-hover); }
 .experienceLogo,
 :global(html[data-scheme='dark']) .experienceLogo { border: 0; outline: 1px solid var(--line); outline-offset: -1px; }
 
@@ -1125,8 +1075,66 @@
 :global(html[data-scheme='dark']) .viewAll,
 :global(html[data-scheme='dark']) .projectViewAll a { box-shadow: none; }
 :global(html:not([data-scheme="dark"])) .viewAll, :global(html:not([data-scheme="dark"])) .projectViewAll a { background: #000; }
-:global(html:not([data-scheme="dark"])) .viewAll:hover, :global(html:not([data-scheme="dark"])) .projectViewAll a:hover { background: #2a2a2a; }
 :global(html[data-scheme='dark']) .viewAll,
 :global(html[data-scheme='dark']) .projectViewAll a { color: #000; background: #fff; }
-:global(html[data-scheme='dark']) .viewAll:hover,
-:global(html[data-scheme='dark']) .projectViewAll a:hover { background: #e0e0e0; }
+
+/* ───────────── dither hovers (masks in src/app/dither-fx.css) ───────────── */
+
+/* buttons: orange spreads from the pointer, drawn by InkFill */
+.viewAll,
+.projectViewAll a,
+.publicationActions a,
+.socialPills a { position: relative; isolation: isolate; overflow: hidden; transition: color 200ms ease 60ms; }
+
+/* list rows and project cards: a plain grey ground fades in */
+.publicationEntry,
+.workList > .workRow,
+.featureNote,
+.experienceRow,
+.newsItem,
+.projectCard { position: relative; isolation: isolate; }
+.publicationEntry::after,
+.workList > .workRow::after,
+.featureNote::after,
+.experienceRow::after,
+.newsItem::after,
+.projectCard::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-hover);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+/* the project card has no padding of its own, so its ground takes the cell's */
+.projectCard::after { inset: -12px; border-radius: 20px; }
+
+@media (hover: hover) {
+  .viewAll:hover,
+  .projectViewAll a:hover,
+  .publicationActions a:hover,
+  .socialPills a:hover { color: #101010 !important; }
+  .publicationEntry:hover::after,
+  .workList > .workRow:hover::after,
+  .featureNote:hover::after,
+  .experienceRow:hover::after,
+  .newsItem:hover::after,
+  .projectCard:hover::after { opacity: 1; }
+}
+.viewAll:focus-visible,
+.projectViewAll a:focus-visible,
+.publicationActions a:focus-visible,
+.socialPills a:focus-visible { color: #101010 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .publicationEntry::after,
+  .workList > .workRow::after,
+  .featureNote::after,
+  .experienceRow::after,
+  .newsItem::after,
+  .projectCard::after { transition: none; }
+}

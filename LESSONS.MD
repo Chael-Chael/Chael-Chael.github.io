@@ -52,7 +52,7 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 ## 深色模式栏目底色
 
 - 中间栏 `.flow` 的深色底色曾写死成 `#121214`，页面是 `#0e0e0f`，于是栏目看起来像一张浮起的卡片，违背 design.md 里"不用卡片分段"。栏目底色必须等于页面底色；按钮外框等需要"挖空"栏目底色的地方用 `var(--flow-bg)`，不要再写死颜色。
-- 子页面抬头也用 ascii-sky（`FlowShell` 里挂 `AsciiSkyBackdrop`，样式 `.headSky`，比首页短，400px 内淡完）。为了让天空透到抬头后面，子页面的栏目背景设成透明（`.skyFlow`）；这依赖"栏目底色 = 页面底色"，两者若再分开，子页面会和首页不一致。
+- （已停用，见“首屏背景”）子页面抬头也用 ascii-sky（`FlowShell` 里挂 `AsciiSkyBackdrop`，样式 `.headSky`，比首页短，400px 内淡完）。为了让天空透到抬头后面，子页面的栏目背景设成透明（`.skyFlow`）；这依赖"栏目底色 = 页面底色"，两者若再分开，子页面会和首页不一致。
 
 ## 页面切换动画
 
@@ -121,3 +121,51 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 ## 博客正文中的美元符号
 
 2026-12-23。PCE 英文版第 5.4 节在同一段连续写多个美元金额时，Markdown 把两处美元符号之间的文字渲染成了行内公式。正文把金额写成 `\$0.006`，图表 JSON 保留原样。刷新英文页，核对金额和英文单词都按普通文本显示，费用段落没有 `.katex` 节点。
+
+## 未发布的博客草稿
+
+2026-12-24。src/lib/blog.ts 会把 content/blog/ 顶层的文章元数据直接加入列表，空正文或 draft = true 都不会隐藏文章。未发布的 Markdown 和 TOML 放在 content/blog/drafts/。准备发布时只把正文和元数据移到上一级，资料留在草稿目录。
+
+## X 上的博客介绍视频
+
+2026-12-24。PCE 介绍视频在 videos/pce-dots/（发布版，点阵，几何和配色取自 scripts/gen-pce-cover.py）和 videos/pce-intro/（第一版，等距薄片，带 CPU 缓存类比，用户已否决该类比），都已加入 .gitignore。参考 Wenhao Chai 的帖子：点赞最高的两条都是 16–18 秒，白底、黑线稿、一种橙色，一个主体物件贯穿全片，数字自己增长，静音也能看懂。
+
+- 用 huashu-motion 渲染。`om render` 默认在片尾加工具水印，根元素要写 `data-om-signature="off"`。`om render --help` 会直接开始渲染，不会显示帮助。
+- `om qa` 会报“画面几乎不动”，它对标的是快剪发布片。用同一命令测参考视频再比较：参考片均值 0.22 和 0.05，本片 0.14。
+- 柱状图动画里各组必须从同一个起点开始计数。上一幕留下的薄片曾让对照组从 8–11 起步、PCE 从 1 起步，看起来像不公平的比较。
+- GSAP 会把 CSS 的 `translate(-50%)` 固化成像素，文字变宽后就会偏。居中用 `gsap.set(el, { xPercent: -50 })`。
+- AAC 编码后峰值会升到 0 dBFS，导出时先降 1.5 dB。
+- 飞入的点落位后要立刻接上目标点的高亮，两段动画之间留空会闪一下灰。抽帧检查时用每秒 30 帧截落位瞬间才看得到。
+- 重跑截图脚本前先删旧截图：某条 ffmpeg 失败时旧图会留在原处，看起来像新片的画面。
+
+## 首页成就时间线
+
+2026-12-25。`ContributionTimeline.tsx` 替换了 GitHub 热力图，标签由 `src/lib/timeline.ts` 从内容文件生成，不要另建一份列表。
+
+- 论文靠 bib 的 `released`（首次公开）和 `accepted`（录用，配合 `booktitle`）上图，项目靠 `open-source.toml` 的 `created`，博客用 `date` 和 `[cover] title`。没填日期就不出现；只填到月份时放在月中，悬停只显示月份。
+- 贡献数超过 30 封顶，否则单日高峰（2026-01-17 有 50 次）会把其他柱子压扁。悬停显示真实数字。
+- 趋势线下的点阵格子取整数个设备像素，再偏移 1/8 格。否则 150% 缩放时点的边缘落在半像素上，会出现横条纹。截图检查要用真实像素，CDP 的 `clip` 会重新采样。
+- 只显示最近 365 天，更早的内容会自动移出。
+
+## dithercn（src/lib/dither）
+
+2026-12-25。
+
+- 不要跑 `shadcn init`，它会改写 `globals.css` 里的 `--primary` 等颜色。`components.json` 是手写的最小配置。
+- `shadcn add` 遇到已有的 `utils.ts` 会停下来问，非交互环境里直接退出，引擎没装上但依赖已写进 `package.json`。用 `yes n | npx shadcn@latest add ...`。装完检查：skill 会被放进 `src/.agents`、`src/.claude`，要移到根目录；多出的 `cn` 包没人用，可以卸掉；`globals.css` 会多一条重复的 dark 规则和大量空白改动。
+- 引擎默认只认 `.dark`，本站深色是 `html[data-scheme='dark']`。`--dither-*` 的深色值写在这个选择器下，`src/lib/dither/color.ts` 的 `attributeFilter` 加了 `data-scheme`。更新引擎后要重新加上，否则切换主题时颜色不变。
+
+## 首屏背景
+
+2026-12-25。首页和子页面不放背景，这是用户最后的决定。ascii-sky、扩散轨迹、地平线，以及行星、日食、极光等小样都试过，都不要。用户没有主动提出时，不要再加。旧代码 `AsciiSkyBackdrop.tsx`、`src/lib/ascii-sky/`、`public/ascii-sky/` 已不使用，用户确认后再删。
+
+## 点阵交互（dither-fx）
+
+2026-12-25。标题入场、主题切换共用 `src/app/dither-fx.css`，它由 `node scripts/gen-dither-fx.mjs` 生成，不要手改。
+
+- 列表行和项目卡片的悬停点阵做过，用户最后改成纯灰底，不要再加。
+- 主题切换的刷新带每步移动 16px 的整数倍，点阵才会停在原位；否则点会跟着往下滑，看起来发糊。
+- 刷新带的行程取整后会比屏幕高，实心部分必须和行程一样高，否则结束前顶部露出旧配色，看起来是闪屏。改动后用不同窗口高度检查 600–640ms 的帧。
+- 主题切换只在 `html[data-scheme-swap]` 存在时用点阵，页面跳转的转场不受影响。连点两次时用 token 判断，避免先结束的那次清掉后一次的标记。
+- `next dev` 里打开 `/nope/` 会报 500（`[slug]` 加 `output: export` 的限制），404 页要在 `next build` 的 `out/404.html` 上检查。
+- 博客封面的点阵入场做过，用户不要，已删除，不要再加。

@@ -25,6 +25,8 @@ export interface CardItem {
     accent?: string;
     npm?: string;
     slug?: string;
+    /** YYYY-MM-DD, places the project on the homepage timeline. */
+    created?: string;
 }
 
 export interface CardPageConfig extends BasePageConfig {

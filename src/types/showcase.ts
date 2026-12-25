@@ -1,5 +1,6 @@
 import type { SiteConfig } from '@/lib/config';
 import type { Author } from '@/types/publication';
+import type { TimelineEvent } from '@/types/timeline';
 
 export type ShowcaseKind =
   | 'about'
@@ -88,6 +89,7 @@ export interface ShowcaseHomeLocaleData {
   social: SiteConfig['social'];
   home: HomeContentConfig;
   sections: ShowcaseSection[];
+  timeline: TimelineEvent[];
 }
 
 export interface DetailPair {

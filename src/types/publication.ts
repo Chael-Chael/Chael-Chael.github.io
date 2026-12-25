@@ -24,6 +24,9 @@ export interface Publication {
   month?: string;
   affiliations?: Record<string, string>;
   publishedDate?: string;
+  /** First public version and acceptance, YYYY-MM-DD or YYYY-MM; the homepage timeline places its labels by them. */
+  released?: string;
+  accepted?: string;
   doi?: string;
   arxivId?: string;
   pmid?: string;

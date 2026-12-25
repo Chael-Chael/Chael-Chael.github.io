@@ -1,0 +1,7 @@
+.page { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6svh; text-align: center; }
+.noise { position: relative; width: 100%; height: min(56svh, 520px); }
+.shader { position: absolute !important; inset: 0; }
+.page h1 { margin: 8px 0 0; font-size: var(--type-display); font-weight: 650; letter-spacing: -0.02em; }
+.page p { margin: 6px 16px 0; color: #6f6f78; font-size: var(--type-body); }
+:global(html[data-scheme='dark']) .page p { color: #9a9aa3; }
+.page a { margin-top: 22px; }

@@ -1,10 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { cloneElement, useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { GitHubCalendar } from 'react-github-calendar';
-import { Tooltip } from 'react-tooltip';
 import { PiEnvelopeSimple, PiGithubLogo, PiGraduationCap, PiXLogo } from 'react-icons/pi';
 import { SiXiaohongshu } from 'react-icons/si';
 import { PiArrowRight as ArrowRight, PiArrowUpRight as ArrowUpRight, PiCaretDown as ChevronDown, PiX as X } from 'react-icons/pi';
@@ -14,23 +12,19 @@ import type { HomeFeaturedItem, ShowcaseHomeLocaleData } from '@/types/showcase'
 import { vtKey } from '@/lib/viewTransition';
 import styles from './PortfolioHome.module.css';
 import { VerseText, VerseWord, useVerseWaiting } from './VerseText';
-import SchemeToggle, { type Scheme } from './SchemeToggle';
-import AsciiSkyBackdrop from './AsciiSkyBackdrop';
+import SchemeToggle from './SchemeToggle';
 import PublicationThumb from './PublicationThumb';
 import ProjectBox from './ProjectBox';
 import NpmDownloads from './NpmDownloads';
+import InkFill from './InkFill';
 import NoteCover from './NoteCover';
+import ContributionTimeline from './ContributionTimeline';
 
 interface PortfolioHomeProps {
   data: ShowcaseHomeLocaleData;
 }
 
 type GalleryItem = HomeFeaturedItem;
-
-const CALENDAR_THEME = {
-  light: ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#52525b', '#18181b'],
-  dark: ['#1f1f22', '#3f3f46', '#71717a', '#a1a1aa', '#f4f4f5'],
-};
 
 function isExternal(href: string) {
   return /^https?:\/\//.test(href) || href.startsWith('mailto:');
@@ -103,7 +97,6 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState<GalleryItem | null>(null);
   const [repoStars, setRepoStars] = useState<Record<string, number>>({});
-  const [mounted, setMounted] = useState(false);
   // back from a subpage the hero has already been read: show it printed rather than print again
   const [printHero] = useState(() => typeof document === 'undefined' || !document.documentElement.dataset.vtNav);
   const [expandedExperience, setExpandedExperience] = useState<string | null>(data.home.experiences[0]?.organization ?? null);
@@ -114,9 +107,6 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const news = data.sections.find((section) => section.id === 'news');
   const { hero, profile, experiences, limits } = data.home;
 
-  const [scheme, setScheme] = useState<Scheme>('light');
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -175,9 +165,8 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
 
   return (
     <div className={styles.root}>
-      <SchemeToggle onChange={setScheme} />
+      <SchemeToggle />
       <section className={styles.left} aria-label="Portfolio feed" data-scroll-root>
-        <AsciiSkyBackdrop scheme={scheme} />
         <VerseText className={styles.introHero} words={heroPress.words} speed={2} autoplay={printHero}>
           {heroPress.content}
         </VerseText>
@@ -198,38 +187,14 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <p className={styles.profileCollaboration}>{profile.collaboration.replace(/email me\.$/, '')}<a href={email}>email me</a>.</p>
 
               <div className={styles.socialPills}>
-                <a href={github} target="_blank" rel="noreferrer" aria-label={`GitHub: ${githubHandle}`}><PiGithubLogo aria-hidden="true" /><span>{githubHandle}</span></a>
-                {scholar && <a href={scholar} target="_blank" rel="noreferrer" aria-label={`Google Scholar: ${data.author.name}`}><PiGraduationCap aria-hidden="true" /><span>{data.author.name}</span></a>}
-                <a href={email} aria-label={`Email: ${data.social.email}`}><PiEnvelopeSimple aria-hidden="true" /><span>{data.social.email}</span></a>
-                {x && xLabel && <a href={x} target="_blank" rel="noreferrer" aria-label={`X: ${xLabel}`}><PiXLogo aria-hidden="true" /><span>{xLabel}</span></a>}
-                {xiaohongshu && xiaohongshuLabel && <a href={xiaohongshu} target="_blank" rel="noreferrer" aria-label={`小红书: ${xiaohongshuLabel}`}><SiXiaohongshu aria-hidden="true" /><span>{xiaohongshuLabel}</span></a>}
+                <a href={github} target="_blank" rel="noreferrer" aria-label={`GitHub: ${githubHandle}`}><PiGithubLogo aria-hidden="true" /><span>{githubHandle}</span><InkFill /></a>
+                {scholar && <a href={scholar} target="_blank" rel="noreferrer" aria-label={`Google Scholar: ${data.author.name}`}><PiGraduationCap aria-hidden="true" /><span>{data.author.name}</span><InkFill /></a>}
+                <a href={email} aria-label={`Email: ${data.social.email}`}><PiEnvelopeSimple aria-hidden="true" /><span>{data.social.email}</span><InkFill /></a>
+                {x && xLabel && <a href={x} target="_blank" rel="noreferrer" aria-label={`X: ${xLabel}`}><PiXLogo aria-hidden="true" /><span>{xLabel}</span><InkFill /></a>}
+                {xiaohongshu && xiaohongshuLabel && <a href={xiaohongshu} target="_blank" rel="noreferrer" aria-label={`小红书: ${xiaohongshuLabel}`}><SiXiaohongshu aria-hidden="true" /><span>{xiaohongshuLabel}</span><InkFill /></a>}
               </div>
 
-              <div className={styles.commitHead}>
-                <strong>{githubHandle} on GitHub</strong>
-              </div>
-              <div className={styles.contributionScroll}>
-                {mounted && <GitHubCalendar
-                  username={githubHandle}
-                  year="last"
-                  colorScheme={scheme}
-                  theme={CALENDAR_THEME}
-                  blockSize={10}
-                  blockMargin={2.5}
-                  blockRadius={2}
-                  fontSize={12}
-                  showTotalCount={false}
-                  showColorLegend={false}
-                  className={styles.githubCalendar}
-                  renderBlock={(block, activity) => cloneElement(block, {
-                    'data-tooltip-id': 'github-contribution-tooltip',
-                    'data-tooltip-content': `${activity.count} contribution${activity.count === 1 ? '' : 's'} on ${activity.date}`,
-                    className: styles.contributionBlock,
-                    style: { ...block.props.style, stroke: scheme === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.08)', cursor: 'pointer' },
-                  })}
-                />}
-                {mounted && <Tooltip id="github-contribution-tooltip" className={styles.contributionTooltip} place="top" opacity={1} />}
-              </div>
+              <ContributionTimeline username={githubHandle} events={data.timeline} />
             </div>
           </section>
 
@@ -251,11 +216,11 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                     <ArrowRight aria-hidden="true" />
                   </Link>
                   <div className={styles.publicationActions}>
-                    {item.links?.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight aria-hidden="true" /></a>)}
+                    {item.links?.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight aria-hidden="true" /><InkFill /></a>)}
                   </div>
                 </article>
               ))}
-              <Link className={styles.viewAll} href={publications?.href || '/publications'}>View all publications <ArrowRight aria-hidden="true" /></Link>
+              <Link className={styles.viewAll} href={publications?.href || '/publications'}>View all publications <ArrowRight aria-hidden="true" /><InkFill /></Link>
             </div>
           </section>
           <section className={styles.flowSection}>
@@ -273,7 +238,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                   <ArrowRight aria-hidden="true" />
                 </Link>
               ))}
-              <Link className={styles.viewAll} href={blogs?.href || '/blog'}>View all blogs <ArrowRight aria-hidden="true" /></Link>
+              <Link className={styles.viewAll} href={blogs?.href || '/blog'}>View all blogs <ArrowRight aria-hidden="true" /><InkFill /></Link>
             </div>
           </section>
           <section className={`${styles.flowSection} ${styles.projectsSection}`}>
@@ -301,7 +266,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               })}
             </div>
             <div className={styles.projectViewAll}>
-              <Link href={openSource?.href || '/open-source'}>View all projects <ArrowRight aria-hidden="true" /></Link>
+              <Link href={openSource?.href || '/open-source'}>View all projects <ArrowRight aria-hidden="true" /><InkFill /></Link>
             </div>
           </section>
           <section className={styles.flowSection}>
@@ -335,15 +300,15 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                 <time dateTime={item.meta}>{item.meta?.replace(/-/g, '.')}</time>
                 <p>{item.description || item.title}</p>
               </article>)}
-              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /></Link>
+              <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /><InkFill /></Link>
             </div>
           </section>
           <footer className={styles.visitorCounter}>
             <img
               src="https://eva-counter.2792357190.workers.dev/@profile"
               alt="Profile and website views"
-              width={336}
-              height={64}
+              width={630}
+              height={200}
             />
           </footer>
         </div>

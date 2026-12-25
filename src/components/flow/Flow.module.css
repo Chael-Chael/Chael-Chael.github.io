@@ -143,12 +143,16 @@
   border-radius: 8px;
   background: #000;
   text-decoration: none;
-  transition: background-color 300ms ease;
+  /* for InkFill, the orange hover */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 200ms ease 60ms;
 }
 
-.back:hover { background: #2a2a2a; }
 :global(html[data-scheme='dark']) .back { color: #000; background: #fff; }
-:global(html[data-scheme='dark']) .back:hover { background: #e0e0e0; }
+@media (hover: hover) { .back:hover { color: #101010 !important; } }
+.back:focus-visible { color: #101010 !important; }
 .back svg { width: 14px; height: 14px; transition: transform var(--motion-link) var(--motion-ease); }
 .back:hover svg { transform: translateX(-2px); }
 

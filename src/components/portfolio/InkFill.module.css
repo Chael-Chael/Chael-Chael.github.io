@@ -1,0 +1,10 @@
+/* the button around it needs: position: relative; isolation: isolate; overflow: hidden */
+.fill {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  color: var(--dither-color-orange);
+  image-rendering: pixelated;
+  pointer-events: none;
+}

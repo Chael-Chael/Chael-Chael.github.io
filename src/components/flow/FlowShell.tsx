@@ -16,8 +16,8 @@ import home from '@/components/portfolio/PortfolioHome.module.css';
 import styles from './Flow.module.css';
 import Code from './Code';
 import RailWheel from './RailWheel';
-import SchemeToggle, { type Scheme } from '@/components/portfolio/SchemeToggle';
-import AsciiSkyBackdrop from '@/components/portfolio/AsciiSkyBackdrop';
+import InkFill from '@/components/portfolio/InkFill';
+import SchemeToggle from '@/components/portfolio/SchemeToggle';
 import { VizFigure } from '@/components/viz/Viz';
 import { InlineReadMore } from '@/components/blog/ReadMore';
 import type { Heading, Paragraph, Parent, PhrasingContent, Root as MdRoot } from 'mdast';
@@ -54,19 +54,18 @@ interface FlowShellProps {
  */
 export default function FlowShell({ lead, title, back = { href: '/', label: 'Back to home' }, aside, barKey, wide, rail = true, children }: FlowShellProps) {
   const flowRef = useRef<HTMLDivElement>(null);
-  const [scheme, setScheme] = useState<Scheme>('light');
   return (
     <div className={home.root}>
-      <SchemeToggle onChange={setScheme} />
+      <SchemeToggle />
       <section className={home.left} data-scroll-root>
-        <AsciiSkyBackdrop scheme={scheme} className={styles.headSky} />
         <div className={styles.heroSpacer} aria-hidden="true" />
         <div className={`${home.flow} ${styles.skyFlow} ${wide ? styles.wideFlow : ''}`} ref={flowRef}>
           <header className={`${styles.pageHead} ${lead ? '' : styles.pageHeadCompact}`}>
             <Link className={styles.back} href={back.href} aria-label={back.label} title={back.label}>
               <ArrowLeft aria-hidden="true" />
+              <InkFill />
             </Link>
-            <h1 className={styles.headTitle} data-vt={barKey}>
+            <h1 className={`${styles.headTitle} dfx-title`} data-vt={barKey}>
               <strong>{lead ?? title}</strong>
             </h1>
             {aside && <span className={styles.headAside}>{aside}</span>}

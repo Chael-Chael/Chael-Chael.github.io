@@ -8,6 +8,7 @@ import {
 } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import { publicationImages } from './publicationImages';
+import { buildTimeline } from './timeline';
 import type { BlogPostMeta } from '@/types/blog';
 import type { CardItem, CardPageConfig, PublicationPageConfig } from '@/types/page';
 import type { Publication } from '@/types/publication';
@@ -303,6 +304,11 @@ export function getShowcaseHomeData(locale?: string): ShowcaseHomeLocaleData {
     social: config.social,
     home,
     sections,
+    timeline: buildTimeline(
+      getAllPublications(locale),
+      getAllPosts(locale),
+      getPageConfig<CardPageConfig>('open-source', locale)?.items ?? [],
+    ),
   };
 }
 

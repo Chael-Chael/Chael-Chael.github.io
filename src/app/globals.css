@@ -146,6 +146,17 @@ html.dark {
   --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
   --gradient-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
   --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+
+  /* dithercn */
+  --color-dither-ink: var(--dither-ink);
+  --color-dither-paper: var(--dither-paper);
+  --color-dither-blue: var(--dither-color-blue);
+  --color-dither-purple: var(--dither-color-purple);
+  --color-dither-green: var(--dither-color-green);
+  --color-dither-pink: var(--dither-color-pink);
+  --color-dither-orange: var(--dither-color-orange);
+  --color-dither-red: var(--dither-color-red);
+  --color-dither-grey: var(--dither-color-grey);
 }
 
 /* Dark mode styles */
@@ -1446,3 +1457,32 @@ html[data-scheme='dark'] { color-scheme: dark; background-color: #0e0e0f !import
 @media (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) { :root { --hair: 0.8px; } }
 @media (min-resolution: 1.45dppx) and (max-resolution: 1.55dppx) { :root { --hair: 0.6667px; } }
 @media (min-resolution: 1.7dppx) and (max-resolution: 1.8dppx) { :root { --hair: 0.5715px; } }
+
+/* dithercn engine tokens (src/lib/dither). Dark values follow data-scheme, not .dark, which this site never uses. */
+@layer base {
+  :root {
+    --dither-ink: #101010;
+    --dither-paper: #ffffff;
+    --dither-cell: 3px;
+    --dither-color-blue: oklch(0.56 0.18 248);
+    --dither-color-purple: oklch(0.53 0.22 302);
+    --dither-color-green: oklch(0.58 0.15 152);
+    --dither-color-pink: oklch(0.58 0.21 355);
+    --dither-color-orange: #ff581c;
+    --dither-color-red: oklch(0.55 0.21 27);
+    --dither-color-grey: oklch(0.55 0 0);
+    --dither-bloom: 0.6;
+  }
+  html[data-scheme='dark'] {
+    --dither-ink: #ededed;
+    --dither-paper: #0e0e0f;
+    --dither-color-blue: oklch(0.72 0.14 240);
+    --dither-color-purple: oklch(0.7 0.18 304);
+    --dither-color-green: oklch(0.78 0.17 152);
+    --dither-color-pink: oklch(0.74 0.17 354);
+    --dither-color-orange: #ff581c;
+    --dither-color-red: oklch(0.68 0.2 25);
+    --dither-color-grey: oklch(0.66 0 0);
+    --dither-bloom: 1;
+  }
+}

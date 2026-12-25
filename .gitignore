@@ -45,3 +45,5 @@ next-env.d.ts
 .wrangler
 # text-to-collage working files
 /text-to-collage/
+# video working files
+/videos/

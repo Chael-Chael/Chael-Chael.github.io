@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { PiArrowUpRight as ArrowUpRight, PiBookOpen as BookOpen, PiFileText as FileText, PiImage as ImageIcon, PiInfo as Info, PiQuotes as Quote, PiX as X } from 'react-icons/pi';
 import type { Publication } from '@/types/publication';
 import type { DetailLink, DetailPair } from '@/types/showcase';
+import InkFill from '@/components/portfolio/InkFill';
 import home from '@/components/portfolio/PortfolioHome.module.css';
 import { Cover } from '@/components/portfolio/PublicationThumb';
 import FlowShell, { FlowMarkdown, FlowSection } from './FlowShell';
@@ -60,7 +61,7 @@ export default function PublicationDetailPage({ publication, coverKey, venue, co
       )}
       {links.length > 0 && (
         <div className={`${home.publicationActions} ${styles.detailActions}`}>
-          {links.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.href}>{link.label} <ArrowUpRight aria-hidden="true" /></a>)}
+          {links.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.href}>{link.label} <ArrowUpRight aria-hidden="true" /><InkFill /></a>)}
         </div>
       )}
     </>

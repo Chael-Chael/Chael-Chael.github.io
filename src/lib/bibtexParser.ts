@@ -110,9 +110,11 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       tldr: cleanBibTeXString(tags.tldr) || undefined,
       stats: parseStats(tags.stats),
       figureCaption: cleanBibTeXString(tags.figure_caption) || undefined,
+      released: tags.released,
+      accepted: tags.accepted,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations', 'cover', 'cover_title', 'cover_subtitle', 'cover_label', 'cover_byline', 'first_page', 'tldr', 'stats', 'figure_caption']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'project', 'dataset', 'badge', 'affiliations', 'cover', 'cover_title', 'cover_subtitle', 'cover_label', 'cover_byline', 'first_page', 'tldr', 'stats', 'figure_caption', 'released', 'accepted']),
     };
 
     // Clean up undefined fields
