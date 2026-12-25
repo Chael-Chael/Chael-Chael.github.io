@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PiFlask as FlaskConical, PiNotePencil as NotebookPen } from 'react-icons/pi';
-import type { BlogPost } from '@/types/blog';
+import type { BlogPost, RelatedEntry } from '@/types/blog';
 import FlowShell, { FlowFooter, FlowMarkdown, FlowSection } from '@/components/flow/FlowShell';
 import flow from '@/components/flow/Flow.module.css';
 import Code from '@/components/flow/Code';
@@ -16,6 +16,7 @@ const LANG_KEY = 'blog-lang';
 /** A language switch: the text fades out, is swapped, and comes in. Matches the lang-* rules in Flow.module.css. */
 const LANG_OUT = 140;
 const LANG_IN = 760;
+const GLYPH_WAIT = 450;
 const LANG_LABEL: Record<string, string> = { en: 'EN', zh: '中文' };
 
 function bibtex(post: BlogPost, section: string) {
@@ -52,6 +53,68 @@ function formatDate(value: string) {
 }
 
 
+const NO_RELATED: RelatedEntry[] = [];
+
+/** Loads the Chinese web font's slices for `text`, so the page does not reflow as they trickle in. */
+function loadGlyphs(text: string) {
+  const glyphs = Array.from(new Set(text)).filter((c) => c > '\u007f').join('');
+  if (!glyphs || !document.fonts) return Promise.resolve();
+  return Promise.all(['400', '700'].map((weight) => document.fonts.load(`${weight} 16px 'Noto Sans SC'`, glyphs))).then(() => {}, () => {});
+}
+
+/**
+ * Lays out only the blocks on screen, and the rest a few at a time once `after` ms have passed: the first
+ * layout of a long Chinese post takes a quarter of a second, which would freeze the switch. Returns a cancel.
+ */
+function layOutLater(article: HTMLElement, after: number) {
+  const blocks = Array.from(article.querySelectorAll<HTMLElement>(`.${flow.article} > *`));
+  for (const block of blocks) {
+    block.style.setProperty('content-visibility', 'auto');
+    block.style.setProperty('contain-intrinsic-size', 'auto 120px');
+  }
+  let timer = 0;
+  const release = () => {
+    const start = performance.now();
+    while (blocks.length && performance.now() - start < 6) {
+      for (const block of blocks.splice(0, 4)) {
+        block.style.removeProperty('content-visibility');
+        block.style.removeProperty('contain-intrinsic-size');
+      }
+      void article.offsetHeight; // lay this batch out now, so the time spent is known
+    }
+    if (blocks.length) timer = window.setTimeout(release, 16);
+  };
+  timer = window.setTimeout(release, after);
+  return () => window.clearTimeout(timer);
+}
+
+interface ArticleBodyProps { content: string; lang: string; takeaways?: string[]; related: RelatedEntry[]; citation: string }
+
+/** The post itself. Memoized: it is long, and the page around it re-renders at every step of a language switch. */
+const ArticleBody = memo(function ArticleBody({ content, lang, takeaways, related, citation }: ArticleBodyProps) {
+  const zh = lang === 'zh';
+  const context = useMemo(() => ({ entries: related, lang }), [related, lang]);
+  return (
+    <>
+      {takeaways && takeaways.length > 0 && (
+        <div className={`${flow.prose} ${flow.article}`}>
+          <h2 id="takeaways" data-rail="">{zh ? '要点' : 'Takeaways'}</h2>
+          <ol className={flow.takeaways}>{takeaways.map((item) => <li key={item}>{item}</li>)}</ol>
+        </div>
+      )}
+      <RelatedContext.Provider value={context}>
+        <VizLang.Provider value={lang}>
+          <FlowMarkdown key={lang} content={content} article />
+        </VizLang.Provider>
+      </RelatedContext.Provider>
+      <div className={`${flow.prose} ${flow.article}`}>
+        <h2 id="cite" data-rail="">{zh ? '引用' : 'Cite'}</h2>
+        <Code text={citation} lang="bibtex" wrap />
+      </div>
+    </>
+  );
+});
+
 export default function ResearchArticlePage({ post: base, kind = 'blog' }: ResearchArticlePageProps) {
   const isExp = kind === 'experiment';
   const section = isExp ? 'experiments' : 'blog';
@@ -71,6 +134,22 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const articleRef = useRef<HTMLElement>(null);
+  const swapping = useRef(false);
+  useLayoutEffect(() => {
+    if (!swapping.current || !articleRef.current) return undefined;
+    swapping.current = false;
+    return layOutLater(articleRef.current, LANG_IN);
+  }, [lang]);
+
+  // pointing at the switch is a good hint: have the other language's glyphs ready by the click
+  const glyphs = useRef<Record<string, Promise<void>>>({});
+  const warm = (next: string) => {
+    const v = versions.find((item) => item.lang === next);
+    if (!v) return Promise.resolve();
+    return (glyphs.current[next] ??= loadGlyphs(`${v.title}${v.excerpt ?? ''}${v.content}`));
+  };
+
   const choose = (next: string) => {
     if (next === picked) return;
     setPicked(next);
@@ -78,11 +157,18 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLang(next);
     else {
       setPhase('out');
-      timer.current = window.setTimeout(() => {
+      const swap = () => {
+        window.clearTimeout(timer.current);
+        swapping.current = next !== lang;
         setLang(next);
         setPhase('in');
         timer.current = window.setTimeout(() => setPhase(undefined), LANG_IN);
-      }, LANG_OUT);
+      };
+      // normally right after the fade; on a slow connection the glyphs get a little longer
+      const limit = window.setTimeout(swap, GLYPH_WAIT);
+      timer.current = limit;
+      const faded = new Promise((resolve) => { window.setTimeout(resolve, LANG_OUT); });
+      void Promise.all([faded, warm(next)]).then(() => { if (timer.current === limit) swap(); });
     }
     try { localStorage.setItem(LANG_KEY, next); } catch { /* storage blocked */ }
     const url = new URL(window.location.href);
@@ -93,7 +179,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
   const version = versions.find((v) => v.lang === lang);
   const post = version ? { ...base, ...version, language: version.lang } : base;
   const zh = post.language === 'zh';
-  const related = base.relatedEntries ?? [];
+  const related = base.relatedEntries ?? NO_RELATED;
 
   return (
     <FlowShell
@@ -114,7 +200,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
               <div className={flow.langSwitch} role="group" aria-label="Language" data-moving={phase && ''}>
                 <i aria-hidden="true" style={{ width: `calc((100% - 4px) / ${versions.length})`, transform: `translateX(${versions.findIndex((v) => v.lang === picked) * 100}%)` }} />
                 {versions.map((v) => (
-                  <button key={v.lang} type="button" aria-pressed={v.lang === picked} onClick={() => choose(v.lang)}>
+                  <button key={v.lang} type="button" aria-pressed={v.lang === picked} onPointerEnter={() => void warm(v.lang)} onFocus={() => void warm(v.lang)} onClick={() => choose(v.lang)}>
                     {LANG_LABEL[v.lang] ?? v.lang}
                   </button>
                 ))}
@@ -136,22 +222,8 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
 
       {/* one continuous read: takeaways, the post, the citation; their ## headings feed the rail */}
       <FlowSection>
-        <article className={flow.langBody} lang={post.language ?? 'en'} data-lang-phase={phase}>
-          {post.takeaways && post.takeaways.length > 0 && (
-            <div className={`${flow.prose} ${flow.article}`}>
-              <h2 id="takeaways" data-rail="">{zh ? '要点' : 'Takeaways'}</h2>
-              <ol className={flow.takeaways}>{post.takeaways.map((item) => <li key={item}>{item}</li>)}</ol>
-            </div>
-          )}
-          <RelatedContext.Provider value={{ entries: related, lang: post.language ?? 'en' }}>
-            <VizLang.Provider value={post.language ?? 'en'}>
-              <FlowMarkdown key={lang} content={post.content} article />
-            </VizLang.Provider>
-          </RelatedContext.Provider>
-          <div className={`${flow.prose} ${flow.article}`}>
-            <h2 id="cite" data-rail="">{zh ? '引用' : 'Cite'}</h2>
-            <Code text={bibtex(post, section)} lang="bibtex" wrap />
-          </div>
+        <article ref={articleRef} className={flow.langBody} lang={post.language ?? 'en'} data-lang-phase={phase}>
+          <ArticleBody content={post.content} lang={post.language ?? 'en'} takeaways={post.takeaways} related={related} citation={bibtex(post, section)} />
         </article>
       </FlowSection>
 

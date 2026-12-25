@@ -38,8 +38,30 @@ function highlighter() {
   return loading;
 }
 
+/** Finished blocks. The two languages of a post share most of their code, so a switch finds it here. */
+const done = new Map<string, ThemedToken[][]>();
+const keyOf = (code: string, grammar: string) => `${grammar}\n${code}`;
+export const highlighted = (code: string, grammar: string) => done.get(keyOf(code, grammar)) ?? null;
+
+/** Blocks are coloured one at a time while the browser is idle: a long post has dozens. */
+const idle = () => new Promise<void>((resolve) => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 1500 });
+  else setTimeout(resolve, 16);
+});
+let queue: Promise<unknown> = Promise.resolve();
+
 /** Lines of tokens; each token carries --shiki-light / --shiki-dark colours for CSS to pick. */
-export async function tokenize(code: string, grammar: string): Promise<ThemedToken[][]> {
-  const h = await highlighter();
-  return h.codeToTokens(code, { lang: grammar, themes: { light: 'vitesse-light', dark: 'vitesse-dark' }, defaultColor: false }).tokens;
+export function tokenize(code: string, grammar: string): Promise<ThemedToken[][]> {
+  const job = queue.then(async () => {
+    const h = await highlighter();
+    const key = keyOf(code, grammar);
+    const known = done.get(key);
+    if (known) return known;
+    await idle();
+    const { tokens } = h.codeToTokens(code, { lang: grammar, themes: { light: 'vitesse-light', dark: 'vitesse-dark' }, defaultColor: false });
+    done.set(key, tokens);
+    return tokens;
+  });
+  queue = job.catch(() => {});
+  return job;
 }

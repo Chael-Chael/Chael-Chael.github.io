@@ -169,5 +169,6 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 主题切换只在 `html[data-scheme-swap]` 存在时用点阵，页面跳转的转场不受影响。连点两次时用 token 判断，避免先结束的那次清掉后一次的标记。
 - `next dev` 里打开 `/nope/` 会报 500（`[slug]` 加 `output: export` 的限制），404 页要在 `next build` 的 `out/404.html` 上检查。
 - 按钮里的点阵画布四周各多盖一格（2px），铺满后按钮底色也换成强调色。否则 125%、150% 缩放时顶边和圆角会露出黑底。
-- 换语言时长文重排会卡住主线程约 160ms，所以滑块先动、文字 140ms 后再换；不要改用 View Transition，它会在重排期间冻住整页。
+- 文章换语言曾卡顿（PCE 单次最长 259ms）。原因：正文随每次状态变化整篇重渲染、代码高亮重复计算、中文字体分片陆续到达引起重排、整篇首次排版。现在正文用 `memo`（传入的 props 必须稳定），高亮有缓存并逐块空闲执行，悬停按钮时预载字形，动画期间屏幕外的段落用 `content-visibility` 延后排版、结束后分批放开。改完最长约 50ms。不要改用 View Transition，它会在重排期间冻住整页。
+- 测掉帧时给无头 Edge 加 `--disable-features=CalculateNativeWinOcclusion --disable-renderer-backgrounding`，否则会被当成后台窗口限速，出现整 1 秒的假间隔。
 - 博客封面的点阵入场做过，用户不要，已删除，不要再加。

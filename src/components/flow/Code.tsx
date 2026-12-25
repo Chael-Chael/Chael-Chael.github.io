@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { PiCheck as Check, PiCopy as Copy } from 'react-icons/pi';
 import type { ThemedToken } from 'shiki/core';
-import { grammarOf, tokenize } from '@/lib/highlight';
+import { grammarOf, highlighted, tokenize } from '@/lib/highlight';
 import styles from './Flow.module.css';
 
 const NAMES: Record<string, string> = { typescript: 'TypeScript', json: 'JSON', shellscript: 'Shell', bibtex: 'BibTeX', diff: 'Diff', python: 'Python' };
@@ -20,11 +20,13 @@ function hang(line: string): CSSProperties | undefined {
  */
 export default function Code({ text, lang, wrap }: { text: string; lang?: string; wrap?: boolean }) {
   const grammar = grammarOf(lang);
-  const [tokens, setTokens] = useState<ThemedToken[][] | null>(null);
+  const [tokens, setTokens] = useState(() => (grammar ? highlighted(text, grammar) : null));
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!grammar) return;
+    const ready = highlighted(text, grammar);
+    if (ready) { setTokens(ready); return; }
     let live = true;
     tokenize(text, grammar).then((t) => live && setTokens(t)).catch(() => {});
     return () => { live = false; };
