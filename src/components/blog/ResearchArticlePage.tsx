@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PiFlask as FlaskConical, PiNotePencil as NotebookPen } from 'react-icons/pi';
 import type { BlogPost } from '@/types/blog';
 import FlowShell, { FlowFooter, FlowMarkdown, FlowSection } from '@/components/flow/FlowShell';
@@ -10,7 +10,12 @@ import { VizLang } from '@/components/viz/Viz';
 import { ReadMoreCard, RelatedContext } from './ReadMore';
 
 const SITE_URL = 'https://chael-chael.github.io';
+/** The GitHub picture, as on the homepage. */
+const AVATAR = 'https://github.com/Chael-Chael.png?size=96';
 const LANG_KEY = 'blog-lang';
+/** A language switch: the text fades out, is swapped, and comes in. Matches the lang-* rules in Flow.module.css. */
+const LANG_OUT = 140;
+const LANG_IN = 760;
 const LANG_LABEL: Record<string, string> = { en: 'EN', zh: '中文' };
 
 function bibtex(post: BlogPost, section: string) {
@@ -52,17 +57,33 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
   const section = isExp ? 'experiments' : 'blog';
   const versions = base.versions ?? [];
   const [lang, setLang] = useState(versions[0]?.lang ?? base.language ?? 'en');
+  // the pill moves at once; the text follows, since swapping a long post blocks the page for a moment
+  const [picked, setPicked] = useState(lang);
+  const [phase, setPhase] = useState<'out' | 'in' | undefined>();
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   // ?lang=zh wins, then the reader's last choice; the static render is always the default (English).
   useEffect(() => {
     let wanted: string | null = new URLSearchParams(window.location.search).get('lang');
     if (!wanted) { try { wanted = localStorage.getItem(LANG_KEY); } catch { /* storage blocked */ } }
-    if (wanted && wanted !== lang && versions.some((v) => v.lang === wanted)) setLang(wanted);
+    if (wanted && wanted !== lang && versions.some((v) => v.lang === wanted)) { setLang(wanted); setPicked(wanted); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const choose = (next: string) => {
-    setLang(next);
+    if (next === picked) return;
+    setPicked(next);
+    window.clearTimeout(timer.current);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLang(next);
+    else {
+      setPhase('out');
+      timer.current = window.setTimeout(() => {
+        setLang(next);
+        setPhase('in');
+        timer.current = window.setTimeout(() => setPhase(undefined), LANG_IN);
+      }, LANG_OUT);
+    }
     try { localStorage.setItem(LANG_KEY, next); } catch { /* storage blocked */ }
     const url = new URL(window.location.href);
     if (next === versions[0]?.lang) url.searchParams.delete('lang'); else url.searchParams.set('lang', next);
@@ -90,21 +111,22 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
             </time>
             {isExp && post.status && <span className={flow.statusTag}>{statusLabel(post.status, zh)}</span>}
             {versions.length > 1 && (
-              <div className={flow.langSwitch} role="group" aria-label="Language">
+              <div className={flow.langSwitch} role="group" aria-label="Language" data-moving={phase && ''}>
+                <i aria-hidden="true" style={{ width: `calc((100% - 4px) / ${versions.length})`, transform: `translateX(${versions.findIndex((v) => v.lang === picked) * 100}%)` }} />
                 {versions.map((v) => (
-                  <button key={v.lang} type="button" aria-pressed={v.lang === lang} onClick={() => choose(v.lang)}>
+                  <button key={v.lang} type="button" aria-pressed={v.lang === picked} onClick={() => choose(v.lang)}>
                     {LANG_LABEL[v.lang] ?? v.lang}
                   </button>
                 ))}
               </div>
             )}
           </div>
-          <div className={flow.articleHead}>
-            <p className={`${flow.articleTitle} dfx-title`} role="heading" aria-level={1}>{post.title}</p>
-            {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
+          <div className={flow.articleHead} data-lang-phase={phase}>
+            <p key={lang} className={`${flow.articleTitle} dfx-title`} role="heading" aria-level={1}>{post.title}</p>
+            {post.excerpt && <p className={`${flow.articleExcerpt} ${phase === 'in' ? 'dfx-title' : ''}`}>{post.excerpt}</p>}
           </div>
           <div className={flow.byline}>
-            <img src="/avatar.png" alt="" />
+            <img src={AVATAR} alt="" width={40} height={40} />
             <span>{zh ? '作者' : 'By'} <strong>{post.author || 'Chenyu Zhu'}</strong></span>
           </div>
           {post.image && <img className={`${flow.cover} ${flow.articleCover}`} src={post.image} alt="" data-vt={`${section}:${post.slug}`} />}
@@ -114,7 +136,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
 
       {/* one continuous read: takeaways, the post, the citation; their ## headings feed the rail */}
       <FlowSection>
-        <article lang={post.language ?? 'en'}>
+        <article className={flow.langBody} lang={post.language ?? 'en'} data-lang-phase={phase}>
           {post.takeaways && post.takeaways.length > 0 && (
             <div className={`${flow.prose} ${flow.article}`}>
               <h2 id="takeaways" data-rail="">{zh ? '要点' : 'Takeaways'}</h2>

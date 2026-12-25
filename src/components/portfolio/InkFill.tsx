@@ -44,6 +44,8 @@ export default function InkFill() {
         }
       }
       frame = radius === target ? 0 : requestAnimationFrame(draw);
+      // the button's own ground would show through the antialiased corners of a full fill
+      button.style.backgroundColor = !frame && target ? String(context.fillStyle) : '';
     };
 
     const run = () => {
@@ -54,8 +56,8 @@ export default function InkFill() {
 
     const fill = (clientX?: number, clientY?: number) => {
       const box = button.getBoundingClientRect();
-      const width = Math.ceil(box.width / CELL);
-      const height = Math.ceil(box.height / CELL);
+      const width = Math.ceil(box.width / CELL) + 2;
+      const height = Math.ceil(box.height / CELL) + 2;
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -63,8 +65,8 @@ export default function InkFill() {
         canvas.style.height = `${height * CELL}px`;
       }
       context.fillStyle = getComputedStyle(canvas).color;
-      x = clientX === undefined ? width / 2 : (clientX - box.left) / CELL;
-      y = clientY === undefined ? height / 2 : (clientY - box.top) / CELL;
+      x = clientX === undefined ? width / 2 : (clientX - box.left) / CELL + 1;
+      y = clientY === undefined ? height / 2 : (clientY - box.top) / CELL + 1;
       target = Math.hypot(width, height) + RIM;
       run();
     };
@@ -77,8 +79,8 @@ export default function InkFill() {
       if (radius === target) {
         // full: draw back towards where the pointer went; mid-way the origin stays, or the shape would jump
         const box = button.getBoundingClientRect();
-        x = (event.clientX - box.left) / CELL;
-        y = (event.clientY - box.top) / CELL;
+        x = (event.clientX - box.left) / CELL + 1;
+        y = (event.clientY - box.top) / CELL + 1;
       }
       drain();
     };

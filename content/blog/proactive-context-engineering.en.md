@@ -6,7 +6,9 @@ I study context consistency in concurrent agents as a problem of **context propa
 
 Across three models replaying a real installation handoff, the original plugin produced eight answers with the wrong package name and one missing answer. PCE produced the correct command in all nine runs. In the 54 core runs requiring a changed answer, PCE delivered all 54 corrections. Agents adopted the new value 44 times and explicitly acknowledged the correction in the remaining ten.
 
-With a simple update notice, agents adopted the new value in 44 of 54 runs, matching full PCE. Including the diff reduced the number of runs involving a lookup **from 51 to 21**. Agents in a swarm often share updates by messaging each other directly. PCE forwards corrections along recorded dependencies, so the source agent can skip writing a notification. Compared with letting the source decide whom to notify, PCE reduced average total cost over ten rounds by **12% on DeepSeek, 58% on MiniMax and 57% on GLM**.
+With a simple update notice, agents adopted the new value in 44 of 54 runs, matching full PCE. Including the diff reduced the number of runs involving a lookup **from 51 to 21**.
+
+Agents in a swarm often stay in sync by messaging each other. The source agent has to work out who needs to know, then write and send the message. **PCE moves that job from the agent to the harness**. A plugin forwards corrections along the dependencies recorded at read time, so the source agent spends no reasoning or tool calls on notifications, and the swarm coordinates more efficiently. Compared with letting the source decide whom to notify, PCE reduced average total cost over ten rounds by **12% on DeepSeek, 58% on MiniMax and 57% on GLM**.
 
 ---
 

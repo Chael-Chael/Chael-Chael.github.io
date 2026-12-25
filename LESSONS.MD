@@ -168,4 +168,6 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 刷新带的行程取整后会比屏幕高，实心部分必须和行程一样高，否则结束前顶部露出旧配色，看起来是闪屏。改动后用不同窗口高度检查 600–640ms 的帧。
 - 主题切换只在 `html[data-scheme-swap]` 存在时用点阵，页面跳转的转场不受影响。连点两次时用 token 判断，避免先结束的那次清掉后一次的标记。
 - `next dev` 里打开 `/nope/` 会报 500（`[slug]` 加 `output: export` 的限制），404 页要在 `next build` 的 `out/404.html` 上检查。
+- 按钮里的点阵画布四周各多盖一格（2px），铺满后按钮底色也换成强调色。否则 125%、150% 缩放时顶边和圆角会露出黑底。
+- 换语言时长文重排会卡住主线程约 160ms，所以滑块先动、文字 140ms 后再换；不要改用 View Transition，它会在重排期间冻住整页。
 - 博客封面的点阵入场做过，用户不要，已删除，不要再加。

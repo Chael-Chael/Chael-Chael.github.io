@@ -2,8 +2,9 @@
 .fill {
   position: absolute;
   z-index: -1;
-  top: 0;
-  left: 0;
+  /* one cell over each edge: on a fractional position the canvas and the button round apart */
+  top: -2px;
+  left: -2px;
   color: var(--dither-color-orange);
   image-rendering: pixelated;
   pointer-events: none;

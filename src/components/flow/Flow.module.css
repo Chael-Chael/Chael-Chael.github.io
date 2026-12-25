@@ -89,24 +89,32 @@
   text-decoration: none;
   transition: background-color 160ms ease, color 160ms ease;
 }
+.rail li { animation: rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes rail-in { from { opacity: 0; transform: translateX(-8px); } }
 .rail li[data-level='3'] a { padding-left: 22px; font-size: 12.5px; }
 .rail a i { flex: none; width: 8px; height: 2px; border-radius: 2px; background: var(--dash); transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease; }
 .rail a:hover { background: var(--muted-bg); color: var(--title); }
-.rail a:hover i { background: var(--fg-muted); }
+.rail a:hover i { width: 16px; background: var(--dither-color-orange); }
 .rail a[aria-current] { color: var(--title); font-weight: 600; }
 .rail a[aria-current] i { width: 16px; background: var(--title); }
-.rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rail a:hover span { transform: translateX(2px); }
 .rail a small { flex: none; margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* the wheel (RailWheel.tsx): ticks centered in the window, one title beside the lit tick */
 .wheel { position: absolute; top: calc(50vh - 28px); left: calc((100% - 100vw) / 2 + 16px); display: flex; flex-direction: column; width: 24px; transform: translateY(-50%); }
 .wheel button { display: flex; flex: none; align-items: center; justify-content: center; width: 100%; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; }
 .wheel button:focus-visible { outline: 2px solid var(--title); outline-offset: 1px; }
-.wheel i { display: block; height: 2px; border-radius: 2px; background: var(--title); transition: width 150ms ease-out, opacity 150ms ease-out; }
-.wheelCount { position: absolute; left: 0; width: 24px; padding: 4px 0; color: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; pointer-events: none; }
+.wheel i { display: block; height: 2px; border-radius: 2px; background: var(--title); transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease-out, background-color 180ms ease-out, transform 160ms ease-out; }
+.wheel button[data-lit] i { background: var(--dither-color-orange); }
+.wheel button:active i { transform: scaleX(0.7); }
+.wheelCount { position: absolute; left: 0; width: 24px; padding: 4px 0; color: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; pointer-events: none; opacity: 0; transition: opacity 180ms ease-out; }
+.wheelCount[data-open='true'] { opacity: 1; }
 .wheelTip {
   position: absolute;
+  top: 0;
   left: 32px;
+  box-sizing: border-box;
   max-width: min(320px, calc((100vw - 100%) / 2 + 220px));
   overflow: hidden;
   padding: 5px 10px;
@@ -117,12 +125,21 @@
   color: var(--title);
   font-size: 13px;
   font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(-50%);
   pointer-events: none;
+  opacity: 0;
+  translate: -6px 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out, translate 160ms ease-out;
 }
-@media (prefers-reduced-motion: reduce) { .wheel i { transition: none; } }
+.wheelTip[data-open='true'] { opacity: 1; translate: none; animation: tip-in 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.wheelTip > span { display: inline-block; animation: tip-roll 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.wheelTip > span[data-roll='-1'] { --roll: -10px; }
+@keyframes tip-in { from { opacity: 0; translate: -10px 0; } }
+@keyframes tip-roll { from { opacity: 0; transform: translateY(var(--roll, 10px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .wheel i, .wheelTip, .wheelCount, .rail a span, .rail a i { transition: none; }
+  .wheelTip, .wheelTip > span, .rail li { animation: none !important; }
+}
 @media (min-width: 1280px) {
   .rail ul { display: grid; }
   .wheel { display: none; }
@@ -281,8 +298,8 @@ div.headSky {
 }
 .tagList span:hover { color: var(--title); transform: scale(1.04); }
 
-/* blog language switch: EN / 中文 segmented pill */
-.langSwitch { display: inline-flex; justify-self: start; gap: 2px; padding: 2px; border: 1px solid var(--dash); border-radius: 9px; }
+/* blog language switch: EN / 中文 segmented pill; the ground slides over, stretching on the way */
+.langSwitch { position: relative; isolation: isolate; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: start; padding: 2px; border: 1px solid var(--dash); border-radius: 9px; }
 .langSwitch button {
   padding: 3px 10px;
   color: var(--fg-muted);
@@ -293,10 +310,18 @@ div.headSky {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 200ms ease, background-color 200ms ease;
+  transition: color 240ms ease, scale 160ms ease-out;
 }
-.langSwitch button:hover { color: var(--title); }
-.langSwitch button[aria-pressed='true'] { color: var(--title); background: var(--muted-bg, rgba(127, 127, 127, 0.12)); }
+.langSwitch button:hover, .langSwitch button[aria-pressed='true'] { color: var(--title); }
+.langSwitch button:active { scale: 0.94; }
+.langSwitch i { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; border-radius: 7px; background: var(--muted-bg, rgba(127, 127, 127, 0.12)); }
+.langSwitch[data-moving] i { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); animation: lang-stretch 420ms ease-out; }
+@keyframes lang-stretch { 30% { scale: 1.16 0.86; } }
+/* the text around a switch (ResearchArticlePage): out, swapped, in. The title and lead dissolve in dots
+   (dfx-title); the body is too tall for a mask, so it only fades and rises */
+.articleHead[data-lang-phase='out'], .langBody[data-lang-phase='out'] { opacity: 0; transition: opacity 140ms ease-out; }
+.langBody[data-lang-phase='in'] { animation: lang-in 520ms 60ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes lang-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* ------------------------------------------------------------ key / value rows */
 

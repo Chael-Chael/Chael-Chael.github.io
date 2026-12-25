@@ -139,8 +139,8 @@ function FlowRail({ flowRef }: { flowRef: React.RefObject<HTMLDivElement | null>
     <nav className={styles.rail} aria-label="Sections">
       <RailWheel entries={entries} active={active} onJump={jump} />
       <ul ref={listRef}>
-        {entries.map((entry) => (
-          <li key={entry.id} data-level={entry.level}>
+        {entries.map((entry, index) => (
+          <li key={entry.id} data-level={entry.level} style={{ animationDelay: `${Math.min(index, 20) * 18}ms` }}>
             <a href={`#${entry.id}`} aria-current={entry.id === active ? 'true' : undefined} onClick={(event) => { event.preventDefault(); jump(entry.id); }}>
               <i aria-hidden="true" />
               <span>{entry.label}</span>
