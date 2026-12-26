@@ -1,0 +1,17 @@
+/* The conversation map (AgentMap.tsx). Colours, tooltip and caption come from Viz.module.css. */
+.stage { position: relative; width: 100%; }
+/* two thousand circles and their names need more room than the text column, where the window has it */
+@media (min-width: 1320px) { .stage { left: 50%; width: 900px; transform: translateX(-50%); } }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.stage .over { opacity: 0; pointer-events: none; transition: opacity 0.16s; }
+.detail { color: var(--viz-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; }
+.legend button { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; color: var(--viz-ink); border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.55; cursor: pointer; transition: opacity 0.15s; }
+.legend button:focus-visible { outline: 2px solid var(--viz-c1); outline-offset: 2px; border-radius: 3px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; }
+.legend span { color: var(--viz-muted); font-variant-numeric: tabular-nums; }
+.legend[data-on] button { opacity: 0.4; }
+.legend[data-on] button[aria-pressed='true'] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .stage .over { transition: none; } }

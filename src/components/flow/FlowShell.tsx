@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
@@ -22,9 +23,13 @@ import { VizFigure } from '@/components/viz/Viz';
 import { InlineReadMore } from '@/components/blog/ReadMore';
 import type { Heading, Paragraph, Parent, PhrasingContent, Root as MdRoot } from 'mdast';
 
-/** Custom Markdown tags: `<viz-figure data-src="/data/….json">` (components/viz/Viz.tsx) and `<read-more data-href="/experiments/…">` (components/blog/ReadMore.tsx). */
+/** One post uses it, so the others do not load it. */
+const AgentMap = dynamic(() => import('@/components/viz/AgentMap'), { ssr: false });
+
+/** Custom Markdown tags: `<viz-figure data-src="/data/….json">` (components/viz/Viz.tsx), `<agent-map data-src="…">` (components/viz/AgentMap.tsx) and `<read-more data-href="/experiments/…">` (components/blog/ReadMore.tsx). */
 const vizComponents = {
   'viz-figure': (props: Record<string, unknown>) => <VizFigure src={typeof props['data-src'] === 'string' ? props['data-src'] : undefined} />,
+  'agent-map': (props: Record<string, unknown>) => <AgentMap src={typeof props['data-src'] === 'string' ? props['data-src'] : undefined} />,
   'read-more': (props: Record<string, unknown>) => <InlineReadMore href={typeof props['data-href'] === 'string' ? props['data-href'] : undefined} />,
 } as unknown as Components;
 

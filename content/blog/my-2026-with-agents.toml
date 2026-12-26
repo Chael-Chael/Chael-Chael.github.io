@@ -1,0 +1,13 @@
+title = "我和 Agent 的 1,808 段对话"
+date = "2026-12-26"
+excerpt = "这一年和 Agent 聊过的天，都在这张能拖着玩的图里。"
+tags = ["Agents", "Data Visualization", "Year in Review"]
+author = "Chenyu Zhu"
+language = "zh"
+
+[cover]
+image = "/images/blog/my-2026-with-agents/animated.svg"   # scripts/gen-agents-cover.py
+share = "/images/blog/my-2026-with-agents/share.png"
+motif = "scatter"
+title = "My 2026 with Agents"
+subtitle = "1,808 conversations"
