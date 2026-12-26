@@ -54,6 +54,9 @@ export interface HomeFeaturedItem {
 }
 
 export interface HomeContentConfig {
+  cover?: {
+    share: string;
+  };
   hero: {
     markdown: string;
   };

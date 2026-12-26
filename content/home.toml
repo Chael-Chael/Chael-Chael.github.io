@@ -1,3 +1,7 @@
+# 首页链接在 X 等平台分享时使用的静态截图。
+[cover]
+share = "/images/home/share.jpg"
+
 # 首页首段：普通 Markdown；==文字== 使用 shimmer。
 # 链接 title 可选 hust、ustc、mair、butter、sky、mint、lilac，例如 [文字](/url "butter")。
 # {github} 和 {email} 会自动替换为站点配置中的地址。
