@@ -1,5 +1,5 @@
 export interface BasePageConfig {
-    type: 'about' | 'publication' | 'card' | 'text' | 'blog' | 'experiments';
+    type: 'about' | 'publication' | 'card' | 'text' | 'blog' | 'experiments' | 'photography';
     title: string;
     description?: string;
 }

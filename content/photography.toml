@@ -1,0 +1,293 @@
+type = "photography"
+title = "Photography"
+description = "Photographs from Wuhan and Suzhou."
+
+# Shown on the homepage, in this order.
+featured = ["ginkgo-rush-hour", "before-the-swim", "riverside-doorway", "red-dawn", "cherry-blossom-stop"]
+
+[[series]]
+title = "Along the Yangtze"
+
+[[series.photos]]
+id = "riverside-doorway"
+title = "A Doorway to the River"
+place = "Wuchang Riverside, Wuhan"
+width = 1080
+height = 1440
+
+[[series.photos]]
+id = "before-the-swim"
+title = "Before the Swim"
+place = "Wuchang Riverside, Wuhan"
+award = "Finalist, Xiaomi Leica Imaging Contest"
+width = 1080
+height = 1410
+
+[[series.photos]]
+id = "blue-hour-panorama"
+title = "Blue Hour, Two Bridges"
+place = "Lanjiang Road, Hanyang, Wuhan"
+width = 2279
+height = 1080
+
+[[series.photos]]
+id = "yellow-crane-tower"
+title = "Yellow Crane Tower at Blue Hour"
+place = "Lanjiang Road, Hanyang, Wuhan"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "bridge-lights"
+title = "Bridge Lights"
+place = "Lanjiang Road, Hanyang, Wuhan"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "blue-hour-skyline"
+title = "The Far Bank Lights Up"
+place = "Lanjiang Road, Hanyang, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "river-bend"
+title = "River Bend at Dusk"
+place = "Lanjiang Road, Hanyang, Wuhan"
+width = 2001
+height = 1080
+
+[[series.photos]]
+id = "red-sky-mirrored"
+title = "Red Sky, Mirrored"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "red-dawn"
+title = "Red Dawn"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "morning-glitter"
+title = "Morning Glitter"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "moon-and-venus"
+title = "Moon and Venus before Dawn"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1200
+height = 1047
+
+[[series.photos]]
+id = "before-sunrise-triptych"
+title = "Before Sunrise, in Three Frames"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1080
+height = 1356
+
+[[series.photos]]
+id = "sunrise-triptych"
+title = "Sunrise, in Three Frames"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1080
+height = 1356
+
+[[series.photos]]
+id = "first-light"
+title = "First Light"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "golden-morning"
+title = "Golden Morning"
+place = "Nan'anzui Riverside Park, Wuhan"
+width = 1442
+height = 1041
+
+[[series]]
+title = "On Campus"
+
+[[series.photos]]
+id = "river-of-umbrellas"
+title = "River of Umbrellas"
+place = "East Building No. 9, HUST"
+award = "Grand Prize, HUST Photography Contest"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "ginkgo-rush-hour"
+title = "Ginkgo Rush Hour"
+place = "East Building No. 9, HUST"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "thumbs-up-cloud"
+title = "A Cloud Gives a Thumbs-Up"
+place = "HUST, Wuhan"
+width = 1080
+height = 1411
+
+[[series.photos]]
+id = "summer-clouds"
+title = "Summer Clouds after the Exam"
+place = "East Building No. 9, HUST"
+width = 5172
+height = 1080
+
+[[series.photos]]
+id = "campus-panorama"
+title = "Campus at Blue Hour"
+place = "South Gate, HUST"
+width = 2605
+height = 1080
+
+[[series.photos]]
+id = "south-gate-lights"
+title = "Lights inside the South Gate"
+place = "South Gate, HUST"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "among-the-trees"
+title = "Among the Trees"
+place = "South Gate, HUST"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "autumn-morning"
+title = "Autumn Morning"
+place = "Yifu Science Building, HUST"
+width = 1444
+height = 1041
+
+[[series.photos]]
+id = "burning-clouds"
+title = "Burning Clouds"
+place = "Yifu Science Building, HUST"
+width = 1888
+height = 1080
+
+[[series.photos]]
+id = "sunrise-window"
+title = "Sunrise from the Stairwell"
+place = "Yifu Science Building, HUST"
+width = 1873
+height = 1080
+
+[[series]]
+title = "Around Wuhan"
+
+[[series.photos]]
+id = "cherry-blossom-stop"
+title = "Next Stop, Spring"
+place = "Dahuang Village Bus Stop, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "blossoms-over-footbridge"
+title = "Blossoms over the Footbridge"
+place = "Dahuang Village Bus Stop, Wuhan"
+width = 1442
+height = 1041
+
+[[series.photos]]
+id = "blossom-light-trails"
+title = "Light Trails under the Blossoms"
+place = "Dahuang Village Bus Stop, Wuhan"
+width = 1080
+height = 1412
+
+[[series.photos]]
+id = "subway-exit"
+title = "Subway Exit to Spring"
+place = "Guanggu 4th Road Station, Wuhan"
+width = 1080
+height = 1410
+
+[[series.photos]]
+id = "optics-valley"
+title = "Optics Valley at Blue Hour"
+place = "Optics Valley, Wuhan"
+width = 1080
+height = 1412
+
+[[series]]
+title = "Suzhou, New Year's Eve"
+
+[[series.photos]]
+id = "red-lanterns"
+title = "Red Lanterns"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "museum-door"
+title = "At the Museum Door"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "tailor-window"
+title = "The Tailor's Window"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "skewer-shop"
+title = "Skewer Shop"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "passing-by"
+title = "Passing By"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "two-of-them"
+title = "Two of Them"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "waiting"
+title = "Waiting"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "record-store"
+title = "Record Store"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409
+
+[[series.photos]]
+id = "corner-cafe"
+title = "Corner Café"
+place = "Shiquan Street, Suzhou"
+width = 1080
+height = 1409

@@ -175,3 +175,14 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 文章换语言曾卡顿（PCE 单次最长 259ms）。原因：正文随每次状态变化整篇重渲染、代码高亮重复计算、中文字体分片陆续到达引起重排、整篇首次排版。现在正文用 `memo`（传入的 props 必须稳定），高亮有缓存并逐块空闲执行，悬停按钮时预载字形，动画期间屏幕外的段落用 `content-visibility` 延后排版、结束后分批放开。改完最长约 50ms。不要改用 View Transition，它会在重排期间冻住整页。
 - 测掉帧时给无头 Edge 加 `--disable-features=CalculateNativeWinOcclusion --disable-renderer-backgrounding`，否则会被当成后台窗口限速，出现整 1 秒的假间隔。
 - 博客封面的点阵入场做过，用户不要，已删除，不要再加。
+
+## 摄影作品
+
+2026-12-26。照片来自用户自己的小红书笔记，只放实拍作品。《都市：天际线》游戏截图和 AI 生成图用户明确不要，以后重新抓取时跳过。
+
+- 用 `opencli xiaohongshu user <id>` 列笔记，再用 `download` 逐篇下载。下载偶尔会无声失败，要核对每篇的图片数。
+- 下载的图宽多为 1080–1440px，右下角带「小红书」水印，水印尺寸按图宽等比。入库前裁掉底边（图宽的 2.7%）或右边（图宽的 4.5%），取损失面积小的一侧。有原图时用 `node scripts/add-photo.mjs <原图> <同一个 id>` 覆盖，并更新 toml 里的宽高。
+- 笔记首图常是拼图，全景常另切成几张 3:4，和原图重复的不要入库。例外：朝霞的两张竖排三连（`before-sunrise-triptych`、`sunrise-triptych`）是用户要放的，里面有没单独发过的照片。去水印时三格底部各裁 28px，保持等高。
+- 大图用原生 `<dialog>` 的 `showModal()`。它在浏览器顶层显示，不受栏目 transform 影响，不需要 createPortal。
+- 试过暗房主题（红灯、晾片绳、显影动画、显影盘），用户看过后否决，保持简洁网格，不要再加拟物或主题化效果。
+- 不要在 effect 的清理函数里调用 `dialog.close()`：它会触发 `onClose`，开发模式的双重挂载会让弹层一打开就关掉。

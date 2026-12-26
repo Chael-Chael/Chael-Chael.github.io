@@ -19,6 +19,7 @@ import NpmDownloads from './NpmDownloads';
 import InkFill from './InkFill';
 import NoteCover from './NoteCover';
 import ContributionTimeline from './ContributionTimeline';
+import PhotoGrid from '@/components/photography/PhotoGrid';
 
 interface PortfolioHomeProps {
   data: ShowcaseHomeLocaleData;
@@ -303,6 +304,13 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
               <Link className={styles.viewAll} href={news?.href || '/news'}>View all news <ArrowRight aria-hidden="true" /><InkFill /></Link>
             </div>
           </section>
+          {data.photos.length > 0 && <section className={styles.flowSection}>
+            <h2 className={styles.sectionTitle} data-vt="photography">Photography</h2>
+            <PhotoGrid photos={data.photos} justify />
+            <div className={styles.projectViewAll}>
+              <Link href="/photography">View all photos <ArrowRight aria-hidden="true" /><InkFill /></Link>
+            </div>
+          </section>}
           <footer className={styles.visitorCounter}>
             <img
               src="https://eva-counter.2792357190.workers.dev/@profile"

@@ -8,6 +8,7 @@ import {
 } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import { publicationImages } from './publicationImages';
+import { getPhotography } from './photography';
 import { buildTimeline } from './timeline';
 import type { BlogPostMeta } from '@/types/blog';
 import type { CardItem, CardPageConfig, PublicationPageConfig } from '@/types/page';
@@ -304,6 +305,7 @@ export function getShowcaseHomeData(locale?: string): ShowcaseHomeLocaleData {
     social: config.social,
     home,
     sections,
+    photos: getPhotography(locale)?.featured ?? [],
     timeline: buildTimeline(
       getAllPublications(locale),
       getAllPosts(locale),

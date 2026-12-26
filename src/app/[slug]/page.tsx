@@ -3,6 +3,7 @@ import { getPageConfig, getMarkdownContent, getBibtexContent } from '@/lib/conte
 import { getConfig } from '@/lib/config';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import { getAllExperiments, getAllPosts } from '@/lib/blog';
+import { getPhotography } from '@/lib/photography';
 import DynamicPageClient, { type DynamicPageLocaleData } from '@/components/pages/DynamicPageClient';
 import {
   BasePageConfig,
@@ -34,6 +35,14 @@ function loadDynamicPageData(slug: string, locale?: string): DynamicPageLocaleDa
       type: 'experiments',
       config: pageConfig,
       posts: getAllExperiments(),
+    };
+  }
+
+  if (pageConfig.type === 'photography') {
+    return {
+      type: 'photography',
+      config: pageConfig,
+      series: getPhotography(locale)?.series ?? [],
     };
   }
 

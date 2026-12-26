@@ -1,4 +1,5 @@
 import type { SiteConfig } from '@/lib/config';
+import type { Photo } from '@/types/photography';
 import type { Author } from '@/types/publication';
 import type { TimelineEvent } from '@/types/timeline';
 
@@ -90,6 +91,8 @@ export interface ShowcaseHomeLocaleData {
   home: HomeContentConfig;
   sections: ShowcaseSection[];
   timeline: TimelineEvent[];
+  /** Photos picked for the homepage. */
+  photos: Photo[];
 }
 
 export interface DetailPair {

@@ -11,6 +11,7 @@
 - `blog/<slug>.toml`：单篇博客的标题、日期、摘要、封面和标签。
 - `blog/<slug>.md`：对应博客正文；文件名必须与 TOML 一致。
 - `news.toml`：动态消息。
+- `photography.toml`：摄影作品。`featured` 是首页展示的照片 id；加照片先运行 `node scripts/add-photo.mjs <图片> <id>`，再把输出贴到对应的 `[[series]]` 下。
 - `awards.toml`、`services.toml`、`cv.toml`、`cv.md`：其他独立页面。
 
 图片放在 `public/`，配置中使用从 `/` 开始的路径，例如 `/images/blog/cover.png`。

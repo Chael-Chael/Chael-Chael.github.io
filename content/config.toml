@@ -83,3 +83,9 @@ title = "Open Source"
 type = "page"
 target = "open-source"
 href = "/open-source"
+
+[[navigation]]
+title = "Photography"
+type = "page"
+target = "photography"
+href = "/photography"

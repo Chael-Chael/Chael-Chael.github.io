@@ -1,0 +1,85 @@
+/* rows: every cell grows from the same height in proportion to its aspect ratio, so a row's cells
+   stay level; the filler at the end keeps a short last row from stretching */
+.grid { --row: 230px; display: flex; flex-wrap: wrap; gap: 8px; }
+.ragged::after { content: ''; flex: 1000 0 0; margin-left: -8px; }
+.cell {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: var(--ratio);
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  border: 0;
+  border-radius: 8px;
+  background: var(--muted-bg);
+}
+.cell img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity 180ms ease; }
+.cell:focus-visible { outline: 2px solid #7488ee; outline-offset: 2px; }
+@media (hover: hover) { .cell:hover img { opacity: 0.88; } }
+@media (max-width: 640px) { .grid { --row: 150px; } }
+
+/* lightbox: always dark, so the photo is judged against the same ground in both schemes */
+html:has(.lightbox[open]) { overflow: hidden; }
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #ededed;
+  border: 0;
+  background: #0e0e0f;
+  animation: appear 180ms ease;
+}
+.lightbox::backdrop { background: #0e0e0f; }
+.stage { display: grid; height: 100%; align-content: center; justify-items: center; gap: 14px; margin: 0; }
+/* as large as the window allows on either axis */
+.stage img {
+  width: min(100vw - 144px, (100dvh - 130px) * var(--ratio));
+  max-width: 100%;
+  height: auto;
+  background-size: 100% 100%;
+}
+.stage figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-inline: 16px; font-size: 14px; line-height: 1.5; }
+.stage figcaption strong { font-weight: 600; }
+.stage figcaption span { color: #9a9aa3; }
+
+.close,
+.previous,
+.next {
+  position: absolute;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  color: #c4c4ca;
+  border: 0;
+  border-radius: 9px;
+  background: rgb(14 14 15 / 0.55);
+  transition: color 200ms ease, background-color 200ms ease;
+}
+.close { top: 14px; right: 14px; }
+.previous { top: calc(50% - 22px); left: 14px; }
+.next { top: calc(50% - 22px); right: 14px; }
+.close:hover, .previous:hover, .next:hover { color: #fff; background: #2a2a2e; }
+.close:focus-visible, .previous:focus-visible, .next:focus-visible { outline: 2px solid #7488ee; outline-offset: 2px; }
+.close svg, .previous svg, .next svg { width: 20px; height: 20px; }
+
+/* narrow: the photo takes the full width and the arrows sit under it */
+@media (max-width: 640px) {
+  .stage img { width: min(100vw, (100dvh - 220px) * var(--ratio)); }
+  .previous, .next { top: auto; bottom: 18px; }
+  .previous { left: calc(50% - 52px); }
+  .next { right: calc(50% - 52px); }
+}
+
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lightbox { animation: none; }
+  .cell img { transition: none; }
+}

@@ -2,6 +2,7 @@
 
 import PortfolioIndexPage from '@/components/portfolio/PortfolioIndexPage';
 import { CardListPage, TextFlowPage } from '@/components/flow/FlowListPages';
+import PhotographyPage from '@/components/photography/PhotographyPage';
 import { Publication } from '@/types/publication';
 import { publicationImages } from '@/lib/publicationImages';
 import { BlogPostMeta } from '@/types/blog';
@@ -11,6 +12,7 @@ import {
   CardPageConfig,
   BasePageConfig,
 } from '@/types/page';
+import type { PhotoSeries } from '@/types/photography';
 import type { ShowcaseItem } from '@/types/showcase';
 
 export type DynamicPageLocaleData =
@@ -18,7 +20,8 @@ export type DynamicPageLocaleData =
   | { type: 'text'; config: TextPageConfig; content: string }
   | { type: 'card'; config: CardPageConfig }
   | { type: 'blog'; config: BasePageConfig; posts: BlogPostMeta[]; experiments?: BlogPostMeta[] }
-  | { type: 'experiments'; config: BasePageConfig; posts: BlogPostMeta[] };
+  | { type: 'experiments'; config: BasePageConfig; posts: BlogPostMeta[] }
+  | { type: 'photography'; config: BasePageConfig; series: PhotoSeries[] };
 
 interface DynamicPageClientProps {
   data: DynamicPageLocaleData;
@@ -69,6 +72,10 @@ export default function DynamicPageClient({ data: pageData, slug }: DynamicPageC
         barKey={slug}
       />
     );
+  }
+
+  if (pageData.type === 'photography') {
+    return <PhotographyPage title={pageData.config.title} series={pageData.series} barKey={slug} />;
   }
 
   if (pageData.type === 'experiments') {
