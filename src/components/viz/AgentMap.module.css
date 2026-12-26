@@ -1,4 +1,4 @@
-/* The conversation map (AgentMap.tsx). Colours, tooltip and caption come from Viz.module.css. */
+/* The conversation map (AgentMap.tsx). Colours and tooltip come from Viz.module.css. */
 .stage { position: relative; width: 100%; }
 /* two thousand circles and their names need more room than the text column, where the window has it */
 @media (min-width: 1320px) { .stage { left: 50%; width: 900px; transform: translateX(-50%); } }

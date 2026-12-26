@@ -1,7 +1,7 @@
 'use client';
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AUTOMATED, TOPIC_VARS, mapHeight, mountAgentMap, type AgentMapData, type MapHit } from './agentMapEngine';
+import { TOPIC_VARS, mapHeight, mountAgentMap, type AgentMapData, type MapHit } from './agentMapEngine';
 import { VizLang } from './Viz';
 import viz from './Viz.module.css';
 import s from './AgentMap.module.css';
@@ -94,13 +94,6 @@ export default function AgentMap({ src }: { src?: string }) {
           </button>
         ))}
       </div>
-      <figcaption className={viz.cap}>
-        <p>
-          {zh
-            ? <><b>每个圆是一段对话，</b>越大消息越多。线连到所用的 Agent，名字旁是我发出的提问数。灰线连接改过相同文件的对话。{topics[AUTOMATED]}由程序发起，没有连线。</>
-            : <><b>Each circle is one conversation,</b> sized by its messages. Threads lead back to the agent I used, with my prompts counted beside its name. Gray lines join conversations that touched the same files. Automated runs were started by a program and have no thread.</>}
-        </p>
-      </figcaption>
     </figure>
   );
 }
