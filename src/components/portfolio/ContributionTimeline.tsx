@@ -115,19 +115,17 @@ export default function ContributionTimeline({ username, events }: { username: s
   const { bars, trend, area, total } = useMemo(() => {
     if (!counts || !today || !width) return { bars: '', trend: '', area: '', total: 0 };
     const at = (day: number) => counts.get(iso(start + day * DAY)) ?? 0;
-    const size = narrow ? 7 : 1;
-    const barWidth = narrow ? step * size - 2 : Math.max(1.1, step * 0.6);
+    // never as wide as a day, or busy weeks on a phone merge into one block
+    const barWidth = Math.min(Math.max(1.1, step * 0.6), step * 0.7);
     let barPath = '';
     let trendPath = '';
     const heights: number[] = [];
     let sum = 0;
     let all = 0;
-    for (let day = 0; day < DAYS; day += size) {
-      const length = Math.min(size, DAYS - day);
-      let value = 0;
-      for (let i = 0; i < length; i += 1) value += at(day + i);
+    for (let day = 0; day < DAYS; day += 1) {
+      const value = at(day);
       if (value) {
-        const height = Math.max(1.5, barHeight(value / length));
+        const height = Math.max(1.5, barHeight(value));
         barPath += `M${(day * step).toFixed(2)} 0v${-height.toFixed(1)}h${barWidth.toFixed(2)}V0z`;
       }
     }
@@ -157,7 +155,7 @@ export default function ContributionTimeline({ username, events }: { username: s
       }
     }
     return { bars: barPath, trend: trendPath, area: areaPath, total: all };
-  }, [counts, today, start, step, narrow, width, cell]);
+  }, [counts, today, start, step, width, cell]);
 
   const depth = (placed?: Placed[]) => Math.max(0, ...(placed ?? []).map((item) => item.level + 1));
   const base = READOUT + depth(lanes?.up) * LANE + 4 + BAR_HEIGHT;
@@ -184,8 +182,8 @@ export default function ContributionTimeline({ username, events }: { username: s
     const { event, day, x, text, flip, level } = item;
     const up = event.side === 'up';
     const top = up ? base - BAR_HEIGHT - 4 - (level + 1) * LANE : base + 14 + level * LANE;
-    // a stem stops at the top of its day's bar; on narrow screens bars are weekly, so it runs to the baseline
-    const barTop = up && !narrow && counts ? barHeight(counts.get(iso(start + day * DAY)) ?? 0) : 0;
+    // a stem stops at the top of its day's bar
+    const barTop = up && counts ? barHeight(counts.get(iso(start + day * DAY)) ?? 0) : 0;
     const show = () => setActive({ day, month: event.date.length === 7 });
     const props = {
       className: styles.label,
