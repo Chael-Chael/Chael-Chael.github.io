@@ -37,8 +37,8 @@ export function nearness({ center, width }: Lens, seen: number) {
   const angle = Math.min(1, Math.abs(seen - center) / width) * ARC;
   return (Math.cos(angle) - Math.cos(ARC)) / (1 - Math.cos(ARC));
 }
-export const scaleAt = (near: number) => 0.5 + 0.5 * near;
-export const inkAt = (near: number) => 0.25 + 0.75 * near;
+export const scaleAt = (near: number) => 0.68 + 0.32 * near;
+export const inkAt = (near: number) => 0.42 + 0.58 * near;
 
 export interface PlotData { counts: (number | null)[]; trend: (number | null)[] }
 export interface PlotInk { ink: string; accent: string; line: string }

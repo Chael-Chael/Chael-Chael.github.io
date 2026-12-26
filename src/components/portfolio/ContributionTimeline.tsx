@@ -17,8 +17,8 @@ const LEAD = 7;
 /** Days ahead of the view at which an older year is fetched, once the reader has started scrolling. */
 const AHEAD = 120;
 /** How much the lens spreads the days under it, at rest and under the pointer. */
-const REST_POWER = 1.1;
-const HOVER_POWER = 2;
+const REST_POWER = 0.75;
+const HOVER_POWER = 1.4;
 const READOUT = 28;
 const LANE = 24;
 const LANES = 3;
@@ -278,7 +278,7 @@ export default function ContributionTimeline({ username, events }: { username: s
         }
         spot.level = level;
         spot.ink = ease(spot.ink, level < 0 ? 0 : inkAt(near), 0.25, 0.02);
-        const grow = 0.86 + 0.14 * near;
+        const grow = 0.92 + 0.08 * near;
         text.style.transform = `translate(${(spot.flip ? xs[i] - 6 : xs[i] + 6).toFixed(1)}px, ${(spot.y || 0).toFixed(1)}px) ${spot.flip ? 'translateX(-100%) ' : ''}scale(${grow.toFixed(3)})`;
         text.style.transformOrigin = spot.flip ? 'right center' : 'left center';
         text.style.opacity = stem.style.opacity = spot.ink.toFixed(2);
