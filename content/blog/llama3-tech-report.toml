@@ -7,6 +7,8 @@ author = "Chenyu Zhu"
 language = "zh"
 
 [cover]
+image = "/images/blog/llama3-tech-report/animated.svg"   # scripts/gen-post-covers.py
+share = "/images/blog/llama3-tech-report/share.png"
 motif = "scatter"
 title = "Llama 3"
 subtitle = "a close reading of the tech report"

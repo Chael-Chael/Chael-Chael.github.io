@@ -7,6 +7,8 @@ author = "Chenyu Zhu"
 language = "zh"
 
 [cover]
+image = "/images/blog/loop-kv-memory/animated.svg"   # scripts/gen-post-covers.py
+share = "/images/blog/loop-kv-memory/share.png"
 motif = "grid"
 title = "Loop KV Memory"
 subtitle = "attention across depth"
