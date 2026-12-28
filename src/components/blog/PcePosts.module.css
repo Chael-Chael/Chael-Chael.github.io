@@ -1,4 +1,4 @@
-.rail { margin: 0 18px 20px; }
+.rail { display: none; }
 .stack { display: grid; gap: 16px; color: var(--fg-muted); font-size: var(--type-caption); }
 .stack small { display: block; font-size: inherit; }
 .card { padding: 14px; border: 1px solid var(--dash); border-radius: 14px; background: var(--flow-bg); }
@@ -21,13 +21,23 @@
 .foot a { color: var(--title); font-weight: 600; }
 
 @media (min-width: 1000px) {
-  .rail { position: absolute; inset: 88px auto 0 calc(100% + 20px); width: min(310px, 50vw - 390px); margin: 0; }
-  .stack { position: sticky; top: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; }
+  .rail { display: block; position: absolute; inset: 88px auto 0 calc(100% + 20px); width: min(310px, 50vw - 390px); }
+  .stack {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .stack:is(:hover, :focus-within) {
+    scrollbar-color: color-mix(in srgb, var(--title) 32%, transparent) transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stack { transition: scrollbar-color 240ms ease; }
+  }
 }
 @media (min-width: 1000px) and (max-width: 1279.98px) {
   div:has(> .rail) { width: min(690px, 100vw - 378px); margin-left: calc((100vw - min(690px, 100vw - 378px) - 220px) / 2); }
   .rail { width: 262px; }
-}
-@media (max-width: 999.98px) {
-  .stack { max-height: 48dvh; overflow-y: auto; scrollbar-width: thin; }
 }

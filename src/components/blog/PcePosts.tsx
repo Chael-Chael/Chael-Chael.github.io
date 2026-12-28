@@ -9,7 +9,16 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 export default function PcePosts({ zh }: { zh: boolean }) {
   const [current, setCurrent] = useState(posts);
+  const [wide, setWide] = useState(false);
   useEffect(() => {
+    const query = window.matchMedia('(min-width: 1000px)');
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => {
+    if (!wide) return;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 8000);
     posts.forEach(async post => {
@@ -33,7 +42,7 @@ export default function PcePosts({ zh }: { zh: boolean }) {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, [wide]);
   return (
     <aside className={styles.rail} aria-label={zh ? 'X 上的讨论' : 'Discussion on X'}>
       <div className={styles.stack}>
