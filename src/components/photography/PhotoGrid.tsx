@@ -27,6 +27,11 @@ export default function PhotoGrid({ photos, justify }: { photos: Photo[]; justif
             onClick={() => setOpen(index)}
           >
             <img src={thumb(photo)} alt={`${photo.title}, ${photo.place}`} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+            {photo.award && (
+              <span className={styles.award} title={photo.award}>
+                {photo.award.split(',')[0]}
+              </span>
+            )}
           </button>
         ))}
       </div>
