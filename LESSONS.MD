@@ -186,3 +186,19 @@ Draft branches mix code and content commits. To ship only the code: branch from 
 - 大图用原生 `<dialog>` 的 `showModal()`。它在浏览器顶层显示，不受栏目 transform 影响，不需要 createPortal。
 - 试过暗房主题（红灯、晾片绳、显影动画、显影盘），用户看过后否决，保持简洁网格，不要再加拟物或主题化效果。
 - 不要在 effect 的清理函数里调用 `dialog.close()`：它会触发 `onClose`，开发模式的双重挂载会让弹层一打开就关掉。
+
+## Agent 对话图（agent-map）
+
+2026-12-26。文章 `my-2026-with-agents`，图在 `src/components/viz/AgentMap.tsx`，绘制和物理在 `agentMapEngine.ts`，封面由 `python scripts/gen-agents-cover.py` 生成。
+
+- 正文只要一段引入加图。小节、发现列表和图下说明都做过，用户不要，不要再加。
+- 页面在 `[data-scroll-root]` 里滚动，不是 window。`IntersectionObserver` 要提前加载时，`root` 必须设为这个元素，否则 `rootMargin` 不起作用。
+- 画布文字不要等 `document.fonts.ready`，Google Fonts 慢时图会一直空白。只等用到的那个字体，并设上限（现为 1.2 秒）。
+- 组件和引擎不要只差大小写（`AgentMap.tsx` 和 `agentMap.ts`），Windows 上会冲突。
+- SVG 封面用 CSS 动画时，每个块要写明结束关键帧；位移和形变分放在两层 `<g>`，否则文字会跳到左上角。
+- `map.json` 会公开，只放位置、日期、数量和外号，不放对话标题和原文。
+- 每次 `next build` 都会改写 `proactive-context-engineering/cover.svg`，提交别的内容时不要带上它。
+- 一个浏览器里开多个标签页测动画，后台标签会暂停。每页单独开一个浏览器。
+
+## 双语文章校对
+PCE 英文代码注释曾把图中和中文的 B#3 ← A@16 写成 A@21，两版文献 8、9 的顺序也不同。校对时按段检查示例版本号、图表路径、表格数值和文献链接，调整文献顺序时同步调整正文锚点。实验结果同时核对分母和基线。
