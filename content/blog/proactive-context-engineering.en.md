@@ -1,4 +1,4 @@
-## Abstract
+## TL:DR
 
 One problem in agent swarms is easy to overlook. **An agent’s information can go out of date without the agent knowing it.**
 
