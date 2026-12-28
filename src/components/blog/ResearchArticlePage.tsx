@@ -8,6 +8,7 @@ import flow from '@/components/flow/Flow.module.css';
 import Code from '@/components/flow/Code';
 import { VizLang } from '@/components/viz/Viz';
 import { ReadMoreCard, RelatedContext } from './ReadMore';
+import PcePosts from './PcePosts';
 
 const SITE_URL = 'https://chael-chael.github.io';
 /** The GitHub picture, as on the homepage. */
@@ -220,6 +221,7 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
         {related.map((entry) => <ReadMoreCard key={entry.href} entry={entry} lang={post.language ?? 'en'} />)}
       </FlowSection>
 
+      {!isExp && post.slug === 'proactive-context-engineering' && <PcePosts zh={zh} />}
       {/* one continuous read: takeaways, the post, the citation; their ## headings feed the rail */}
       <FlowSection>
         <article ref={articleRef} className={flow.langBody} lang={post.language ?? 'en'} data-lang-phase={phase}>

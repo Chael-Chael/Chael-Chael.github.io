@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Chenyu Zhu",
+    "handle": "ChaelChaelAGI",
+    "avatar": "chenyu.jpg",
+    "url": "https://x.com/ChaelChaelAGI/status/2137123969199120490",
+    "text": "前段时间自己也做了一个关于 Agent Swarm 当中 Proactive Context Engineering（PCE）的小实验，其中还有一些思路是从 LayerFS 偷师来的哈哈哈。\n\n非常认同「更少的沟通，更多的 Context」。\n\n我当时一直在想，既然 Harness 已经知道了谁读过什么、依赖什么，那为什么还需要 Agent 自己花 token 去思考该通知谁、通知什么、怎么通知呢？\n\n于是尝试着把一部分 Message Passing 变成 Context Propagation，让 Harness 沿着 Agent 之间的上下文依赖关系，自动把变化传递给受影响的 Agent。\n\n一个挺有意思的结果是，在十轮连续更正的实验里，相比于 A2A，DeepSeek V4.1、MiniMax M4 和 GLM 5.3 的平均总费用分别降低了 12%、58% 和 57%。\n\n当然，我自己的实验还比较粗糙，也只是一些很初步的探索。但我越来越觉得，随着 Swarm 规模的扩大，如何让每个 Agent 以尽可能低的成本，及时感知到和自己有关的变化，会是一个非常重要的问题。\n\n所以读到最后一节的 Context Awareness Layer 时还挺兴奋的😇感觉从文件系统和 Agent Context 这两个不同的视角出发，最后走到了一个很有意思的交汇点。\n\n非常期待 LayerFS 的后续进展，也期待看到大家在这个方向上更多的探索！\n\n附上之前的一点小实验和思考，欢迎交流 👀",
+    "likes": 71,
+    "views": 7513,
+    "replies": 5,
+    "retweets": 14,
+    "bookmarks": 91
+  },
+  {
+    "name": "Yifan Xu",
+    "handle": "yifanxu_ephai",
+    "avatar": "yifan.png",
+    "url": "https://x.com/yifanxu_ephai/status/2137126671442751594",
+    "text": "一个非常好的multiagent context engineering的分享：从 Context Engineering 到 Proactive Context Engineering。（正在学习中）@ChaelChaelAGI \n\n多个 agent 并行时有个很常见的问题：B 读了 A 的对话，接手干活。之后你在 A 里更正了一个包名，B 不知道，继续按旧的做。交接做得再完整也没用，因为更正发生在交接之后。\n\n未来我们需要推进多agent再用一个branch/workspace协作，需要更加proactive context设计。",
+    "likes": 147,
+    "views": 7893,
+    "replies": 17,
+    "retweets": 16,
+    "bookmarks": 178
+  }
+]
