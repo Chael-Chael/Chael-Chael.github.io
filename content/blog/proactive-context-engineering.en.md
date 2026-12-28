@@ -1,14 +1,18 @@
 ## Abstract
 
-In an Agent Swarm, one agent’s findings often guide another agent’s work. Suppose A recommends a package and B writes the installation command. A then checks the project documentation and discovers it recommended the wrong package. The user’s requirements haven’t changed and B read every message at handoff, yet the command is already out of date.
+One problem in agent swarms is easy to overlook. **An agent’s information can go out of date without the agent knowing it.**
 
-**Proactive Context Engineering (PCE)** began as a small experiment while I was building the `dsh-reference-anything` plugin. I’m still developing PCE. I wanted to see whether **context propagation** could keep agents working in parallel up to date on each other’s findings. A context lockfile records the sources, versions and message ranges each agent has read. The plugin uses the type and timing of each change to decide which agents to notify and when. Before an agent delivers its answer, the plugin checks the versions of the records the answer relies on.
+As more agents work in parallel, several may base their decisions on a single agent’s findings. When those findings change, how can the agents affected find out in time to act? If agents have to coordinate every update themselves, keeping their contexts consistent becomes an ongoing expense.
 
-I replayed a real installation handoff in which I corrected the package name only in the original conversation. Across three models, none of the eight answers with the original plugin named the correct package, and one run returned no answer. PCE produced the correct command in all nine runs. In the 54 core runs requiring a changed answer, PCE delivered all 54 corrections. Agents adopted the new value 44 times and explicitly acknowledged the correction in the remaining ten.
+While building the `dsh-reference-anything` plugin, I drew on a few ideas from [LayerFS](https://x.com/yifanxu_ephai/status/2137105307126092045) to try a small experiment in **Proactive Context Engineering (PCE)**.
 
-With a simple update notice, agents adopted the new value in 44 of 54 runs, matching full PCE. Including the diff reduced the number of runs involving a lookup **from 51 to 21**.
+My starting point was that agents create dependencies as they gather context. If the harness tracks those dependencies, it can propagate updates when the underlying information changes. That lets the harness take on some of the coordination work agents would otherwise do by passing messages to one another.
 
-Agents in a swarm often stay in sync by messaging each other. The source agent has to work out who needs to know, then write and send the message. **PCE moves that job from the agent to the harness**. A plugin forwards updates along the dependencies recorded at read time, so the source agent spends no reasoning or tool calls on notifications, and the swarm coordinates more efficiently. Compared with letting the source decide whom to notify, PCE reduced average total cost over ten rounds by **12% on DeepSeek, 58% on MiniMax and 57% on GLM**.
+The idea I wanted to explore was simple. **Less communication, more context.**
+
+In preliminary experiments with ten rounds of corrections, I compared PCE with an agent-to-agent (A2A) approach in which agents decided whom to notify and sent the updates themselves. PCE reduced mean total cost by **12% on DeepSeek V4.1, 58% on MiniMax M4 and 57% on GLM 5.3**.
+
+PCE is still in development. This post traces the ideas, design decisions and experiments that led me from improving how agents reference context to exploring how the harness can proactively propagate changes.
 
 ---
 
