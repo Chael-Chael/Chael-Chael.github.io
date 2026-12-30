@@ -2,7 +2,7 @@ import { isInked } from '@/lib/dither';
 
 export const BAR_HEIGHT = 112;
 /** Contributions at which a bar stops growing, so one busy day does not flatten the rest. */
-const CAP = 30;
+const CAP = 40;
 export const barHeight = (count: number) => (Math.min(count, CAP) / CAP) * BAR_HEIGHT;
 
 /** How far the chart curves away from the lens, as on the article rail's wheel (radians at one view's distance). */
