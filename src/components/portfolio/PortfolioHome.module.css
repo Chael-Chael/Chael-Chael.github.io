@@ -71,6 +71,7 @@
 .introHero .shimmer, .introHero .pastelLink, .introHero .pastelLink * { text-shadow: none; }
 
 .introCopy { display: block; }
+.introCopy + .introCopy { margin-top: 0.6em; }
 
 /* ascii sky: a strong band at the top that fades out behind the hero so the copy stays readable */
 .skyBackdrop {
@@ -178,6 +179,7 @@
 .profileBody { padding: 15px 12px 18px; }
 
 .profileBio {
+  white-space: pre-line;
   margin: 0 0 14px;
   color: #30302e;
   font-size: var(--type-body);
