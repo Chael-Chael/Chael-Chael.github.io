@@ -208,3 +208,6 @@ PCE 英文代码注释曾把图中和中文的 B#3 ← A@16 写成 A@21，两版
 - 图 5.1（`bins`）的圆点从固定位置开始画，标签超过约 28 个英文字符就会压住圆点。条件名写进 `sub`，单独占一行。
 - 图题改成结论时，要核对数据里的每个模型和每个切换视图：切换视图各有自己的标题。对少数样本或 p 值不显著的结果，只写“平均”，不要写成普遍结论。
 - dev server 的文章页全部报 500（`Jest worker encountered 2 child process exceptions`）而首页正常时，是它的子进程崩了，不一定是代码问题。复制一份到同盘目录跑 `next build` 可以确认。
+
+## Hero paragraph layout
+The Hero contains inline logos and React-managed VerseText words. In the local test Justif 0.10 left the paragraph unchanged and Good Rag replaced the word nodes. Preserve node identity when tuning line breaks. Check narrow widths, link spacing and the running print animation.

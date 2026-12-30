@@ -6,29 +6,17 @@ share = "/images/home/share.jpg"
 # 链接 title 可选 hust、ustc、mair、butter、sky、mint、lilac，例如 [文字](/url "butter")。
 # {github} 和 {email} 会自动替换为站点配置中的地址。
 [hero]
-markdown = """**Hi 👋, I'm Chenyu Zhu**, an undergraduate researcher at [**MAIR Lab**](https://github.com/MAIR-Lab-HUST "mair"), [**HUST**](https://www.hust.edu.cn/ "hust"), and an incoming master's student at [**Ren Lab**](https://www.ustc.edu.cn/ "ustc"), [**AGI Institute, USTC**](https://www.ustc.edu.cn/ "ustc") (Fall 2027).
-
-I'm fascinated by **how intelligence emerges, how it scales, and how far it can go.** My long-term goal is to uncover simple, scalable principles that push the boundaries of machine intelligence and bring us closer to AGI.
-
-==What scales with intelligence?==
-
-This question guides both my research and what I build. I explore **Model Architectures, Pre-training, and Post-training**, with a growing curiosity about **World Models**. Beyond research, I enjoy building AI agents and tools whose value grows alongside the intelligence that powers them.
-
-Feel free to explore my [**publications**](/publications "butter"), [**blog**](/blog "sky"), and [**GitHub**]({github} "mint"), or reach out via [**email**]({email} "lilac")."""
+markdown = """**Hi 👋, I'm Chenyu Zhu**, an undergraduate researcher at [**MAIR Lab**](https://github.com/MAIR-Lab-HUST "mair"), [**HUST ’27**](https://www.hust.edu.cn/ "hust"), and an incoming master's student at [**Ren Lab**](https://www.ustc.edu.cn/ "ustc"), [**AGI Institute, USTC**](https://www.ustc.edu.cn/ "ustc"). ==What scales with intelligence?== I'm fascinated by how intelligence emerges and how far it can go. My research explores the **architectures and training principles** underlying **LLMs** and how they might generalize to **world models**. Beyond research, I build **AI agents and tools** that grow more valuable as models improve. Explore my [**publications**](/publications "butter"), [**blog**](/blog "sky"), and [**GitHub**]({github} "mint"), or reach out via [**email**]({email} "lilac")."""
 
 # 个人详情卡片。
 [profile]
 institution_short = "HUST"
 profile_line_1 = "Undergraduate Student, HUST"
 profile_line_2 = "Incoming Master's Student, USTC"
-bio = """I'm curious about what makes intelligent systems work and what ultimately limits their capabilities.
+bio = """I'm curious about what makes intelligent systems work and what ultimately limits their capabilities. My previous research focused on reinforcement learning for diffusion models and agentic image editing. I'm now exploring more fundamental questions about how model architectures, training objectives, and learning algorithms shape the emergence of intelligence.
 
-My previous research focused on reinforcement learning for diffusion models and agentic image editing. I'm now exploring more fundamental questions about how model architectures, training objectives, and learning algorithms shape the emergence of intelligence.
-
-I'm particularly drawn to ideas that become more valuable as foundation models grow more capable, and to simple mechanisms that generalize across scales and modalities.
-
-I'm also a builder at heart. I enjoy turning ideas into working systems, building tools I wish existed, and exploring how AI can fundamentally change the way we work, learn, and create."""
-collaboration = "I'm actively seeking research collaborations and internship opportunities in foundation model architectures, pre-training, post-training, and world models. If you're a researcher or builder curious about the future of machine intelligence, feel free to "
+I'm particularly drawn to ideas that become more valuable as foundation models grow more capable, and to simple mechanisms that generalize across scales and modalities. I'm also a builder at heart. I enjoy turning ideas into working systems, building tools I wish existed, and exploring how AI can fundamentally change the way we work, learn, and create."""
+collaboration = "I'm actively seeking research collaborations and internship opportunities in foundation model architectures, training, and world models. If you're a researcher or builder curious about the future of machine intelligence, feel free to "
 
 [[experiences]]
 organization = "USTC Ren Lab"

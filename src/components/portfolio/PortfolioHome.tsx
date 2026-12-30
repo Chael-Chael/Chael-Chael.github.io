@@ -1,7 +1,8 @@
 'use client';
 
+import { ditherMask } from '@/lib/dither/pattern';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { PiEnvelopeSimple, PiGithubLogo, PiGraduationCap, PiXLogo } from 'react-icons/pi';
 import { SiXiaohongshu } from 'react-icons/si';
@@ -11,7 +12,6 @@ import type { Element, ElementContent, Root } from 'hast';
 import type { HomeFeaturedItem, ShowcaseHomeLocaleData } from '@/types/showcase';
 import { vtKey } from '@/lib/viewTransition';
 import styles from './PortfolioHome.module.css';
-import { VerseText, VerseWord, useVerseWaiting } from './VerseText';
 import SchemeToggle from './SchemeToggle';
 import PublicationThumb from './PublicationThumb';
 import ProjectBox from './ProjectBox';
@@ -31,13 +31,13 @@ function isExternal(href: string) {
   return /^https?:\/\//.test(href) || href.startsWith('mailto:');
 }
 
-/**
- * Splits every text node into one span per word, numbered in reading order, so the
- * hero can print word by word; a link learns the number of its first word.
- */
-function rehypeVerseWords(words: string[]) {
-  return () => (tree: Root) => {
+// Number words in reading order, including the first word of each decorated link.
+function rehypeHeroWords() {
+  return (tree: Root) => {
+    let count = 0;
     const walk = (node: Root | Element) => {
+      const dissolve = node.type === 'element' && node.properties.title === 'shimmer';
+      let offset = 0;
       const next: ElementContent[] = [];
       for (const child of node.children) {
         if (child.type === 'text') {
@@ -46,16 +46,17 @@ function rehypeVerseWords(words: string[]) {
             if (/^\s+$/.test(part)) {
               next.push({ type: 'text', value: part });
             } else {
-              next.push({ type: 'element', tagName: 'span', properties: { dataVt: words.length }, children: [{ type: 'text', value: part }] });
-              words.push(part);
+              next.push({ type: 'element', tagName: 'span', properties: { dataVt: count, ...(dissolve ? { dataOffset: offset } : {}) }, children: [{ type: 'text', value: part }] });
+              count++;
+              offset += Array.from(part).length;
             }
           }
           continue;
         }
         if (child.type === 'element') {
-          const first = words.length;
+          const first = count;
           walk(child);
-          if (child.tagName === 'a' && words.length > first) child.properties.dataVtFirst = first;
+          if (child.tagName === 'a' && count > first) child.properties.dataVtFirst = first;
         }
         if (child.type !== 'doctype') next.push(child);
       }
@@ -65,30 +66,101 @@ function rehypeVerseWords(words: string[]) {
   };
 }
 
+// Keep inline words intact so the question can wrap during the reveal.
 const HERO_EFFECTS = ['shimmer', 'normal', 'emphasis', 'brand', 'hust', 'ustc', 'mair', 'butter', 'sky', 'mint', 'lilac'];
+const dissolveMasks = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7].map(step => [`--dots-${step}`, ditherMask(step / 8)])
+) as CSSProperties;
 
-/** A hero link, kept hidden (pill, logo and all) until its first word prints. */
+// Stable random timing keeps server markup and hydration in sync.
+function revealDelay(index: number) {
+  let seed = Math.imul(index + 1, 0x9e3779b1);
+  seed = Math.imul(seed ^ (seed >>> 16), 0x85ebca6b);
+  const delay = (seed >>> 0) % 2400;
+  return { '--reveal-delay': delay + 'ms' } as CSSProperties;
+}
+
 function HeroLink({ node, href = '', title, children }: ComponentProps<'a'> & ExtraProps) {
   const first = node?.properties?.dataVtFirst;
-  const wait = useVerseWaiting(typeof first === 'number' ? first : undefined);
+  const delay = typeof first === 'number' ? revealDelay(first) : undefined;
   const effect = title && HERO_EFFECTS.includes(title) ? title : '';
-  if (effect === 'shimmer') return <span className={`${styles.muted} ${styles.shimmer}`} data-vt-wait={wait}>{children}</span>;
+  if (effect === 'shimmer') return <span className={styles.ditherQuestion}>{children}</span>;
   if (effect === 'emphasis') return <strong className={styles.emphasis}>{children}</strong>;
   const className = ['brand', 'hust', 'ustc', 'mair'].includes(effect)
     ? styles[effect]
     : effect ? `${styles.pastelLink} ${styles[effect]}` : undefined;
   const content = <>{['brand', 'hust', 'ustc'].includes(effect) && <span className={`${styles.brandLogo} ${styles[`${effect}Logo`]}`} aria-hidden="true" />}{effect === 'mair' && <img src="/ascii-logo/MAIR_logo.png" alt="" aria-hidden="true" />}{children}</>;
   return isExternal(href)
-    ? <a className={className} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} data-vt-wait={wait}>{content}</a>
-    : <Link className={className} href={href} data-vt-wait={wait}>{content}</Link>;
+    ? <a className={className} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} style={delay}>{content}</a>
+    : <Link className={className} href={href} style={delay}>{content}</Link>;
+}
+
+// Keep the press animation's word nodes intact. Prefer a slightly uneven
+// edge to stretching a line with only two or three spaces.
+function HeroParagraph({ children }: { children?: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let width = 0;
+    let timer: number;
+    const fit = () => {
+      if (!el.isConnected || !el.clientWidth) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const box = el.getBoundingClientRect();
+      const height = parseFloat(getComputedStyle(el).lineHeight);
+      let best = 0;
+      let lowest = Infinity;
+      const apply = (spacing: number) => {
+        el.style.wordSpacing = spacing + 'em';
+        el.style.letterSpacing = spacing ? 'calc(var(--hero-tracking) + ' + spacing / 5 + 'em)' : '';
+      };
+      for (const spacing of [0, -0.015, 0.015, -0.03, 0.03, -0.045, 0.045]) {
+        apply(spacing);
+        const edges: number[] = [];
+        for (const rect of Array.from(range.getClientRects())) {
+          if (!rect.width || !rect.height) continue;
+          const row = Math.floor((rect.top + rect.height / 2 - box.top) / height);
+          edges[row] = Math.max(edges[row] || 0, rect.right - box.left);
+        }
+        const last = edges.pop() || 0;
+        const cost = edges.reduce((sum, edge) => sum + (1 - edge / box.width) ** 2, 0)
+          + Math.max(0, 0.35 - last / box.width) ** 2 + spacing ** 2 * edges.length;
+        if (cost < lowest && el.scrollWidth <= el.clientWidth) {
+          lowest = cost;
+          best = spacing;
+        }
+      }
+      apply(best);
+    };
+    const observer = new ResizeObserver(([entry]) => {
+      if (width === entry.contentRect.width) return;
+      width = entry.contentRect.width;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(fit, 120);
+    });
+    observer.observe(el);
+    void document.fonts.ready.then(fit);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return <span ref={ref} className={styles.introCopy}>{children}</span>;
 }
 
 const HERO_COMPONENTS: Components = {
-  p: ({ children }) => <span className={styles.introCopy}>{children}</span>,
+  p: HeroParagraph,
   a: HeroLink,
   span: ({ node, children }) => {
     const index = node?.properties?.dataVt;
-    return typeof index === 'number' ? <VerseWord index={index}>{String(children)}</VerseWord> : <span>{children}</span>;
+    if (typeof index !== 'number') return <span>{children}</span>;
+    const offset = node?.properties?.dataOffset;
+    const text = String(children);
+    return <span className={styles.revealWord} style={revealDelay(index)}>{typeof offset === 'number' ? Array.from(text, (char, i) => (
+      <span key={i} className={styles.dissolveChar} style={{ animationDelay: 1600 + (offset + i) * 35 + 'ms' }}>{char}</span>
+    )) : text}</span>;
   },
   em: ({ children }) => <em className={styles.normal}>{children}</em>,
   strong: ({ children }) => <strong className={styles.emphasis}>{children}</strong>,
@@ -98,8 +170,6 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState<GalleryItem | null>(null);
   const [repoStars, setRepoStars] = useState<Record<string, number>>({});
-  // back from a subpage the hero has already been read: show it printed rather than print again
-  const [printHero] = useState(() => typeof document === 'undefined' || !document.documentElement.dataset.vtNav);
   const [expandedExperience, setExpandedExperience] = useState<string | null>(data.home.experiences[0]?.organization ?? null);
 
   const publications = data.sections.find((section) => section.id === 'publications');
@@ -150,12 +220,9 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
     .replace(/!!(.+?)!!/g, '[$1](# "emphasis")')
     .replaceAll('{github}', github)
     .replaceAll('{email}', email);
-  // parsed once; the words then print one by one as the press reads them from context
-  const heroPress = useMemo(() => {
-    const words: string[] = [];
-    const content = ReactMarkdown({ children: heroMarkdown, rehypePlugins: [rehypeVerseWords(words)], components: HERO_COMPONENTS });
-    return { content, words };
-  }, [heroMarkdown]);
+  const heroContent = useMemo(() => ReactMarkdown({
+    children: heroMarkdown, rehypePlugins: [rehypeHeroWords], components: HERO_COMPONENTS,
+  }), [heroMarkdown]);
   const githubHandle = github.split('/').filter(Boolean).pop() || 'Chael-Chael';
   const githubAvatar = `${github.replace(/\/$/, '')}.png`;
   const scholar = typeof data.social.google_scholar === 'string' ? data.social.google_scholar : undefined;
@@ -170,9 +237,9 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
     <div className={styles.root}>
       <SchemeToggle />
       <section className={styles.left} aria-label="Portfolio feed" data-scroll-root>
-        <VerseText className={styles.introHero} words={heroPress.words} speed={2} autoplay={printHero}>
-          {heroPress.content}
-        </VerseText>
+        <div className={styles.introHero} style={dissolveMasks}>
+          {heroContent}
+        </div>
 
         <div className={styles.flow}>
 
@@ -186,7 +253,9 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
             </header>
 
             <div className={styles.profileBody}>
-              <p className={styles.profileBio}>{profile.bio}</p>
+              {profile.bio.split(/\r?\n\s*\r?\n/).map(paragraph => (
+                <p key={paragraph} className={styles.profileBio}>{paragraph}</p>
+              ))}
               <p className={styles.profileCollaboration}>{profile.collaboration.replace(/email me\.$/, '')}<a href={email}>email me</a>.</p>
 
               <div className={styles.socialPills}>
