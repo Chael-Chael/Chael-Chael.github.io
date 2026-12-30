@@ -2,8 +2,8 @@
  "type": "card",
  "num": "5.3",
  "title": {
-  "zh": "重放一次安装任务的交接",
-  "en": "Replaying the handoff of an install task"
+  "zh": "重放一次安装任务的交接，PCE 让接手方给出了正确的包名",
+  "en": "In a replayed install handoff, PCE led to the correct package"
  },
  "dek": {
   "zh": "DeepSeek 第一次重放，记录来自真实会话（已脱敏）。",

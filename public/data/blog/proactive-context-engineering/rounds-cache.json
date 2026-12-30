@@ -3,8 +3,8 @@
  "num": "5.10",
  "digits": 1,
  "title": {
-  "zh": "DeepSeek V4.1 Flash 的调用次数与缓存命中率",
-  "en": "Model calls and cache hits on DeepSeek V4.1 Flash"
+  "zh": "DeepSeek V4.1 Flash 上 PCE 的模型调用次数最少",
+  "en": "PCE made the fewest model calls on DeepSeek V4.1 Flash"
  },
  "dek": {
   "zh": "来源和接手方在交接及十轮作答中的平均用量（8 题）。",
@@ -40,7 +40,7 @@
     "en": "Cache miss",
     "zh": "未命中"
    },
-   "color": "c2"
+   "color": "c1"
   },
   {
    "label": {
@@ -108,8 +108,8 @@
      "num": "5.10",
      "digits": 1,
      "title": {
-      "zh": "MiniMax-M4 的调用次数与缓存命中率",
-      "en": "Model calls and cache hits on MiniMax-M4"
+      "zh": "MiniMax-M4 上 PCE 的模型调用次数最少",
+      "en": "PCE made the fewest model calls on MiniMax-M4"
      },
      "dek": {
       "zh": "来源和接手方在交接及十轮作答中的平均用量（7 题）。",
@@ -145,7 +145,7 @@
         "en": "Cache miss",
         "zh": "未命中"
        },
-       "color": "c2"
+       "color": "c1"
       },
       {
        "label": {
@@ -208,8 +208,8 @@
      "num": "5.10",
      "digits": 1,
      "title": {
-      "zh": "GLM-5.3 Flash 的调用次数与缓存命中率",
-      "en": "Model calls and cache hits on GLM-5.3 Flash"
+      "zh": "GLM-5.3 Flash 上 PCE 的模型调用次数最少",
+      "en": "PCE made the fewest model calls on GLM-5.3 Flash"
      },
      "dek": {
       "zh": "来源和接手方在交接及十轮作答中的平均用量（8 题）。",
@@ -245,7 +245,7 @@
         "en": "Cache miss",
         "zh": "未命中"
        },
-       "color": "c2"
+       "color": "c1"
       },
       {
        "label": {

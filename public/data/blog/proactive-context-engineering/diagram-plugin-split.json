@@ -3,12 +3,12 @@
  "w": 720,
  "h": 366,
  "title": {
-  "zh": "一切皆插件：拆分前后",
-  "en": "Everything is a plugin: before and after the split"
+  "zh": "拆分后，每个来源只依赖核心",
+  "en": "After the split, each source depends only on the core"
  },
  "dek": {
-  "zh": "拆分前，来源之间互相读设置、开关只管菜单；拆分后，每个来源只依赖核心。",
-  "en": "Before, sources read each other's settings and switches only hid menus; after, each source depends on the core alone."
+  "zh": "拆分前，来源之间互相读设置，开关只管菜单。",
+  "en": "Before the split, sources read each other's settings and switches only hid menus."
  },
  "groups": [
   {

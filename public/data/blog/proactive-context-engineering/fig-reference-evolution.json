@@ -3,8 +3,8 @@
  "num": "1.4",
  "scale": 100,
  "title": {
-  "zh": "@ 引用时接手方看到的上下文",
-  "en": "What the receiving agent sees at an @ reference"
+  "zh": "@ 引用从注入整段对话，变成预览加更正",
+  "en": "@ references went from whole transcripts to a preview plus corrections"
  },
  "dek": {
   "zh": "每行是一个阶段接手方看到的上下文，从左到右是请求里的顺序，宽度示意占用。",
@@ -51,7 +51,7 @@
       "en": "Whole transcript, cut from the front"
      },
      "w": 64,
-     "tone": "c2"
+     "tone": "c3"
     }
    ]
   },
@@ -123,7 +123,7 @@
       "en": "Seven tools"
      },
      "w": 20,
-     "tone": "c2"
+     "tone": "c5"
     },
     {
      "label": {

@@ -3,12 +3,12 @@
  "num": "4.1",
  "scale": 94,
  "title": {
-  "zh": "来源发生变化后，四组接手方分别能看到什么？",
-  "en": "What reaches the receiving agent in each of the four conditions?"
+  "zh": "四组中，只有 PCE 直接附上差异，并在回合结束前核对版本",
+  "en": "Of the four conditions, only PCE includes the diff and checks versions before the turn ends"
  },
  "dek": {
-  "zh": "从左向右读。前三组依靠接手方回查原文。PCE 直接附上差异，并在回合结束前核对版本。",
-  "en": "Read from left to right. The first three conditions rely on the receiving agent to retrieve the change. PCE includes the diff and checks versions before the turn ends."
+  "zh": "从左向右读。前三组依靠接手方回查原文。",
+  "en": "Read from left to right. The first three conditions rely on the receiving agent to retrieve the change."
  },
  "rows": [
   {

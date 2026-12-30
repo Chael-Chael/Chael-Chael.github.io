@@ -1,6 +1,6 @@
 /* Interactive blog figures (Viz.tsx). Colours come from the flow column's tokens so both schemes work. */
 
-/* Palette: blue for readers and agents, the cover GIF orange (#ff581c) for the mechanism, a light step of each, pure black, and neutral grays; stale values are a dashed gray. */
+/* Palette: the cover GIF orange (#ff581c) only for PCE and what it delivers, blue for readers, agents and other conditions, a light step of each, pure black, and neutral grays; stale values are a dashed gray. */
 .viz {
   --viz-c1: #1d5fe0;
   --viz-c2: #ff581c;
@@ -68,7 +68,7 @@
 /* legend */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; color: var(--viz-ink); font-size: 13px; }
 .li { display: inline-flex; align-items: center; gap: 7px; }
-.keyBox { width: 12px; height: 12px; border-radius: 2px; background: var(--c); }
+.keyBox { width: 12px; height: 12px; border-radius: 2px; background: linear-gradient(135deg, var(--c) 50%, var(--c-alt, var(--c)) 50%); }
 .keyLine { width: 16px; height: 0; border-top: 2.5px solid var(--c); border-radius: 2px; }
 .keyDash { width: 16px; height: 0; border-top: 2.5px dashed var(--c); }
 .keyDot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
@@ -331,7 +331,7 @@
 .meter b { min-width: 3.2em; color: var(--viz-ink); font-variant-numeric: tabular-nums; text-align: right; }
 .meterTrack { position: relative; flex: 1; height: 12px; border-radius: 6px; background: var(--muted-bg); }
 .meterFill { height: 100%; border-radius: 6px; background: var(--viz-c1); transition: width 0.6s ease, background-color 0.3s; }
-.meterHot { background: var(--viz-c2); }
+.meterHot { background: var(--viz-c5); }
 .meterWarn { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--viz-ink); }
 .scrubBar { display: flex; align-items: center; gap: 10px; color: var(--viz-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .scrubBar input { flex: 1; accent-color: var(--viz-c2); }

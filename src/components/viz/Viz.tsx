@@ -45,6 +45,9 @@ function useT(): T {
 
 /** Our method is labelled PCE in the charts and set off wherever a chart prints it. */
 const ours = (label: string) => (label === 'PCE' ? s.bestTxt : '');
+/** Orange belongs to PCE: in stacked bars its row takes the orange steps where the others take the blue ones. */
+const OURS_TONE: Record<string, string> = { c1: 'c2', c3: 'c4' };
+const rowTone = (label: string, color: string) => (label === 'PCE' ? OURS_TONE[color] ?? color : color);
 
 /* ------------------------------------------------------------ specs */
 
@@ -61,7 +64,7 @@ const COLORS: Record<string, string> = {
 };
 const col = (c?: string) => (c && COLORS[c]) || c || COLORS.c1;
 
-interface LegendItem { label: L10n; color: string; line?: boolean; dash?: boolean; dot?: 'filled' | 'hollow' | 'progress' }
+interface LegendItem { label: L10n; color: string; /** second colour of a split swatch */ alt?: string; line?: boolean; dash?: boolean; dot?: 'filled' | 'hollow' | 'progress' }
 
 interface BaseSpec {
   num?: number | string;
@@ -103,7 +106,7 @@ interface SharpenSpec extends BaseSpec {
 interface BinsSpec extends BaseSpec {
   type: 'bins';
   n: number;
-  rows: { label: L10n; k: number; color?: string; def: L10n; group?: L10n }[];
+  rows: { label: L10n; sub?: L10n; k: number; color?: string; def: L10n; group?: L10n }[];
 }
 
 /** A figure whose runs have not finished: axes, categories and legend only, no marks. */
@@ -590,14 +593,15 @@ function Bins({ spec, t, tip }: ChartProps<BinsSpec>) {
     <svg viewBox={`0 0 ${W} ${y + 6}`} className={s.svg} role="img" aria-label={t(spec.title)}>
       {laid.map(({ r, at, g }, ri) => {
         const cy = at + rowH / 2;
-        const data: TipData = { title: t(r.label), rows: [{ label: t(r.def) }, { color: 'var(--viz-c1)', label: t({ en: 'passed runs', zh: '通过次数' }), v: `${r.k}/${spec.n}` }] };
+        const data: TipData = { title: [t(r.label), t(r.sub)].filter(Boolean).join(' · '), rows: [{ label: t(r.def) }, { color: 'var(--viz-c1)', label: t({ en: 'passed runs', zh: '通过次数' }), v: `${r.k}/${spec.n}` }] };
         return (
           <g key={ri}>
             {g && <text x={0} y={at - 10} className={s.grp}>{t(g)}</text>}
             <g className={s.row} {...hover(tip, data)}>
               <rect x={0} y={at} width={W} height={rowH} fill="transparent" />
               <line x1={0} x2={W} y1={at + rowH} y2={at + rowH} className={s.grid} />
-              <text x={0} y={cy + 5} className={`${s.lbl} ${ours(t(r.label))}`}>{t(r.label)}</text>
+              <text x={0} y={r.sub ? cy - 2 : cy + 5} className={`${s.lbl} ${ours(t(r.label))}`}>{t(r.label)}</text>
+              {r.sub && <text x={0} y={cy + 13} className={`${s.sub} ${ours(t(r.sub))}`}>{t(r.sub)}</text>}
               {Array.from({ length: spec.n }, (_, i) => (
                 <circle key={i} cx={dotX + 8 + i * step} cy={cy} r={7} className={`${s.animPop} ${i < r.k ? s.dotOk : s.dotNo}`} style={delay(ri * 120 + i * 30)} />
               ))}
@@ -655,7 +659,7 @@ function Stack({ spec, t, tip }: ChartProps<StackSpec>) {
         const by = at + (rowH - bh) / 2, total = r.v.reduce((a, b) => a + b, 0);
         const data: TipData = {
           title: [t(r.group), t(r.label), t(r.sub)].filter(Boolean).join(' · '),
-          rows: [...spec.segs.map((sg, j) => ({ color: col(sg.color), label: t(sg.label), v: fmt(r.v[j] ?? 0) })), ...(r.note ? [{ label: t(r.note) }] : [])],
+          rows: [...spec.segs.map((sg, j) => ({ color: col(rowTone(t(r.label), sg.color)), label: t(sg.label), v: fmt(r.v[j] ?? 0) })), ...(r.note ? [{ label: t(r.note) }] : [])],
         };
         return (
           <g key={i}>
@@ -669,11 +673,11 @@ function Stack({ spec, t, tip }: ChartProps<StackSpec>) {
                 const scale = spec.normalize && total ? 100 / total : 1;
                 const x0 = x(acc * scale), x1 = x((acc + v) * scale);
                 acc += v;
-                const w = Math.max(2, x1 - x0 - 2);
+                const w = Math.max(2, x1 - x0 - 2), tone = rowTone(t(r.label), spec.segs[j].color);
                 return (
                   <g key={j}>
-                    <rect x={x0} y={by} width={w} height={bh} rx={3} fill={col(spec.segs[j].color)} className={`${s.bar} ${s.animBar}`} style={delay(i * 90 + j * 260)} />
-                    {w > Math.max(22, fmt(v).length * 7) && <text x={x0 + w / 2} y={by + bh / 2 + 4} textAnchor="middle" className={`${s.inSeg} ${s.animFade}`} style={delay(i * 90 + j * 260 + 380)}>{fmt(v)}</text>}
+                    <rect x={x0} y={by} width={w} height={bh} rx={3} fill={col(tone)} className={`${s.bar} ${s.animBar}`} style={delay(i * 90 + j * 260)} />
+                    {w > Math.max(22, fmt(v).length * 7) && <text x={x0 + w / 2} y={by + bh / 2 + 4} textAnchor="middle" className={`${s.inSeg} ${s.animFade}`} style={{ ...delay(i * 90 + j * 260 + 380), fill: onVar(tone) }}>{fmt(v)}</text>}
                   </g>
                 );
               })}
@@ -1863,7 +1867,11 @@ export function VizFigure({ src }: { src?: string }) {
     : spec.type === 'planned'
       ? spec.series.map((sr) => ({ label: sr.label, color: sr.color, line: spec.kind === 'line' }))
       : spec.type === 'stack'
-        ? spec.segs.map((sg) => ({ label: sg.label, color: sg.color }))
+        ? spec.segs.map((sg, j) => {
+          // only the colours the bars use: both when PCE and another row have this segment
+          const used = [...new Set(spec.rows.filter((r) => r.v[j]).map((r) => rowTone(t(r.label), sg.color)))].sort();
+          return { label: sg.label, color: used[0] ?? sg.color, alt: used[1] };
+        })
         : spec.type === 'dumbbell'
           ? spec.ends.map((e, i) => ({ label: e.label, color: e.color ?? (i ? 'c2' : 'bad') }))
         : spec.type === 'ranges'
@@ -1899,7 +1907,7 @@ export function VizFigure({ src }: { src?: string }) {
         <div className={s.legend} role="list">
           {legend.map((L, i) => (
             <span key={i} className={s.li} role="listitem">
-              <span className={L.dot === 'progress' ? s.keyProgress : L.dot ? (L.dot === 'filled' ? s.keyDot : s.keyRing) : L.line ? (L.dash ? s.keyDash : s.keyLine) : s.keyBox} style={{ '--c': col(L.color) } as CSSProperties} />
+              <span className={L.dot === 'progress' ? s.keyProgress : L.dot ? (L.dot === 'filled' ? s.keyDot : s.keyRing) : L.line ? (L.dash ? s.keyDash : s.keyLine) : s.keyBox} style={{ '--c': col(L.color), '--c-alt': col(L.alt ?? L.color) } as CSSProperties} />
               {t(L.label) === 'PCE' ? <b className={s.oursKey}>PCE</b> : t(L.label)}
             </span>
           ))}

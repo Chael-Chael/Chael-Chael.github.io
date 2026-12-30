@@ -4,8 +4,8 @@
  "w": 720,
  "h": 424,
  "title": {
-  "zh": "交接方式的两个维度",
-  "en": "Two dimensions of a handoff"
+  "zh": "只有 Agent Swarm 既保留状态，又能回答后来的问题",
+  "en": "Only a swarm keeps its state and can answer questions asked later"
  },
  "dek": {
   "zh": "按 Prime Intellect 的图重画。每个方框是一个上下文窗口，虚线框已经丢弃，开头的小块是交接时写下的摘要。右上角是他们给出的答案，也是本文三个问题出现的地方。",

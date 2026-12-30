@@ -27,7 +27,7 @@
       "zh": "#1–8 · 3 条用户消息",
       "en": "1–8 · 3 user messages"
      },
-     "tone": "c2",
+     "tone": "c5",
      "kind": "base"
     },
     {
@@ -153,7 +153,7 @@
       "zh": "user: 3 · assistant: 5",
       "en": "user: 3 · assistant: 5"
      },
-     "tone": "c2",
+     "tone": "c5",
      "kind": "pointer"
     },
     {
@@ -162,7 +162,7 @@
       "zh": "只看到 #3、#5，缺 1 条用户消息",
       "en": "Only #3 and #5 visible · 1 missing"
      },
-     "tone": "c2",
+     "tone": "c5",
      "kind": "pointer"
     }
    ]

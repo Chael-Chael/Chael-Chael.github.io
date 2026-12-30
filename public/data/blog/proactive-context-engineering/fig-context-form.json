@@ -3,8 +3,8 @@
  "num": "1.1",
  "scale": 100,
  "title": {
-  "zh": "上下文工程收敛到的形态",
-  "en": "The form context engineering converged on"
+  "zh": "上下文工程收敛到“摘要加指针”",
+  "en": "Context engineering converged on a summary plus a pointer"
  },
  "rows": [
   {
@@ -112,7 +112,7 @@
      },
      "w": 13,
      "kind": "pointer",
-     "tone": "c2",
+     "tone": "c1",
      "tip": {
       "zh": "只写着“需要时再读”",
       "en": "Only says “read when needed”"

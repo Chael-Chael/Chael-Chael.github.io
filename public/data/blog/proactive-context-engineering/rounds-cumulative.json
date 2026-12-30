@@ -2,8 +2,8 @@
  "type": "line",
  "num": "5.9",
  "title": {
-  "zh": "DeepSeek V4.1 Flash 的十轮累计用量",
-  "en": "Cumulative usage over ten rounds on DeepSeek V4.1 Flash"
+  "zh": "十轮以后，DeepSeek V4.1 Flash 上 PCE 的平均加权 token 最少",
+  "en": "After ten rounds, PCE averaged the fewest weighted tokens on DeepSeek V4.1 Flash"
  },
  "dek": {
   "zh": "8 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",
@@ -219,8 +219,8 @@
      "type": "line",
      "num": "5.9",
      "title": {
-      "zh": "MiniMax-M4 的十轮累计用量",
-      "en": "Cumulative usage over ten rounds on MiniMax-M4"
+      "zh": "十轮以后，MiniMax-M4 上 PCE 的平均加权 token 最少",
+      "en": "After ten rounds, PCE averaged the fewest weighted tokens on MiniMax-M4"
      },
      "dek": {
       "zh": "7 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",
@@ -431,8 +431,8 @@
      "type": "line",
      "num": "5.9",
      "title": {
-      "zh": "GLM-5.3 Flash 的十轮累计用量",
-      "en": "Cumulative usage over ten rounds on GLM-5.3 Flash"
+      "zh": "十轮以后，GLM-5.3 Flash 上 PCE 的平均加权 token 最少",
+      "en": "After ten rounds, PCE averaged the fewest weighted tokens on GLM-5.3 Flash"
      },
      "dek": {
       "zh": "8 道配对题的平均值。第 0 轮是交接。加权 token = 未命中输入 + 0.1 × 缓存读取 + 2 × 输出。",

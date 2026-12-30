@@ -2,8 +2,8 @@
  "type": "dumbbell",
  "num": "5.2",
  "title": {
-  "zh": "换用完整 PCE 后，更新检查通过次数和输入量如何变化？",
-  "en": "How does full PCE affect update checks and input use?"
+  "zh": "完整 PCE 在三个模型上都通过了全部 18 次更新检查",
+  "en": "Full PCE passed all 18 update checks on every model"
  },
  "dek": {
   "zh": "左图从对照组指向完整 PCE。每个模型有 18 次需要改变答案，采纳新值或明确指出更正都算通过。右图以各自的对照组为基准，按全部 36 次运行计算平均校正后输入量的变化。",

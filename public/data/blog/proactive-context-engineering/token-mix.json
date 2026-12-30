@@ -3,8 +3,8 @@
  "digits": 1,
  "dense": true,
  "title": {
-  "en": "Where the tokens go",
-  "zh": "Token 花在了哪里"
+  "en": "PCE read fewer cached tokens than a notice alone on every model",
+  "zh": "三个模型上，PCE 读入的缓存内容都少于只发提醒"
  },
  "dek": {
   "zh": "按 36 次运行取平均值，单位为千 token。与第 4.6 节的校正方法一致，首个请求的缓存读取计入未命中输入。",
@@ -41,7 +41,7 @@
     "en": "Cache miss",
     "zh": "未命中"
    },
-   "color": "c2"
+   "color": "c1"
   },
   {
    "label": {
@@ -193,8 +193,8 @@
   "zh": "正式运行，2026-12-22；Sonnet 盲判"
  },
  "caption": {
-  "zh": "未命中部分对应校正后的输入量。与只发提醒相比，PCE 在三个模型上读入的缓存内容都更少。",
-  "en": "The miss segment represents adjusted input. All three models read fewer cached tokens with PCE than with a notice alone."
+  "zh": "未命中部分对应校正后的输入量。",
+  "en": "The miss segment represents adjusted input."
  },
  "num": "5.6b"
 }

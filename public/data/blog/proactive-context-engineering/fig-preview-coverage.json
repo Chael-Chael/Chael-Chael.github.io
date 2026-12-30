@@ -2,12 +2,12 @@
  "type": "line",
  "num": "3.5b",
  "title": {
-  "zh": "预览预算与用户消息覆盖率",
-  "en": "Preview budget and user-message coverage"
+  "zh": "16 KiB 预算下，三段式预览覆盖 88.6% 的用户消息",
+  "en": "At 16 KiB, the three-part preview covers 88.6% of user messages"
  },
  "dek": {
-  "zh": "同一批 131 个会话。在 16 KiB 下，三段式预览覆盖 88.6% 的用户消息，比最近消息优先高 34.3 个百分点。",
-  "en": "Across 131 sessions, the three-part preview covers 88.6% of user messages at 16 KiB, 34.3 percentage points above newest first."
+  "zh": "同一批 131 个会话，比最近消息优先高 34.3 个百分点。",
+  "en": "Across 131 sessions, that is 34.3 percentage points above newest first."
  },
  "x": {
   "label": {
@@ -67,7 +67,7 @@
     "zh": "用户原话优先",
     "en": "User first"
    },
-   "color": "c2",
+   "color": "c1",
    "dash": true,
    "pts": [
     [
@@ -89,7 +89,7 @@
     "zh": "三段式预览",
     "en": "Three-part preview"
    },
-   "color": "c1",
+   "color": "c2",
    "pts": [
     [
      8,

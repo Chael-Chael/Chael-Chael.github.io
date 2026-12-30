@@ -2,8 +2,8 @@
  "type": "pareto",
  "num": "5.7b",
  "title": {
-  "zh": "费用与更新检查通过率的帕累托前沿",
-  "en": "Cost and update check pass rate"
+  "zh": "在通过全部更新检查的条件中，PCE 费用最低",
+  "en": "PCE is the cheapest condition that passes every update check"
  },
  "dek": {
   "zh": "费用按每组 36 次运行估算。纵轴只看其中 18 次答案变化题。采纳新值或明确指出更正均通过更新检查，采纳率只计前者。",

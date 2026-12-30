@@ -2,8 +2,8 @@
  "num": "5.6a",
  "type": "scatter",
  "title": {
-  "en": "Mean adjusted input per task passed",
-  "zh": "每通过一次任务的平均校正后输入量"
+  "en": "PCE used the least adjusted input per task passed on every model",
+  "zh": "三个模型上，PCE 每通过一次任务所用的校正后输入都最少"
  },
  "dek": {
   "zh": "箭头从原版指向 PCE。空心点表示两组消融。",
@@ -89,7 +89,7 @@
   },
   {
    "label": "MiniMax-M4",
-   "color": "c2",
+   "color": "c5",
    "arrow": [
     0,
     3

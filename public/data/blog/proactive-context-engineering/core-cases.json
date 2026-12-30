@@ -2,8 +2,8 @@
  "type": "heat",
  "num": "5.5",
  "title": {
-  "en": "Update checks by case",
-  "zh": "按题看更新检查结果"
+  "en": "PCE passed every case in all three runs on every model",
+  "zh": "PCE 在三个模型上，每道题的三次重复全部通过"
  },
  "dek": {
   "en": "Three runs per cell. Changed cases pass on adoption or explicit acknowledgment. Unchanged cases require the original answer.",

@@ -2,12 +2,12 @@
  "type": "stack",
  "num": "5.4",
  "title": {
-  "en": "How agents handled 14 changed answers",
-  "zh": "14 道变化题中，接手方如何处理更正？"
+  "en": "PCE passed all 14 update checks on every model; the original passed none",
+  "zh": "PCE 在三个模型上都通过了全部 14 次更新检查，原版一次未过"
  },
  "dek": {
-  "zh": "完整 PCE 在每个模型上都通过了 14 次更新检查。两种颜色分别表示采纳新值和指出更正但未采纳。",
-  "en": "Full PCE passed all 14 update checks on each model. The colors distinguish adoption from explicit acknowledgment without adoption."
+  "zh": "采纳新值，或指出更正但未采纳，都算通过。",
+  "en": "Adopting the new value and flagging the correction without adopting it both count as a pass."
  },
  "metric": {
   "en": "Cases (of 14)",
@@ -41,7 +41,7 @@
     "en": "Flagged only",
     "zh": "仅察觉"
    },
-   "color": "c2"
+   "color": "c3"
   },
   {
    "label": {

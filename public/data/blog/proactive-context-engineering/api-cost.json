@@ -4,8 +4,8 @@
  "digits": 2,
  "dense": false,
  "title": {
-  "zh": "核心集消融与 Agent 主动通知的 API 费用",
-  "en": "API costs for the core ablation and agent notification experiments"
+  "zh": "十轮累计费用 PCE 最低，两轮时并非如此",
+  "en": "PCE costs the least over ten rounds, but not over two"
  },
  "dek": {
   "zh": "上方是两轮核心集，下方是十轮消息对照。各模型的十轮费用轴独立，包含首次交接和来源、接手方的全部调用。",
@@ -40,7 +40,7 @@
     "zh": "未命中",
     "en": "Cache miss"
    },
-   "color": "c2"
+   "color": "c1"
   },
   {
    "label": {
@@ -332,7 +332,7 @@
         "zh": "未命中",
         "en": "Cache miss"
        },
-       "color": "c2"
+       "color": "c1"
       },
       {
        "label": {
@@ -584,8 +584,8 @@
       "lastRows": 3
      },
      "title": {
-      "zh": "DeepSeek V4.1 Flash 的累计费用",
-      "en": "Cumulative cost on DeepSeek V4.1 Flash"
+      "zh": "DeepSeek V4.1 Flash 上，PCE 交接时最贵，到第 10 轮最便宜",
+      "en": "On DeepSeek V4.1 Flash, PCE costs the most at handoff and the least by round 10"
      },
      "dek": {
       "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
@@ -628,7 +628,7 @@
         "zh": "未命中",
         "en": "Cache miss"
        },
-       "color": "c2"
+       "color": "c1"
       },
       {
        "label": {
@@ -880,8 +880,8 @@
       "lastRows": 3
      },
      "title": {
-      "zh": "MiniMax-M4 的累计费用",
-      "en": "Cumulative cost on MiniMax-M4"
+      "zh": "MiniMax-M4 上，PCE 交接时最贵，到第 10 轮最便宜",
+      "en": "On MiniMax-M4, PCE costs the most at handoff and the least by round 10"
      },
      "dek": {
       "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
@@ -924,7 +924,7 @@
         "zh": "未命中",
         "en": "Cache miss"
        },
-       "color": "c2"
+       "color": "c1"
       },
       {
        "label": {
@@ -1176,8 +1176,8 @@
       "lastRows": 3
      },
      "title": {
-      "zh": "GLM-5.3 Flash 的累计费用",
-      "en": "Cumulative cost on GLM-5.3 Flash"
+      "zh": "GLM-5.3 Flash 上，PCE 交接时最贵，到第 10 轮最便宜",
+      "en": "On GLM-5.3 Flash, PCE costs the most at handoff and the least by round 10"
      },
      "dek": {
       "zh": "从交接开始累计来源和接手方的费用。第 1、2 轮分别修改目标事实和无关段落。",
