@@ -163,6 +163,8 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const xLabel = typeof data.social.x_label === 'string' ? data.social.x_label : undefined;
   const xiaohongshu = typeof data.social.xiaohongshu === 'string' ? data.social.xiaohongshu : undefined;
   const xiaohongshuLabel = typeof data.social.xiaohongshu_label === 'string' ? data.social.xiaohongshu_label : undefined;
+  const photographyAccount = typeof data.social.xiaohongshu_photography === 'string' ? data.social.xiaohongshu_photography : undefined;
+  const photographyLabel = typeof data.social.xiaohongshu_photography_label === 'string' ? data.social.xiaohongshu_photography_label : undefined;
 
   return (
     <div className={styles.root}>
@@ -193,6 +195,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
                 <a href={email} aria-label={`Email: ${data.social.email}`}><PiEnvelopeSimple aria-hidden="true" /><span>{data.social.email}</span><InkFill /></a>
                 {x && xLabel && <a href={x} target="_blank" rel="noreferrer" aria-label={`X: ${xLabel}`}><PiXLogo aria-hidden="true" /><span>{xLabel}</span><InkFill /></a>}
                 {xiaohongshu && xiaohongshuLabel && <a href={xiaohongshu} target="_blank" rel="noreferrer" aria-label={`小红书: ${xiaohongshuLabel}`}><SiXiaohongshu aria-hidden="true" /><span>{xiaohongshuLabel}</span><InkFill /></a>}
+                {photographyAccount && photographyLabel && <a href={photographyAccount} target="_blank" rel="noreferrer" aria-label={`小红书: ${photographyLabel}`}><SiXiaohongshu aria-hidden="true" /><span>{photographyLabel}</span><InkFill /></a>}
               </div>
 
               <ContributionTimeline username={githubHandle} events={data.timeline} />
