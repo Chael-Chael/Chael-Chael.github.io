@@ -102,24 +102,7 @@
   color: var(--ink);
   font-weight: 600;
 }
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .question .dissolveChar {
-    mask-size: 8px 8px;
-    animation: dissolveLetter 4.8s steps(1, end) infinite;
-  }
-}
-
-@keyframes dissolveLetter {
-  0%, 44%, 68%, 100% { mask-image: none; }
-  45%, 67% { mask-image: var(--dots-7); }
-  46%, 66% { mask-image: var(--dots-6); }
-  47%, 65% { mask-image: var(--dots-5); }
-  48%, 64% { mask-image: var(--dots-4); }
-  49%, 63% { mask-image: var(--dots-3); }
-  50%, 62% { mask-image: var(--dots-2); }
-  51%, 61% { mask-image: var(--dots-1); }
-  52%, 60% { mask-image: linear-gradient(transparent, transparent); }
-}
+.question > span { mask-size: 8px 8px; }
 
 .brand,
 .mair {

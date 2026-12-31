@@ -228,3 +228,5 @@ For remote type testers, wait for the specific FontFace to load and verify rende
 FlowShell can insert the rail nav between header and first section. Target the first section by type. Measure heading text bounds with Range because full-width pseudo-elements can inflate scrollWidth.
 For publication dates, prefer explicit BibTeX year/month, then released. A runtime year fallback can promote old entries every January. Test project title wrapping with both npm downloads and stars populated.
 For high-contrast InkFill buttons, test hover before hydration and after canvas initialization. A zero-width canvas needs a CSS fill fallback to keep the label readable.
+
+Mobile hero animation profiling should include offscreen paints. Animated SVG blog covers kept repainting below the fold. Reserve their 16:9 space and attach the image source only near the viewport. Check scroll-away and return under CPU throttling.

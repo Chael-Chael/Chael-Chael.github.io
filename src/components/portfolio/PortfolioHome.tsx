@@ -34,17 +34,76 @@ const dissolveMasks = Object.fromEntries(
   [1, 2, 3, 4, 5, 6, 7].map(step => [`--dots-${step}`, ditherMask(step / 8)])
 ) as CSSProperties;
 
+// One clock for the whole question. The original mask changes every 1% of 4.8s.
+const cycle = 4800;
+const stepMs = cycle / 100;
+const stagger = 35;
+
+function DissolvingQuestion({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
+    const letters = Array.from(node.children) as HTMLElement[];
+    const levels = new Uint8Array(letters.length);
+    const duration = (letters.length - 1) * stagger + 23 * stepMs;
+    let visible = false;
+    let timer: number;
+    let start = 0;
+
+    const setLevel = (i: number, level: number) => {
+      if (levels[i] === level) return;
+      levels[i] = level;
+      letters[i].style.maskImage = level === 0 ? '' : level === 8
+        ? 'linear-gradient(transparent, transparent)' : `var(--dots-${8 - level})`;
+    };
+    const tick = () => {
+      const now = performance.now();
+      const elapsed = (now - start) % cycle;
+      letters.forEach((_, i) => {
+        const step = Math.floor((elapsed - i * stagger) / stepMs);
+        setLevel(i, Math.max(0, Math.min(8, step + 1, 23 - step)));
+      });
+      // Sleep through the fully readable part of each cycle.
+      const next = elapsed >= duration ? cycle : (Math.floor(elapsed / stepMs) + 1) * stepMs;
+      timer = window.setTimeout(tick, Math.ceil(next - elapsed));
+    };
+    const sync = () => {
+      clearTimeout(timer);
+      letters.forEach((_, i) => setLevel(i, 0));
+      if (!visible || document.hidden || !motion.matches) return;
+      const delay = 1600 + 45 * stepMs;
+      start = performance.now() + delay;
+      timer = window.setTimeout(tick, delay);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(node);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [text]);
+
+  return (
+    <span ref={ref} className={styles.question} style={dissolveMasks}>
+      {Array.from(text, (char, i) => <span key={i}>{char}</span>)}
+    </span>
+  );
+}
+
 const HERO_EFFECTS = ['question', 'normal', 'emphasis', 'brand', 'hust', 'ustc', 'mair', 'butter', 'sky', 'mint', 'lilac'];
 function HeroLink({ href = '', title, children }: ComponentProps<'a'>) {
   const effect = title && HERO_EFFECTS.includes(title) ? title : '';
   if (effect === 'question') {
-    return (
-      <span className={styles.question} style={dissolveMasks}>
-        {typeof children === 'string' ? Array.from(children, (char, i) => (
-          <span key={i} className={styles.dissolveChar} style={{ animationDelay: 1600 + i * 35 + 'ms' }}>{char}</span>
-        )) : children}
-      </span>
-    );
+    return typeof children === 'string' ? <DissolvingQuestion text={children} /> : <span className={styles.question}>{children}</span>;
   }
   if (effect === 'emphasis') return <strong className={styles.emphasis}>{children}</strong>;
   const className = ['brand', 'hust', 'ustc', 'mair'].includes(effect)

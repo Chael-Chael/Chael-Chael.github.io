@@ -337,12 +337,28 @@ export default function ContributionTimeline({ username, events }: { username: s
 
   const latest = useRef(render);
   latest.current = render;
+  const inView = useRef(false);
   const wake = useCallback(() => {
-    if (frame.current) return;
+    if (!inView.current || frame.current) return;
     const tick = () => { frame.current = latest.current(stillMotion()) ? 0 : requestAnimationFrame(tick); };
     frame.current = requestAnimationFrame(tick);
   }, []);
-  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const stop = () => {
+      inView.current = false;
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return stop();
+      inView.current = true;
+      wake();
+    });
+    observer.observe(element);
+    return () => { observer.disconnect(); stop(); };
+  }, [wake]);
 
   // rests at today; a resize keeps the same days in view and lays the labels out afresh
   useLayoutEffect(() => {
@@ -359,7 +375,7 @@ export default function ContributionTimeline({ username, events }: { username: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, track, step, marks]);
   // new data or a new layout: draw before the browser paints
-  useLayoutEffect(() => { if (!render(stillMotion())) wake(); }, [render, wake]);
+  useLayoutEffect(() => { if (inView.current && !render(stillMotion())) wake(); }, [render, wake]);
   useLayoutEffect(() => placeReading.current(), [active]);
 
   // the canvas reads its colours once per scheme
