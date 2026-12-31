@@ -124,16 +124,17 @@
   display: inline-block;
   margin-inline: -0.02em;
   padding: 0.04em 0.16em;
-  color: inherit;
+  color: var(--ink);
   border-radius: 0.2em;
   text-decoration: none;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  transition: filter 180ms ease, scale 180ms ease;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition: color 200ms ease 60ms;
 }
-
-.introCopy .pastelLink[href^="mailto:"] { display: inline; }
-.pastelLink:hover { filter: saturate(1.5); scale: 1.035; }
+.pastelLink strong { color: inherit !important; }
 .butter { background: #ffefad; }
 .sky { background: #d4e6ff; }
 .mint { background: #d6f0dd; }
@@ -965,8 +966,7 @@
 
 /* hero (kept, only recoloured) */
 :global(html[data-scheme='dark']) .introHero { color: #898990; }
-:global(html[data-scheme='dark']) .pastelLink,
-:global(html[data-scheme='dark']) .pastelLink * { color: #141414 !important; -webkit-text-fill-color: #141414; }
+:global(html[data-scheme='dark']) .pastelLink { color: #141414; }
 :global(html[data-scheme='dark']) .root ::selection { color: #fff; background: #4b4b52; }
 
 /* profile */
@@ -1083,12 +1083,23 @@
 
 /* ───────────── dither hovers (masks in src/app/dither-fx.css) ───────────── */
 
+.pastelLink,
+.socialPills a,
+.publicationActions a {
+  --ink-fill: #000;
+  --ink-text: #fff;
+}
+:global(html[data-scheme='dark']) :is(.pastelLink, .publicationActions a, .socialPills a) {
+  --ink-fill: #fff;
+  --ink-text: #000;
+}
+
 /* Before InkFill sizes its canvas, keep the label legible on first hover. */
-:is(.viewAll, .projectViewAll a):has(> canvas[width="0"]):focus-visible {
+:is(.viewAll, .projectViewAll a, .pastelLink, .publicationActions a, .socialPills a):has(> canvas[width="0"]):focus-visible {
   background-color: var(--ink-fill);
 }
 @media (hover: hover) {
-  :is(.viewAll, .projectViewAll a):has(> canvas[width="0"]):hover {
+  :is(.viewAll, .projectViewAll a, .pastelLink, .publicationActions a, .socialPills a):has(> canvas[width="0"]):hover {
     background-color: var(--ink-fill);
   }
 }
@@ -1129,6 +1140,7 @@
 @media (hover: hover) {
   .viewAll:hover,
   .projectViewAll a:hover,
+  .pastelLink:hover,
   .publicationActions a:hover,
   .socialPills a:hover { color: var(--ink-text, #101010) !important; }
   .publicationEntry:hover::after,
@@ -1140,6 +1152,7 @@
 }
 .viewAll:focus-visible,
 .projectViewAll a:focus-visible,
+.pastelLink:focus-visible,
 .publicationActions a:focus-visible,
 .socialPills a:focus-visible { color: var(--ink-text, #101010) !important; }
 

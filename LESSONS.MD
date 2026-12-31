@@ -230,3 +230,6 @@ For publication dates, prefer explicit BibTeX year/month, then released. A runti
 For high-contrast InkFill buttons, test hover before hydration and after canvas initialization. A zero-width canvas needs a CSS fill fallback to keep the label readable.
 
 Mobile hero animation profiling should include offscreen paints. Animated SVG blog covers kept repainting below the fold. Reserve their 16:9 space and attach the image source only near the viewport. Check scroll-away and return under CPU throttling.
+
+Inline InkFill links need overflow: clip to preserve their text baseline. Keep nested strong text on currentColor and let the canvas inherit its own fill variable. Verify both themes after hydration.
+Check theme changes with the pointer stationary over a filled button. Canvas pixels retain their previous color until repainted.

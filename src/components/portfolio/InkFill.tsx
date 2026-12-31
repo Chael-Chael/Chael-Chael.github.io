@@ -54,7 +54,14 @@ export default function InkFill() {
       frame = requestAnimationFrame(draw);
     };
 
+    // Canvas pixels retain the previous palette while the pointer stays still.
+    const scheme = new MutationObserver(() => {
+      context.fillStyle = getComputedStyle(canvas).color;
+      run();
+    });
+
     const fill = (clientX?: number, clientY?: number) => {
+      scheme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
       const box = button.getBoundingClientRect();
       const width = Math.ceil(box.width / CELL) + 2;
       const height = Math.ceil(box.height / CELL) + 2;
@@ -70,7 +77,7 @@ export default function InkFill() {
       target = Math.hypot(width, height) + RIM;
       run();
     };
-    const drain = () => { target = 0; run(); };
+    const drain = () => { scheme.disconnect(); target = 0; run(); };
 
     // a tap would leave the fill stuck, so touch is ignored
     const enter = (event: PointerEvent) => { if (event.pointerType !== 'touch') fill(event.clientX, event.clientY); };
@@ -92,6 +99,7 @@ export default function InkFill() {
     button.addEventListener('focus', focus);
     button.addEventListener('blur', blur);
     return () => {
+      scheme.disconnect();
       cancelAnimationFrame(frame);
       button.removeEventListener('pointerenter', enter);
       button.removeEventListener('pointerleave', leave);

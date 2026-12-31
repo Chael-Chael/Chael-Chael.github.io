@@ -106,10 +106,11 @@ function HeroLink({ href = '', title, children }: ComponentProps<'a'>) {
     return typeof children === 'string' ? <DissolvingQuestion text={children} /> : <span className={styles.question}>{children}</span>;
   }
   if (effect === 'emphasis') return <strong className={styles.emphasis}>{children}</strong>;
-  const className = ['brand', 'hust', 'ustc', 'mair'].includes(effect)
+  const brand = ['brand', 'hust', 'ustc', 'mair'].includes(effect);
+  const className = brand
     ? styles[effect]
     : effect ? `${styles.pastelLink} ${styles[effect]}` : undefined;
-  const content = <>{['brand', 'hust', 'ustc'].includes(effect) && <span className={`${styles.brandLogo} ${styles[`${effect}Logo`]}`} aria-hidden="true" />}{effect === 'mair' && <img src="/ascii-logo/MAIR_logo.png" alt="" aria-hidden="true" />}{children}</>;
+  const content = <>{['brand', 'hust', 'ustc'].includes(effect) && <span className={`${styles.brandLogo} ${styles[`${effect}Logo`]}`} aria-hidden="true" />}{effect === 'mair' && <img src="/ascii-logo/MAIR_logo.png" alt="" aria-hidden="true" />}{children}{effect && !brand && <InkFill />}</>;
   return isExternal(href)
     ? <a className={className} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined}>{content}</a>
     : <Link className={className} href={href}>{content}</Link>;

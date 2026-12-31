@@ -31,7 +31,7 @@
 .month[data-january] i { top: -5px; height: 11px; background: var(--ink); opacity: 1; }
 .year { position: absolute; top: 9px; left: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 button.year { cursor: pointer; }
-button.year:hover { color: var(--dither-color-orange); }
+button.year:hover { color: var(--ink); }
 
 .cursor { position: absolute; top: 0; left: 0; width: 1px; background: var(--ink); pointer-events: none; }
 .readout { position: absolute; top: 0; left: 0; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
