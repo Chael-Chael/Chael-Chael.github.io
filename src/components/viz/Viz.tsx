@@ -8,8 +8,7 @@
  *
  * (open and close tag on separate lines, blank line before and after, so Markdown keeps it a block).
  * The JSON spec picks a chart type (bars | line | sharpen | bins) and holds every label as {en, zh}.
- * Each figure gets: title + one-line finding, a replay icon, hover/focus tooltips, an entrance
- * animation when it scrolls into view (skipped under reduced motion) and a numbered caption.
+ * Play once on first view. Pause offscreen and restart only on explicit replay.
  */
 
 import {
@@ -315,7 +314,7 @@ interface TipData { title: string; rows: TipRow[] }
 /** Show a tooltip at a pointer position, or next to an element (keyboard focus); null hides it. */
 type ShowTip = (d: TipData | null, at?: { x: number; y: number } | Element) => void;
 
-interface ChartProps<S> { spec: S; t: T; tip: ShowTip; play: boolean }
+interface ChartProps<S> { spec: S; t: T; tip: ShowTip; play: boolean; replaying: boolean }
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
@@ -508,14 +507,14 @@ function Line({ spec, t, tip }: ChartProps<LineSpec>) {
 
 /* ------------------------------------------------------------ sharpening schematic */
 
-function Sharpen({ spec, t, tip, play }: ChartProps<SharpenSpec>) {
-  const [after, setAfter] = useState(false);
+function Sharpen({ spec, t, tip, play, replaying }: ChartProps<SharpenSpec>) {
+  const [after, setAfter] = useState(!replaying);
   useEffect(() => {
-    if (!play) { setAfter(false); return; }
+    if (!play || after) return;
     if (reducedMotion()) { setAfter(true); return; }
     const id = window.setTimeout(() => setAfter(true), 650);
     return () => window.clearTimeout(id);
-  }, [play]);
+  }, [play, after]);
 
   const W = 700, H = 286, base = 214, K = 200, bw = 38, gap = 22, panelW = 330;
   const stage = after ? t({ en: 'After sharpening', zh: '锐化后' }) : t({ en: 'Before sharpening', zh: '锐化前' });
@@ -899,28 +898,22 @@ function RateSpace({ spec, tip, t, metric }: RateChartProps) {
   const rotate = t({ zh: '旋转视角', en: 'Rotate view' });
   return (
     <>
-      <div className={s.modelChoice} role="group" aria-label={t({ zh: '模型', en: 'Model' })}>
-        {spec.panels.map((p, i) =>
-          <button type="button" key={i} aria-pressed={index === i} onClick={() => { tip(null); setIndex(i); }}>{t(p.label)}</button>
-        )}
-      </div>
       <svg className={`${s.svg} ${s.spacePlot}`} viewBox="0 0 690 484" role="group" aria-label={`${t(panel.label)} · ${t(spec.title)}`}
         onPointerDown={e => {
-          if (e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, angle };
         }}
         onPointerMove={e => {
           const start = drag.current;
-          if (!start || !e.buttons) return;
+          if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
           const dx = (e.clientX - start.x) / e.currentTarget.getBoundingClientRect().width;
-          if (Math.abs(dx) < 0.005 && !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
           tip(null);
           setAngle(Math.min(72, Math.max(18, Math.round(start.angle + dx * 100))));
         }}
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}
-        onPointerLeave={() => { drag.current = null; }}>
+        onLostPointerCapture={() => { drag.current = null; }}>
         {[0, .25, .5, .75, 1].map(v => {
           const x = project(v, 0, 0), y = project(1, v, 0), z = project(0, 0, v);
           return (
@@ -969,6 +962,11 @@ function RateSpace({ spec, tip, t, metric }: RateChartProps) {
         {spec.gate && ` (${t(spec.gate.label)} ≥ ${spec.gate.min}%)`}
         <strong>{frontier.map(p => t(p.name)).join(' · ') || '—'}</strong>
       </p>
+      <div className={s.modelChoice} role="group" aria-label={t({ zh: '模型', en: 'Model' })}>
+        {spec.panels.map((p, i) =>
+          <button type="button" key={i} aria-pressed={index === i} onClick={() => { tip(null); setIndex(i); }}>{t(p.label)}</button>
+        )}
+      </div>
       <label className={s.rotate}>{rotate}
         <input type="range" min="18" max="72" value={angle} style={{ '--p': `${((angle - 18) / 54) * 100}%` } as CSSProperties}
           onChange={e => { tip(null); setAngle(Number(e.target.value)); }} />
@@ -1523,7 +1521,7 @@ function Card({ spec, t, play }: ChartProps<CardSpec>) {
   const [cur, setCur] = useState(0);
   const [auto, setAuto] = useState(true);
   useEffect(() => {
-    if (!spec.scrub || !play || !auto || cur >= n) return;
+    if (!spec.scrub || reducedMotion() || !play || !auto || cur >= n) return;
     const id = setTimeout(() => setCur((c) => c + 1), cur === 0 ? 700 : 1800);
     return () => clearTimeout(id);
   }, [spec.scrub, play, auto, cur, n]);
@@ -1585,7 +1583,7 @@ function Card({ spec, t, play }: ChartProps<CardSpec>) {
         <ol className={s.cardSteps}>
           {spec.steps.map((st, i) => sc ? (
             <li key={i} className={i + 1 === cur ? s.stepNow : i + 1 > cur ? s.stepLater : ''}>
-              <button type="button" onClick={() => go(i + 1)}><b>{i + 1}</b><span>{t(st)}</span></button>
+              <button type="button" aria-current={cur === i + 1 ? "step" : undefined} onClick={() => go(i + 1)}><b>{i + 1}</b><span>{t(st)}</span></button>
             </li>
           ) : (
             <li key={i} className={s.animFade} style={delay((i + 1) * STEP_MS)}><b>{i + 1}</b>{t(st)}</li>
@@ -1779,7 +1777,8 @@ export function VizFigure({ src }: { src?: string }) {
   const [sourceSpec, setSpec] = useState<FigureData | null>(null);
   const [metric, setMetric] = useState<Rate>('pass');
   const [failed, setFailed] = useState(false);
-  const [run, setRun] = useState(0);
+  // Zero is the static view after changing a chart option.
+  const [run, setRun] = useState(1);
   const [spatial, setSpatial] = useState(false);
   const [view, setView] = useState(0);
   const [inView, setInView] = useState(false);
@@ -1797,17 +1796,27 @@ export function VizFigure({ src }: { src?: string }) {
     return () => { live = false; };
   }, [src]);
 
-  // play the entrance once, when a third of the figure is on screen
   useEffect(() => {
     const el = figRef.current;
-    if (!el || !sourceSpec) return;
-    if (!('IntersectionObserver' in window)) { setInView(true); return; }
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { setInView(true); io.disconnect(); }
-    }, { threshold: 0.35 });
+    if (!el || !run || !sourceSpec) return;
+    let visible = false;
+    let started = false;
+    const sync = () => setInView(visible && !document.hidden);
+    const threshold = Math.min(0.35, window.innerHeight * 0.25 / Math.max(1, el.offsetHeight));
+    const io = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      // Wait for a meaningful portion of the chart, even for very tall figures.
+      started ||= entry.intersectionRatio >= threshold;
+      visible = started && entry.isIntersecting;
+      sync();
+    }, { threshold: [0, threshold] });
     io.observe(el);
-    return () => io.disconnect();
-  }, [sourceSpec]);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [run, sourceSpec]);
 
   const tip: ShowTip = useCallback((d, at) => {
     const fig = figRef.current;
@@ -1833,7 +1842,6 @@ export function VizFigure({ src }: { src?: string }) {
     setTipState(null);
     setInView(false);
     setRun((k) => k + 1);
-    requestAnimationFrame(() => requestAnimationFrame(() => setInView(true)));
   };
 
   if (failed) return <figure className={s.viz}><p className={s.err}>Figure data failed to load: {src}</p></figure>;
@@ -1843,7 +1851,7 @@ export function VizFigure({ src }: { src?: string }) {
   if (!spec) return <figure ref={figRef} className={s.viz} aria-busy="true"><div className={s.skeleton} /></figure>;
 
   const canRotate = spec.type === 'pareto' && spec.rateAxis === 'ring';
-  const props = { t, tip, play: inView };
+  const props = { t, tip, play: !!run && inView, replaying: !!run };
   const chart = spec.type === 'bars' ? <Bars spec={spec} {...props} />
     : spec.type === 'line' ? <Line spec={spec} {...props} />
     : spec.type === 'sharpen' ? <Sharpen spec={spec} {...props} />
@@ -1882,27 +1890,8 @@ export function VizFigure({ src }: { src?: string }) {
   const label = spec.num != null ? t({ en: `Figure ${spec.num}.`, zh: `图 ${spec.num}.` }) : '';
 
   return (
-    <figure ref={figRef} className={`${s.viz} ${inView ? s.in : ''}`}>
-      {switcher && (
-        <div className={s.modelChoice} role="group" aria-label={t(switcher.label)}>
-          {[switcher.initial, ...switcher.options.map(o => o.label)].map((name, i) => (
-            <button key={i} type="button" aria-pressed={view === i}
-              onClick={() => { setTipState(null); setView(i); }}>{t(name)}</button>
-          ))}
-        </div>
-      )}
-      {canRotate && (
-        <div className={s.viewChoice} role="group" aria-label={t({ zh: '图表视角', en: 'Chart view' })}>
-          {['2D', '3D'].map((mode, i) => <button type="button" key={mode} aria-pressed={spatial === Boolean(i)}
-            onClick={() => { setTipState(null); setSpatial(Boolean(i)); }}>{mode}</button>)}
-        </div>
-      )}
-      {spec.type === 'pareto' && spec.rateAxis && (
-        <div className={s.modelChoice} role="group" aria-label={t({ zh: '评价指标', en: 'Outcome metric' })}>
-          {rateOptions.map(m => <button key={m} type="button" aria-pressed={metric === m}
-            onClick={() => { setTipState(null); setMetric(m); }}>{t(rateLabels[m])}</button>)}
-        </div>
-      )}
+    <figure ref={figRef} aria-label={t(spec.title)}
+      className={`${s.viz} ${run ? s.in : ''} ${run && !inView ? s.paused : ''}`}>
       {legend.length > 0 && !(canRotate && spatial) && (
         <div className={s.legend} role="list">
           {legend.map((L, i) => (
@@ -1922,6 +1911,26 @@ export function VizFigure({ src }: { src?: string }) {
           return <Stack key={i} {...props} spec={{ ...detail, title, metric, rows }} />;
         })}
       </div>
+      {switcher && (
+        <div className={s.modelChoice} role="group" aria-label={t(switcher.label)}>
+          {[switcher.initial, ...switcher.options.map(o => o.label)].map((name, i) => (
+            <button key={i} type="button" aria-pressed={view === i}
+              onClick={() => { setRun(0); setTipState(null); setView(i); }}>{t(name)}</button>
+          ))}
+        </div>
+      )}
+      {canRotate && (
+        <div className={s.viewChoice} role="group" aria-label={t({ zh: '图表视角', en: 'Chart view' })}>
+          {['2D', '3D'].map((mode, i) => <button type="button" key={mode} aria-pressed={spatial === Boolean(i)}
+            onClick={() => { setRun(0); setTipState(null); setSpatial(Boolean(i)); }}>{mode}</button>)}
+        </div>
+      )}
+      {spec.type === 'pareto' && spec.rateAxis && (
+        <div className={s.modelChoice} role="group" aria-label={t({ zh: '评价指标', en: 'Outcome metric' })}>
+          {rateOptions.map(m => <button key={m} type="button" aria-pressed={metric === m}
+            onClick={() => { setRun(0); setTipState(null); setMetric(m); }}>{t(rateLabels[m])}</button>)}
+        </div>
+      )}
       {tipState && (
         <div ref={tipRef} className={s.tip} role="status">
           <div className={s.th}>{tipState.title}</div>

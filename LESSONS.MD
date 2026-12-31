@@ -211,3 +211,11 @@ PCE 英文代码注释曾把图中和中文的 B#3 ← A@16 写成 A@21，两版
 
 ## Hero paragraph layout
 The Hero contains inline logos and React-managed VerseText words. In the local test Justif 0.10 left the paragraph unchanged and Good Rag replaced the word nodes. Preserve node identity when tuning line breaks. Check narrow widths, link spacing and the running print animation.
+
+## 可视化图表的像素密度
+
+Edge 只模拟切换 DPR 时，devicePixelRatio 会更新，但 resolution 的 change 和 resize 事件可能都不触发。保留 matchMedia 监听，在画布重新可见、窗口聚焦和指针进入时核对倍率。验证时固定 CSS 宽度，检查 canvas.width 是否跟随倍率变化。
+
+## 图表入场节奏
+
+从 transition 迁移到 keyframes 时，保留条形和圆点的 cubic-bezier(.2, .7, .2, 1)，圆点淡入 300ms、缩放 400ms。统一改成 ease-out 会减弱起步的弹性感。

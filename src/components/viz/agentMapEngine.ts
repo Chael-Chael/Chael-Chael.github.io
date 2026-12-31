@@ -190,10 +190,16 @@ export function mountAgentMap(fig: HTMLElement, base: HTMLCanvasElement, over: H
   }
   function paintAll(c: Ctx) { clear(c); drawThreads(c, all); drawLinks(c, all); drawDots(c, all); drawBars(c); drawTexts(c, all); }
 
+  let renderedScale = 0;
+  function syncScale() {
+    if (renderedScale !== ratio()) draw();
+  }
+
   function draw() {
-    settle(); hover(null); colors = {};
+    press = last = null; settle(); hover(null); colors = {};
     const w = fig.clientWidth;
     if (!w) return;
+    renderedScale = ratio();
     S = w / W; family = getComputedStyle(fig).fontFamily; size = Math.max(S < 0.45 ? 9.5 : 10.5, Math.min(13, 13 * S + 1));
     for (const c of [base, over]) { c.width = w * ratio(); c.height = H * S * ratio(); }
     const c = ctx(base);
@@ -329,7 +335,7 @@ export function mountAgentMap(fig: HTMLElement, base: HTMLCanvasElement, over: H
   const pick = (e: PointerEvent) => { if (held) return; const n = find(at(e), 7 / S); if (n !== last) { last = n; hover(n); } };
   const leave = () => { if (!held) { last = null; hover(null); } };
   const down = (e: PointerEvent) => {
-    if (e.button) return;
+    if (!e.isPrimary || e.button) return;
     pick(e);
     const p = at(e), n = find(p, (e.pointerType === 'touch' ? 9 : 5) / S);
     if (!n) return;
@@ -337,6 +343,7 @@ export function mountAgentMap(fig: HTMLElement, base: HTMLCanvasElement, over: H
     base.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
     if (!held && press && Math.hypot(e.clientX - press.px, e.clientY - press.py) > 3) {
       held = press.n; held.awake = true; held.ox = held.x; held.oy = held.y;
       if (!frame) { clock = performance.now(); owed = 0; frame = requestAnimationFrame(tick); }
@@ -346,15 +353,30 @@ export function mountAgentMap(fig: HTMLElement, base: HTMLCanvasElement, over: H
     aim = { x: Math.max(r, Math.min(W - r, p.x - press.gx)), y: Math.max(TOP + BAR + r + 4, Math.min(H - r, p.y - press.gy)) };
   };
   const up = () => { press = null; if (!held) return; held = null; free = 0; last = null; clear(ctx(over)); hover(null); };
-  // on a phone, a finger on a circle drags it; anywhere else still scrolls the page
-  const touch = (e: TouchEvent) => { const n = find(at(e.touches[0]), 0); if (n && n.r * S > 7) e.preventDefault(); };
-
   const abort = new AbortController(), { signal } = abort;
   base.addEventListener('pointerdown', down, { signal });
   base.addEventListener('pointermove', move, { signal });
   base.addEventListener('pointerleave', leave, { signal });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) base.addEventListener(type, up, { signal });
-  base.addEventListener('touchstart', touch, { signal, passive: false });
+  // The previous resolution no longer matches after a zoom or display change.
+  function watchScale() {
+    const query = window.matchMedia(`(resolution: ${ratio()}dppx)`);
+    query.addEventListener('change', () => {
+      watchScale();
+      syncScale();
+    }, { once: true, signal });
+  }
+  watchScale();
+
+  // Some display changes update devicePixelRatio without a media query event.
+  base.addEventListener('pointerenter', syncScale, { signal });
+  window.addEventListener('focus', syncScale, { signal });
+  window.addEventListener('resize', syncScale, { signal });
+  const visibility = new IntersectionObserver(entries => {
+    if (entries[entries.length - 1].isIntersecting) syncScale();
+    else if (frame || press || last) draw();
+  });
+  visibility.observe(fig);
 
   let width = 0;
   const resize = new ResizeObserver(() => { if (fig.clientWidth !== width) { width = fig.clientWidth; draw(); } });
@@ -369,6 +391,6 @@ export function mountAgentMap(fig: HTMLElement, base: HTMLCanvasElement, over: H
 
   return {
     setFocus(topic: number) { if (topic !== focus) { focus = topic; last = null; draw(); } },
-    destroy() { abort.abort(); resize.disconnect(); scheme.disconnect(); cancelAnimationFrame(frame); },
+    destroy() { abort.abort(); visibility.disconnect(); resize.disconnect(); scheme.disconnect(); cancelAnimationFrame(frame); },
   };
 }

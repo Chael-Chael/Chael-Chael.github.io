@@ -15,3 +15,5 @@
 .legend[data-on] button[aria-pressed='true'] { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .stage .over { transition: none; } }
+
+.stage canvas { touch-action: pan-y pinch-zoom; }
