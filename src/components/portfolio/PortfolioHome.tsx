@@ -72,12 +72,8 @@ const dissolveMasks = Object.fromEntries(
   [1, 2, 3, 4, 5, 6, 7].map(step => [`--dots-${step}`, ditherMask(step / 8)])
 ) as CSSProperties;
 
-// Stable random timing keeps server markup and hydration in sync.
 function revealDelay(index: number) {
-  let seed = Math.imul(index + 1, 0x9e3779b1);
-  seed = Math.imul(seed ^ (seed >>> 16), 0x85ebca6b);
-  const delay = (seed >>> 0) % 2400;
-  return { '--reveal-delay': delay + 'ms' } as CSSProperties;
+  return { '--reveal-delay': `${index * 24}ms` } as CSSProperties;
 }
 
 function HeroLink({ node, href = '', title, children }: ComponentProps<'a'> & ExtraProps) {
