@@ -13,7 +13,6 @@ export interface SiteConfig {
     name: string;
     title: string;
     institution: string;
-    avatar: string;
   };
   social: {
     email?: string;

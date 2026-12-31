@@ -11,7 +11,7 @@ const RIM = 16;
 const DURATION = 380;
 
 /**
- * The hover fill of a button: orange spreads from where the pointer came in and draws back when it
+ * The hover fill of a button spreads from where the pointer came in and draws back when it
  * leaves. Goes inside the link; keyboard focus fills from the middle.
  */
 export default function InkFill() {

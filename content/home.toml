@@ -2,7 +2,7 @@
 [cover]
 share = "/images/home/share.jpg"
 
-# 首页首段：普通 Markdown；==文字== 使用 shimmer。
+# 首页首段：普通 Markdown；==文字== 循环溶解。
 # 链接 title 可选 hust、ustc、mair、butter、sky、mint、lilac，例如 [文字](/url "butter")。
 # {github} 和 {email} 会自动替换为站点配置中的地址。
 [hero]

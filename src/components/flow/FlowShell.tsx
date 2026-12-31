@@ -27,7 +27,9 @@ import type { Heading, Paragraph, Parent, PhrasingContent, Root as MdRoot } from
 const AgentMap = dynamic(() => import('@/components/viz/AgentMap'), { ssr: false });
 
 /** Custom Markdown tags: `<viz-figure data-src="/data/….json">` (components/viz/Viz.tsx), `<agent-map data-src="…">` (components/viz/AgentMap.tsx) and `<read-more data-href="/experiments/…">` (components/blog/ReadMore.tsx). */
+const PcePosts = dynamic(() => import('@/components/blog/PcePosts'));
 const vizComponents = {
+  'pce-posts': ({ lang }: { lang?: string }) => <PcePosts zh={lang === 'zh'} />,
   'viz-figure': (props: Record<string, unknown>) => <VizFigure src={typeof props['data-src'] === 'string' ? props['data-src'] : undefined} />,
   'agent-map': (props: Record<string, unknown>) => <AgentMap src={typeof props['data-src'] === 'string' ? props['data-src'] : undefined} />,
   'read-more': (props: Record<string, unknown>) => <InlineReadMore href={typeof props['data-href'] === 'string' ? props['data-href'] : undefined} />,
@@ -65,12 +67,12 @@ export default function FlowShell({ lead, title, back = { href: '/', label: 'Bac
       <section className={home.left} data-scroll-root>
         <div className={styles.heroSpacer} aria-hidden="true" />
         <div className={`${home.flow} ${styles.skyFlow} ${wide ? styles.wideFlow : ''}`} ref={flowRef}>
-          <header className={`${styles.pageHead} ${lead ? '' : styles.pageHeadCompact}`}>
+          <header className={styles.pageHead}>
             <Link className={styles.back} href={back.href} aria-label={back.label} title={back.label}>
               <ArrowLeft aria-hidden="true" />
               <InkFill />
             </Link>
-            <h1 className={`${styles.headTitle} dfx-title`} data-vt={barKey}>
+            <h1 className={styles.headTitle} data-vt={barKey}>
               <strong>{lead ?? title}</strong>
             </h1>
             {aside && <span className={styles.headAside}>{aside}</span>}

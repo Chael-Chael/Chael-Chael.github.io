@@ -57,7 +57,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   height: auto;
   background-size: 100% 100%;
 }
-.stage figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-inline: 16px; font-size: 14px; line-height: 1.5; }
+.stage figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-inline: 16px; font-size: var(--type-small); line-height: 1.5; }
 .stage figcaption strong { font-weight: 600; }
 .stage figcaption span { color: #9a9aa3; }
 

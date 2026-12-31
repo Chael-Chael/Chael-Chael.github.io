@@ -219,3 +219,12 @@ Edge 只模拟切换 DPR 时，devicePixelRatio 会更新，但 resolution 的 c
 ## 图表入场节奏
 
 从 transition 迁移到 keyframes 时，保留条形和圆点的 cubic-bezier(.2, .7, .2, 1)，圆点淡入 300ms、缩放 400ms。统一改成 ease-out 会减弱起步的弹性感。
+
+## Homepage typography previews
+Preserve the 720px hero, 18px inline padding and responsive display size. Run the introCopy spacing fit after fonts load. Check variable font widths against wdth 100 using glyph metrics, since internal family names can be misleading.
+For file previews resolve absolute /_next font URLs and logo URLs explicitly. Verify the actual Hanken face and line breaks against a reference at the matching pixel ratio before comparing fonts.
+Blog titles use .articleTitle on a role=heading paragraph. Check them separately from the shared .headTitle and prose headings.
+For remote type testers, wait for the specific FontFace to load and verify rendered paragraph and strong glyphs with CSS.getPlatformFontsForNode. A successful document.fonts.check alone can still show fallback.
+FlowShell can insert the rail nav between header and first section. Target the first section by type. Measure heading text bounds with Range because full-width pseudo-elements can inflate scrollWidth.
+For publication dates, prefer explicit BibTeX year/month, then released. A runtime year fallback can promote old entries every January. Test project title wrapping with both npm downloads and stars populated.
+For high-contrast InkFill buttons, test hover before hydration and after canvas initialization. A zero-width canvas needs a CSS fill fallback to keep the label readable.

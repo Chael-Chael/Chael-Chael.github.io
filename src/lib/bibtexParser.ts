@@ -45,8 +45,9 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
     const authors = parseAuthors(tags.author || '', highlightNames);
 
     // Parse year and month
-    const year = parseInt(tags.year) || new Date().getFullYear();
-    const monthStr = tags.month?.toLowerCase() || '';
+    const released = tags.released?.match(/^(\d{4})-(\d{2})\b/);
+    const year = parseInt(tags.year) || Number(released?.[1]) || new Date().getFullYear();
+    const monthStr = tags.month?.toLowerCase() || released?.[2] || '';
     const month = monthMapping[monthStr] || (parseInt(monthStr) || undefined);
 
     // Determine type
@@ -81,7 +82,7 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       title: cleanBibTeXString(tags.title || 'Untitled'),
       authors,
       year,
-      month: monthMapping[tags.month?.toLowerCase()] ? String(month) : tags.month,
+      month: month ? String(month) : tags.month,
       type,
       status: 'published',
       tags: keywords,

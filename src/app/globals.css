@@ -1,8 +1,60 @@
 @import "tailwindcss";
 @config "../../tailwind.config.mjs";
 
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono/geist-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono/geist-mono-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
 /* Tailwind CSS v4 Class-based Dark Mode Strategy */
 @variant dark (&:where(.dark, .dark *));
+
+/* Shared type scale. Keep labels and chart annotations independent of viewport size. */
+:root {
+  --type-page-title: 30px;
+  --type-display: 28px;
+  --type-section: 24px;
+  --type-title: 21px;
+  --type-heading: 18px;
+  --type-reading: 17px;
+  --type-body: 16px;
+  --type-summary: 15px;
+  --type-small: 14px;
+  --type-caption: 13px;
+  --type-label: 12px;
+  --type-micro: 11px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --type-page-title: 24px;
+    --type-display: 24px;
+    --type-section: 21px;
+    --type-title: 18px;
+    --type-heading: 17px;
+    --type-reading: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root { --type-display: 21px; }
+}
 
 :root {
   color-scheme: light;
@@ -93,13 +145,13 @@ html.dark {
   --color-glass-shadow: var(--glass-shadow);
   
   /* Typography */
-  --font-sans: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
+  --font-sans: 'DM Sans', var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-cjk-serif: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-serif: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-fangzheng: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-tiempos: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
   --font-tiempos-headline: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-mono: 'Maple Mono', var(--font-cjk), ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-mono: 'Geist Mono', var(--font-cjk), ui-monospace, 'SF Mono', Consolas, monospace;
   
   /* Font sizes */
   --font-size-xs: 0.75rem;

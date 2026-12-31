@@ -6,6 +6,9 @@ As more agents work in parallel, several may base their decisions on a single ag
 
 While building the `dsh-reference-anything` plugin, I drew on a few ideas from [LayerFS](https://x.com/yifanxu_ephai/status/2137105307126092045) to try a small experiment in **Proactive Context Engineering (PCE)**.
 
+<pce-posts lang="en">
+</pce-posts>
+
 My starting point was that agents create dependencies as they gather context. If the harness tracks those dependencies, it can propagate updates when the underlying information changes. That lets the harness take on some of the coordination work agents would otherwise do by passing messages to one another.
 
 The idea I wanted to explore was simple. **Less communication, more context.**

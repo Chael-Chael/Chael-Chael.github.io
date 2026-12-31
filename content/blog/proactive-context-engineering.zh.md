@@ -6,6 +6,9 @@ Agent Swarm 中的协作有一个容易被忽略的问题：**一个 Agent 掌�
 
 受 [LayerFS](https://x.com/yifanxu_ephai/status/2137105307126092045) 的部分设计思路启发，我在开发 `dsh-reference-anything` 插件的过程中，做了一个关于 **Proactive Context Engineering（PCE，主动式上下文工程）** 的小实验。
 
+<pce-posts lang="zh">
+</pce-posts>
+
 我的想法是，Agent 在获取上下文的同时，也在建立对这些上下文的依赖。如果 Harness 能够维护这些依赖关系，就有机会在信息发生变化时主动传播更新，将一部分原本需要 Agent 通过 Message Passing 完成的工作交给 Harness。
 
 我想探索的协作方式，可以用一句话概括：**更少的沟通，更多的 Context。**

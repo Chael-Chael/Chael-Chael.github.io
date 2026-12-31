@@ -1,18 +1,20 @@
+@font-face {
+  font-family: "Outfit";
+  src: url("/fonts/outfit/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 .root {
+  font-size: var(--type-body);
+  --font-heading: "Outfit", var(--font-sans);
   --ink: #101010;
   --page: #ffffff;
   --muted: #a6a6a0;
   --mat: #f0f0ee;
   --well: #f6f6f4;
   --line: rgba(27, 27, 25, 0.1);
-  --type-display: clamp(22px, min(3vw, 3.5vh), 31px);
-  --type-profile: 24px;
-  --type-title: 20px;
-  --type-heading: 18px;
-  --type-small: 14px;
   --space-section: 44px;
-  --type-body: 16px;
-  --type-caption: 13px;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 250ms;
   --motion-link: 350ms;
@@ -23,7 +25,7 @@
   overflow: hidden;
   color: var(--ink);
   background: var(--page);
-  font-family: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .root ::selection {
@@ -56,11 +58,11 @@
 
 .introHero {
   width: min(720px, calc(100% - 32px));
-  margin: clamp(32px, 9svh, 88px) auto 40px;
+  margin: clamp(32px, 7svh, 72px) auto 28px;
   padding: 24px 18px;
   font-size: var(--type-display);
-  font-weight: 500;
-  line-height: 1.42;
+  font-weight: 400;
+  line-height: 1.46;
   --hero-tracking: -0.025em;
   letter-spacing: var(--hero-tracking);
   text-wrap: pretty;
@@ -68,8 +70,8 @@
   /* halo in the page colour clears the ascii sky behind the grey copy */
   text-shadow: 0 0 3px var(--page), 0 0 8px var(--page), 0 0 16px var(--page);
 }
-/* clipped-text and pill effects would show the halo through their glyphs */
-.introHero .ditherQuestion, .introHero .pastelLink, .introHero .pastelLink * { text-shadow: none; }
+/* pill effects would show the halo through their glyphs */
+.introHero .pastelLink, .introHero .pastelLink * { text-shadow: none; }
 
 .introCopy {
   display: block;
@@ -92,23 +94,31 @@
 .skyBackdrop canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms; }
 .skyBackdrop canvas[data-ready] { opacity: 1; }
 .introHero, .flow { position: relative; }
-.emphasis { color: var(--ink); font-weight: 650; }
+.emphasis { color: var(--ink); font-weight: 600; }
 .normal { color: var(--ink); }
 
-.ditherQuestion {
+.question {
+  text-shadow: none;
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :global(html:not([data-vt-nav])) .introCopy :is(.revealWord, a) {
-    mask-size: 8px 8px;
-    animation: revealDither 420ms steps(1, end) var(--reveal-delay) backwards;
-  }
-  .introCopy a .revealWord { animation: none !important; }
-  .ditherQuestion .dissolveChar {
+  .question .dissolveChar {
     mask-size: 8px 8px;
     animation: dissolveLetter 4.8s steps(1, end) infinite;
   }
+}
+
+@keyframes dissolveLetter {
+  0%, 44%, 68%, 100% { mask-image: none; }
+  45%, 67% { mask-image: var(--dots-7); }
+  46%, 66% { mask-image: var(--dots-6); }
+  47%, 65% { mask-image: var(--dots-5); }
+  48%, 64% { mask-image: var(--dots-4); }
+  49%, 63% { mask-image: var(--dots-3); }
+  50%, 62% { mask-image: var(--dots-2); }
+  51%, 61% { mask-image: var(--dots-1); }
+  52%, 60% { mask-image: linear-gradient(transparent, transparent); }
 }
 
 .brand,
@@ -173,8 +183,8 @@
 
 .profileHeader h1 {
   margin: 0 0 4px;
-  font-size: var(--type-profile);
-  font-weight: 650;
+  font-size: var(--type-section);
+  font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
@@ -197,7 +207,7 @@
 }
 
 .profileCollaboration { color: #666661; }
-.profileCollaboration a { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.profileCollaboration a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .sectionTitle {
   display: flex;
@@ -207,7 +217,7 @@
   padding: 20px 18px;
   border-bottom: 0 none;
   font-size: var(--type-heading);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
@@ -227,7 +237,7 @@
   border-radius: 7px;
   background: #f1f1ef;
   font-size: var(--type-caption);
-  font-weight: 550;
+  font-weight: 500;
   text-decoration: none;
   transition: background 180ms ease;
 }
@@ -271,7 +281,7 @@
   padding: 15px 0;
 }
 
-.interestRow h3 { margin: 0; font-size: var(--type-heading); font-weight: 650; line-height: 1.35; }
+.interestRow h3 { margin: 0; font-size: var(--type-heading); font-weight: 600; line-height: 1.35; }
 .interestRow h3 span { display: inline-block; min-width: 34px; color: #777772; font-variant-numeric: tabular-nums; font-weight: 500; }
 .interestRow p { margin: 0; padding-left: 34px; color: #666661; font-size: var(--type-body); line-height: 1.5; }
 
@@ -316,27 +326,27 @@
 .publicationPreview small { color: #777772; font-size: var(--type-caption); font-variant-numeric: tabular-nums; line-height: 1; }
 
 .workCopy { display: block; min-width: 0; }
-.workCopy strong { display: block; font-size: var(--type-heading); font-weight: 650; line-height: 1.35; }
+.workCopy strong { display: block; font-size: var(--type-heading); font-weight: 600; line-height: 1.35; }
 .workCopy small {
   display: -webkit-box;
   margin-top: 5px;
   overflow: hidden;
   color: #777772;
-  font-size: var(--type-body);
-  line-height: 1.4;
+  font-size: var(--type-summary);
+  line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.workCopy .publicationAuthors { display: block; overflow: visible; color: #555550; -webkit-line-clamp: unset; }
+.workCopy .publicationAuthors { font-size: var(--type-body); display: block; overflow: visible; color: #555550; -webkit-line-clamp: unset; }
 .workCopy .publicationAuthors strong { display: inline; color: var(--ink); font-weight: 700; }
 .workCopy .publicationAuthors sup { font-size: inherit; }
-.publicationMeta span { display: inline-block; margin-right: 6px; padding: 1px 5px; border: 1px solid rgba(27, 27, 25, 0.2); border-radius: 4px; color: var(--ink); font-weight: 650; }
+.publicationMeta span { display: inline-block; margin-right: 6px; padding: 1px 5px; border: 1px solid rgba(27, 27, 25, 0.2); border-radius: 4px; color: var(--ink); font-weight: 600; }
 
 .workRow > svg { width: 16px; height: 16px; transition: transform var(--motion-link) var(--motion-ease); }
 .workRow:hover > svg { transform: translateX(3px) scaleX(1.08); }
 
 .viewAll,
-.projectViewAll a { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; color: var(--ink); border: 1px solid #9d9d98; border-radius: 8px; background: transparent; font-size: var(--type-body); font-weight: 650; text-decoration: none; transition: border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.projectViewAll a { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; color: var(--ink); border: 1px solid #9d9d98; border-radius: 8px; background: transparent; font-size: var(--type-body); font-weight: 600; text-decoration: none; transition: border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .viewAll { margin-top: 12px; }
 .viewAll:hover,
 .projectViewAll a:hover { border-color: var(--ink); }
@@ -353,13 +363,12 @@
 .projectCell { padding: 14px; }
 .projectCard { display: flex; flex-direction: column; gap: 9px; color: var(--ink); text-decoration: none; }
 .projectDetails { display: flex; flex-direction: column; gap: 5px; padding: 0 8px; }
-.projectTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.projectTitleRow strong { min-width: 0; font-size: var(--type-heading); font-weight: 680; line-height: 1.25; }
-.projectStars { flex: none; color: #71717b; font-size: var(--type-body); }
+.projectTitleRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 6px; }
+.projectTitleRow strong { min-width: 0; color: var(--title); font-size: var(--type-reading); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.projectStars { flex: none; white-space: nowrap; color: #71717b; font-size: var(--type-small); }
 /* same filled chip as the venue badge on publications */
-.projectDownloads { display: inline-flex; gap: 3px; margin-right: 5px; padding: 2px 4px; border-radius: 5px; background: var(--muted-bg); color: var(--title); font-size: 11px; font-weight: 650; line-height: 1.4; vertical-align: 1px; }
+.projectDownloads { display: inline-flex; gap: 3px; margin-right: 5px; padding: 2px 4px; border-radius: 5px; background: var(--muted-bg); color: var(--title); font-size: var(--type-micro); font-weight: 600; line-height: 1.4; vertical-align: 1px; }
 .projectDownloads span { color: var(--fg-muted); font-weight: 500; }
-.projectTitleRow:has(.projectDownloads) { gap: 4px; }
 .projectDescription { min-height: 40px; color: #71717b; font-size: var(--type-body); line-height: 1.5; }
 .projectFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #71717b; font-size: var(--type-body); }
 .projectCta { display: inline-flex; align-items: center; gap: 5px; }
@@ -375,30 +384,6 @@
 @keyframes flowReveal {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes revealDither {
-  0% { mask-image: linear-gradient(transparent, transparent); }
-  12% { mask-image: var(--dots-1); }
-  24% { mask-image: var(--dots-2); }
-  36% { mask-image: var(--dots-3); }
-  48% { mask-image: var(--dots-4); }
-  60% { mask-image: var(--dots-5); }
-  72% { mask-image: var(--dots-6); }
-  84% { mask-image: var(--dots-7); }
-  100% { mask-image: none; }
-}
-
-@keyframes dissolveLetter {
-  0%, 44%, 68%, 100% { mask-image: none; }
-  45%, 67% { mask-image: var(--dots-7); }
-  46%, 66% { mask-image: var(--dots-6); }
-  47%, 65% { mask-image: var(--dots-5); }
-  48%, 64% { mask-image: var(--dots-4); }
-  49%, 63% { mask-image: var(--dots-3); }
-  50%, 62% { mask-image: var(--dots-2); }
-  51%, 61% { mask-image: var(--dots-1); }
-  52%, 60% { mask-image: linear-gradient(transparent, transparent); }
 }
 
 .gallery {
@@ -632,8 +617,8 @@
 }
 
 @media (max-width: 768px) {
-  .root { --type-display: clamp(20px, 6.5vw, 27px); }
   .root {
+    --space-section: 32px;
     flex-direction: column-reverse;
     height: auto;
     max-height: none;
@@ -778,8 +763,8 @@
   padding: 4px 0 0;
   border: 0;
   color: var(--title);
-  font-size: 18.4px;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .projectsSection { padding: var(--space-section) 0 0; }
@@ -795,7 +780,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--muted-bg);
-  font-size: 14px;
+  font-size: var(--type-small);
   font-weight: 500;
   transition: background-color 200ms ease;
 }
@@ -826,8 +811,8 @@
 .experienceRow:active { transform: none; }
 .experienceMain strong { color: var(--title); font-size: var(--type-heading); font-weight: 600; }
 .experienceMain small,
-.experienceMeta small { color: var(--fg-muted); font-size: 14px; }
-.experienceMeta strong { color: var(--title); font-size: 14px; font-weight: 500; }
+.experienceMeta small { color: var(--fg-muted); font-size: var(--type-small); }
+.experienceMeta strong { color: var(--title); font-size: var(--type-small); font-weight: 500; }
 .experienceDetails { padding: 4px 12px 14px calc(24px + var(--experience-logo, 48px)); }
 
 /* tags: outlined chips that lift on hover */
@@ -839,7 +824,7 @@
   border: 1px solid var(--dash);
   border-radius: 8px;
   background: transparent;
-  font-size: 13px;
+  font-size: var(--type-caption);
   font-weight: 500;
   transition: color 300ms ease-out, transform 300ms ease-out;
 }
@@ -849,7 +834,7 @@
 
 /* publications + blog */
 .workRow { padding: 12px; }
-.workCopy strong { color: var(--title); font-weight: 700; }
+.workCopy strong { color: var(--title); }
 .workCopy small,
 .workCopy .publicationAuthors { color: var(--fg-muted); }
 .publicationActions { padding: 0 12px 12px 124px; gap: 8px; }
@@ -859,7 +844,7 @@
   border: 1px solid var(--dash);
   border-radius: 9px;
   background: var(--muted-bg);
-  font-size: 14px;
+  font-size: var(--type-small);
   font-weight: 500;
   transition: background-color 300ms ease;
 }
@@ -877,7 +862,6 @@
   width: var(--hair, 1px);
   background: var(--dash-v);
 }
-.projectTitleRow strong { color: var(--title); font-size: var(--type-heading); font-weight: 700; }
 .projectDescription,
 .projectStars,
 .projectFooter { color: var(--fg-muted); }
@@ -888,10 +872,12 @@
 /* "View all": centered dark pill inside an outlined frame */
 .viewAll,
 .projectViewAll a {
+  --ink-fill: #fff;
+  --ink-text: #000;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   color: #fff;
-  border: 0;
+  border: 1px solid var(--ink-text);
   border-radius: 8px;
   background: var(--primary);
   box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--dash);
@@ -910,7 +896,7 @@
 
 /* news */
 .newsItem { padding: 12px; }
-.newsItem time { color: var(--title); font-size: 14px; font-weight: 500; }
+.newsItem time { color: var(--title); font-size: var(--type-small); font-weight: 500; }
 .newsItem p { color: var(--fg-muted); }
 
 .visitorCounter { position: relative; border-top: 0; }
@@ -995,7 +981,7 @@
 :global(html[data-scheme='dark']) .schemeToggle:hover { color: #ececee; background: #2a2a2e; }
 
 /* hero (kept, only recoloured) */
-:global(html[data-scheme='dark']) .introHero { color: #6b6b72; }
+:global(html[data-scheme='dark']) .introHero { color: #898990; }
 :global(html[data-scheme='dark']) .pastelLink,
 :global(html[data-scheme='dark']) .pastelLink * { color: #141414 !important; -webkit-text-fill-color: #141414; }
 :global(html[data-scheme='dark']) .root ::selection { color: #fff; background: #4b4b52; }
@@ -1042,9 +1028,9 @@
 /* publications shelf: one row of first pages per year */
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 28px 20px; padding: 10px 6px 6px; }
 .shelfBook { display: grid; align-content: start; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
-.shelfBook strong { color: var(--title); font-size: 15.5px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; }
+.shelfBook strong { color: var(--title); font-size: var(--type-body); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .shelfSubtitle { display: -webkit-box; overflow: hidden; color: var(--fg-muted); font-size: var(--type-caption); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.shelfBook small { justify-self: start; margin-top: 4px; padding: 1px 6px; color: var(--title); border: 1px solid var(--dash); border-radius: 8px; font-size: 12px; font-weight: 500; }
+.shelfBook small { justify-self: start; margin-top: 4px; padding: 1px 6px; color: var(--title); border: 1px solid var(--dash); border-radius: 8px; font-size: var(--type-label); font-weight: 500; }
 .shelfBook:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 @media (max-width: 640px) {
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
@@ -1054,9 +1040,9 @@
 .featureNote { display: grid; gap: 14px; margin-inline: -11px; padding: 12px; color: inherit; text-decoration: none; transition: background var(--motion-fast) var(--motion-ease); }
 .featureCopy { display: grid; gap: 5px; }
 /* same type as the list rows below it: only the cover is bigger */
-.featureCopy strong { color: var(--title); font-size: var(--type-heading); font-weight: 700; line-height: 1.35; }
+.featureCopy strong { color: var(--title); font-size: var(--type-heading); font-weight: 600; line-height: 1.35; }
 .featureCopy span { display: -webkit-box; overflow: hidden; color: var(--fg-muted); font-size: var(--type-body); line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.featureCopy small { color: var(--fg-muted); font-size: var(--type-body); line-height: 1.4; }
+.featureCopy small { color: var(--fg-muted); font-size: var(--type-small); line-height: 1.4; }
 
 
 /* covers: flat images, no frame effects. Papers show their first page (portrait), projects their
@@ -1069,7 +1055,7 @@
 .publicationPreview .cover { aspect-ratio: 3 / 4; object-position: top; }
 .workRow.coverRow > .cover { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
 .shelf .cover { aspect-ratio: 3 / 4; object-position: top; margin-bottom: 10px; }
-.plainCover { display: flex; align-items: flex-end; padding: 14px; color: var(--title); font-size: 18px; font-weight: 650; }
+.plainCover { display: flex; align-items: flex-end; padding: 14px; color: var(--title); font-size: var(--type-heading); font-weight: 600; }
 .projectCard .cover { aspect-ratio: 16 / 9; }
 .featureNote .cover { aspect-ratio: 16 / 9; }
 @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) {
@@ -1105,11 +1091,26 @@
 :global(html[data-scheme='dark']) .projectViewAll a { box-shadow: none; }
 :global(html:not([data-scheme="dark"])) .viewAll, :global(html:not([data-scheme="dark"])) .projectViewAll a { background: #000; }
 :global(html[data-scheme='dark']) .viewAll,
-:global(html[data-scheme='dark']) .projectViewAll a { color: #000; background: #fff; }
+:global(html[data-scheme='dark']) .projectViewAll a {
+  --ink-fill: #000;
+  --ink-text: #fff;
+  color: #000;
+  background: #fff;
+}
 
 /* ───────────── dither hovers (masks in src/app/dither-fx.css) ───────────── */
 
-/* buttons: orange spreads from the pointer, drawn by InkFill */
+/* Before InkFill sizes its canvas, keep the label legible on first hover. */
+:is(.viewAll, .projectViewAll a):has(> canvas[width="0"]):focus-visible {
+  background-color: var(--ink-fill);
+}
+@media (hover: hover) {
+  :is(.viewAll, .projectViewAll a):has(> canvas[width="0"]):hover {
+    background-color: var(--ink-fill);
+  }
+}
+
+/* InkFill draws the button fill from the pointer. */
 .viewAll,
 .projectViewAll a,
 .publicationActions a,
@@ -1146,7 +1147,7 @@
   .viewAll:hover,
   .projectViewAll a:hover,
   .publicationActions a:hover,
-  .socialPills a:hover { color: #101010 !important; }
+  .socialPills a:hover { color: var(--ink-text, #101010) !important; }
   .publicationEntry:hover::after,
   .workList > .workRow:hover::after,
   .featureNote:hover::after,
@@ -1157,7 +1158,7 @@
 .viewAll:focus-visible,
 .projectViewAll a:focus-visible,
 .publicationActions a:focus-visible,
-.socialPills a:focus-visible { color: #101010 !important; }
+.socialPills a:focus-visible { color: var(--ink-text, #101010) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .publicationEntry::after,

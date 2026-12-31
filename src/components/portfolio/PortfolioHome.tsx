@@ -7,8 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { PiEnvelopeSimple, PiGithubLogo, PiGraduationCap, PiXLogo } from 'react-icons/pi';
 import { SiXiaohongshu } from 'react-icons/si';
 import { PiArrowRight as ArrowRight, PiArrowUpRight as ArrowUpRight, PiCaretDown as ChevronDown, PiX as X } from 'react-icons/pi';
-import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown';
-import type { Element, ElementContent, Root } from 'hast';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import type { HomeFeaturedItem, ShowcaseHomeLocaleData } from '@/types/showcase';
 import { vtKey } from '@/lib/viewTransition';
 import styles from './PortfolioHome.module.css';
@@ -31,68 +30,32 @@ function isExternal(href: string) {
   return /^https?:\/\//.test(href) || href.startsWith('mailto:');
 }
 
-// Number words in reading order, including the first word of each decorated link.
-function rehypeHeroWords() {
-  return (tree: Root) => {
-    let count = 0;
-    const walk = (node: Root | Element) => {
-      const dissolve = node.type === 'element' && node.properties.title === 'shimmer';
-      let offset = 0;
-      const next: ElementContent[] = [];
-      for (const child of node.children) {
-        if (child.type === 'text') {
-          for (const part of child.value.split(/(\s+)/)) {
-            if (!part) continue;
-            if (/^\s+$/.test(part)) {
-              next.push({ type: 'text', value: part });
-            } else {
-              next.push({ type: 'element', tagName: 'span', properties: { dataVt: count, ...(dissolve ? { dataOffset: offset } : {}) }, children: [{ type: 'text', value: part }] });
-              count++;
-              offset += Array.from(part).length;
-            }
-          }
-          continue;
-        }
-        if (child.type === 'element') {
-          const first = count;
-          walk(child);
-          if (child.tagName === 'a' && count > first) child.properties.dataVtFirst = first;
-        }
-        if (child.type !== 'doctype') next.push(child);
-      }
-      node.children = next;
-    };
-    walk(tree);
-  };
-}
-
-// Keep inline words intact so the question can wrap during the reveal.
-const HERO_EFFECTS = ['shimmer', 'normal', 'emphasis', 'brand', 'hust', 'ustc', 'mair', 'butter', 'sky', 'mint', 'lilac'];
 const dissolveMasks = Object.fromEntries(
   [1, 2, 3, 4, 5, 6, 7].map(step => [`--dots-${step}`, ditherMask(step / 8)])
 ) as CSSProperties;
 
-function revealDelay(index: number) {
-  return { '--reveal-delay': `${index * 24}ms` } as CSSProperties;
-}
-
-function HeroLink({ node, href = '', title, children }: ComponentProps<'a'> & ExtraProps) {
-  const first = node?.properties?.dataVtFirst;
-  const delay = typeof first === 'number' ? revealDelay(first) : undefined;
+const HERO_EFFECTS = ['question', 'normal', 'emphasis', 'brand', 'hust', 'ustc', 'mair', 'butter', 'sky', 'mint', 'lilac'];
+function HeroLink({ href = '', title, children }: ComponentProps<'a'>) {
   const effect = title && HERO_EFFECTS.includes(title) ? title : '';
-  if (effect === 'shimmer') return <span className={styles.ditherQuestion}>{children}</span>;
+  if (effect === 'question') {
+    return (
+      <span className={styles.question} style={dissolveMasks}>
+        {typeof children === 'string' ? Array.from(children, (char, i) => (
+          <span key={i} className={styles.dissolveChar} style={{ animationDelay: 1600 + i * 35 + 'ms' }}>{char}</span>
+        )) : children}
+      </span>
+    );
+  }
   if (effect === 'emphasis') return <strong className={styles.emphasis}>{children}</strong>;
   const className = ['brand', 'hust', 'ustc', 'mair'].includes(effect)
     ? styles[effect]
     : effect ? `${styles.pastelLink} ${styles[effect]}` : undefined;
   const content = <>{['brand', 'hust', 'ustc'].includes(effect) && <span className={`${styles.brandLogo} ${styles[`${effect}Logo`]}`} aria-hidden="true" />}{effect === 'mair' && <img src="/ascii-logo/MAIR_logo.png" alt="" aria-hidden="true" />}{children}</>;
   return isExternal(href)
-    ? <a className={className} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} style={delay}>{content}</a>
-    : <Link className={className} href={href} style={delay}>{content}</Link>;
+    ? <a className={className} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined}>{content}</a>
+    : <Link className={className} href={href}>{content}</Link>;
 }
 
-// Keep the press animation's word nodes intact. Prefer a slightly uneven
-// edge to stretching a line with only two or three spaces.
 function HeroParagraph({ children }: { children?: React.ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -149,15 +112,6 @@ function HeroParagraph({ children }: { children?: React.ReactNode }) {
 const HERO_COMPONENTS: Components = {
   p: HeroParagraph,
   a: HeroLink,
-  span: ({ node, children }) => {
-    const index = node?.properties?.dataVt;
-    if (typeof index !== 'number') return <span>{children}</span>;
-    const offset = node?.properties?.dataOffset;
-    const text = String(children);
-    return <span className={styles.revealWord} style={revealDelay(index)}>{typeof offset === 'number' ? Array.from(text, (char, i) => (
-      <span key={i} className={styles.dissolveChar} style={{ animationDelay: 1600 + (offset + i) * 35 + 'ms' }}>{char}</span>
-    )) : text}</span>;
-  },
   em: ({ children }) => <em className={styles.normal}>{children}</em>,
   strong: ({ children }) => <strong className={styles.emphasis}>{children}</strong>,
 };
@@ -211,13 +165,13 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
   const email = data.social.email ? `mailto:${data.social.email}` : '/';
   const github = data.social.github || 'https://github.com/Chael-Chael';
   const heroMarkdown = hero.markdown
-    .replace(/==(.+?)==/g, '[$1](# "shimmer")')
+    .replace(/==(.+?)==/g, '[$1](# "question")')
     .replace(/\[\[(.+?)\]\]/g, '[$1](# "normal")')
     .replace(/!!(.+?)!!/g, '[$1](# "emphasis")')
     .replaceAll('{github}', github)
     .replaceAll('{email}', email);
   const heroContent = useMemo(() => ReactMarkdown({
-    children: heroMarkdown, rehypePlugins: [rehypeHeroWords], components: HERO_COMPONENTS,
+    children: heroMarkdown, components: HERO_COMPONENTS,
   }), [heroMarkdown]);
   const githubHandle = github.split('/').filter(Boolean).pop() || 'Chael-Chael';
   const githubAvatar = `${github.replace(/\/$/, '')}.png`;
@@ -233,7 +187,7 @@ export default function PortfolioHome({ data }: PortfolioHomeProps) {
     <div className={styles.root}>
       <SchemeToggle />
       <section className={styles.left} aria-label="Portfolio feed" data-scroll-root>
-        <div className={styles.introHero} style={dissolveMasks}>
+        <div className={styles.introHero}>
           {heroContent}
         </div>
 

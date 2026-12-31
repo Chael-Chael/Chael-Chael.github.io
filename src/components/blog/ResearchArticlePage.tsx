@@ -8,7 +8,6 @@ import flow from '@/components/flow/Flow.module.css';
 import Code from '@/components/flow/Code';
 import { VizLang } from '@/components/viz/Viz';
 import { ReadMoreCard, RelatedContext } from './ReadMore';
-import PcePosts from './PcePosts';
 
 const SITE_URL = 'https://chael-chael.github.io';
 /** The GitHub picture, as on the homepage. */
@@ -209,11 +208,17 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
             )}
           </div>
           <div className={flow.articleHead} data-lang-phase={phase}>
-            <p key={lang} className={`${flow.articleTitle} dfx-title`} role="heading" aria-level={1}>{post.title}</p>
-            {post.excerpt && <p className={`${flow.articleExcerpt} ${phase === 'in' ? 'dfx-title' : ''}`}>{post.excerpt}</p>}
+            <p key={lang} className={`${flow.articleTitle} ${isExp ? '' : flow.blogTitle}`} role="heading" aria-level={1}>
+              {post.slug === 'proactive-context-engineering'
+                ? post.title.replace(' to ', ' to \n').replace(/[:：] */, '$&\n').split('\n').map((line, index) => (
+                    <span className={flow.titleLine} key={index}>{line}</span>
+                  ))
+                : post.title}
+            </p>
+            {post.excerpt && <p className={flow.articleExcerpt}>{post.excerpt}</p>}
           </div>
           <div className={flow.byline}>
-            <img src={AVATAR} alt="" width={40} height={40} />
+            <img src={AVATAR} alt="" width={40} height={40} onError={(event) => { event.currentTarget.hidden = true; }} />
             <span>{zh ? '作者' : 'By'} <strong>{post.author || 'Chenyu Zhu'}</strong></span>
           </div>
           {post.image && <img className={`${flow.cover} ${flow.articleCover}`} src={post.image} alt="" data-vt={`${section}:${post.slug}`} />}
@@ -221,7 +226,6 @@ export default function ResearchArticlePage({ post: base, kind = 'blog' }: Resea
         {related.map((entry) => <ReadMoreCard key={entry.href} entry={entry} lang={post.language ?? 'en'} />)}
       </FlowSection>
 
-      {!isExp && post.slug === 'proactive-context-engineering' && <PcePosts zh={zh} />}
       {/* one continuous read: takeaways, the post, the citation; their ## headings feed the rail */}
       <FlowSection>
         <article ref={articleRef} className={flow.langBody} lang={post.language ?? 'en'} data-lang-phase={phase}>

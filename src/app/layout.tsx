@@ -4,8 +4,6 @@ import '@/lib/serverStorageShim';
 import './globals.css';
 import './dither-fx.css';
 import 'katex/dist/katex.min.css';
-import '@fontsource/maple-mono/latin-400.css';
-import '@fontsource/maple-mono/latin-600.css';
 import { getConfig } from '@/lib/config';
 import ViewTransitionProvider from '@/components/transition/ViewTransitionProvider';
 

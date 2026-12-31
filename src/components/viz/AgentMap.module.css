@@ -7,7 +7,7 @@
 .detail { color: var(--viz-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; }
-.legend button { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; color: var(--viz-ink); border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.55; cursor: pointer; transition: opacity 0.15s; }
+.legend button { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; color: var(--viz-ink); border: 0; background: none; font: inherit; font-size: var(--type-caption); line-height: 1.55; cursor: pointer; transition: opacity 0.15s; }
 .legend button:focus-visible { outline: 2px solid var(--viz-c1); outline-offset: 2px; border-radius: 3px; }
 .legend i { width: 9px; height: 9px; border-radius: 50%; }
 .legend span { color: var(--viz-muted); font-variant-numeric: tabular-nums; }
