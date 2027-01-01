@@ -3,8 +3,8 @@
   height: 288px;
   margin-top: 28px;
   color: var(--ink);
-  font-size: var(--type-caption);
-  line-height: 20px;
+  font-size: var(--type-meta);
+  line-height: var(--leading-compact);
 }
 /* only moves sideways; the wheel stays with the page */
 .scroller { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
@@ -18,23 +18,23 @@
 
 .labels { margin: 0; padding: 0; list-style: none; }
 /* the label's ground hides the hover line where it passes behind the text */
-.label { position: absolute; top: 0; left: 0; background: var(--flow-bg); color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.label { position: absolute; z-index: 1; top: 0; left: 0; background: var(--flow-bg); color: inherit; font-weight: var(--weight-medium); text-decoration: none; white-space: nowrap; }
 .label:hover,
 .label:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .stem { position: absolute; top: 0; left: 0; width: 1px; background: var(--dash); pointer-events: none; }
 
 /* the ruler: a tick per month, a longer one where a year starts */
 .ruler { position: absolute; bottom: 4px; left: 0; height: 21px; }
-.month { position: absolute; top: 0; left: 0; color: var(--fg-muted); line-height: 1; }
+.month { position: absolute; top: 0; left: 0; color: var(--fg-muted); line-height: var(--leading-title); }
 .month i { position: absolute; top: 0; left: 0; width: 1px; height: 6px; background: currentColor; opacity: 0.6; transform-origin: top; }
 .month span { position: absolute; top: 9px; left: 0; transition: opacity 160ms ease; }
 .month[data-january] i { top: -5px; height: 11px; background: var(--ink); opacity: 1; }
-.year { position: absolute; top: 9px; left: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.year { position: absolute; top: 9px; left: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: var(--weight-semibold); line-height: var(--leading-title); font-variant-numeric: tabular-nums; }
 button.year { cursor: pointer; }
 button.year:hover { color: var(--ink); }
 
 .cursor { position: absolute; top: 0; left: 0; width: 1px; background: var(--ink); pointer-events: none; }
 .readout { position: absolute; top: 0; left: 0; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.readout b { color: var(--ink); font-weight: 600; }
+.readout b { color: var(--ink); font-weight: var(--weight-semibold); }
 
 @media (max-width: 560px) { .timeline { height: 312px; } }

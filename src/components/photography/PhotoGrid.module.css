@@ -25,9 +25,9 @@
   background: rgb(255 247 222 / 92%);
   color: #483413;
   font-family: inherit;
-  font-size: var(--type-caption);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-compact);
 }
 .cell:focus-visible { outline: 2px solid #7488ee; outline-offset: 2px; }
 @media (hover: hover) { .cell:hover img { opacity: 0.88; } }
@@ -57,9 +57,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
   height: auto;
   background-size: 100% 100%;
 }
-.stage figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-inline: 16px; font-size: var(--type-small); line-height: 1.5; }
-.stage figcaption strong { font-weight: 600; }
-.stage figcaption span { color: #9a9aa3; }
+.stage figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding-inline: 16px; font-size: var(--type-meta); line-height: var(--leading-body); }
+.stage figcaption strong { font-weight: var(--weight-semibold); }
+.stage figcaption span { color: rgb(237 237 240 / var(--alpha-muted)); }
 
 .close,
 .previous,
@@ -71,7 +71,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   place-items: center;
   padding: 0;
   cursor: pointer;
-  color: #c4c4ca;
+  color: rgb(237 237 240 / var(--alpha-body));
   border: 0;
   border-radius: 9px;
   background: rgb(14 14 15 / 0.55);

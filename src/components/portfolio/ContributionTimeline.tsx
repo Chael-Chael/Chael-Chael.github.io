@@ -21,7 +21,6 @@ const REST_POWER = 0.75;
 const HOVER_POWER = 1.4;
 const READOUT = 28;
 const LANE = 24;
-const LANES = 3;
 const RULER = 34;
 /** Room a year's name takes on the ruler. */
 const YEAR_WIDTH = 32;
@@ -47,41 +46,41 @@ function restCenter(scroll: number, max: number, width: number) {
   return width * (1 - 0.5 * away - 0.3 * start * away);
 }
 
-/**
- * Lanes and sides for the labels of one half of the chart, given where their days are seen: the lane nearest
- * the bars where a label meets no other and no stem crosses text. When `lanes` are not enough, the labels
- * farthest from the lens give way (-1) until it comes closer.
- */
-function placeLabels(marks: Mark[], xs: number[], spots: Spot[], center: number, width: number, lanes: number) {
-  let shown = marks.map((_, i) => i).filter((i) => xs[i] > -4 && xs[i] < width + 4);
+/** Prefer clear stems, but never discard unrelated dates to resolve a local collision.
+ * At rest the chart grows to fit every visible label. During motion its height stays fixed. */
+function placeLabels(marks: Mark[], xs: number[], spots: Spot[], width: number, lanes = marks.length) {
+  const levels = marks.map(() => -1);
+  const shown = marks.map((_, i) => i).filter((i) => xs[i] > -4 && xs[i] < width + 4);
   for (const i of shown) {
-    if (xs[i] + marks[i].length > width) spots[i].flip = true;
-    else if (xs[i] - marks[i].length < 0) spots[i].flip = false;
+    const x = xs[i];
+    const length = marks[i].length;
+    spots[i].flip = x + length > width || (x >= length && x > width * 0.6);
   }
-  for (;;) {
-    const levels = marks.map(() => -1);
-    const placed: { x: number; from: number; to: number; level: number }[] = [];
-    const order = [
-      ...shown.filter((i) => !spots[i].flip).sort((a, b) => xs[b] - xs[a]),
-      ...shown.filter((i) => spots[i].flip).sort((a, b) => xs[a] - xs[b]),
-    ];
-    for (const i of order) {
-      const x = xs[i];
-      const from = spots[i].flip ? x - marks[i].length : x;
-      const to = spots[i].flip ? x : x + marks[i].length;
-      const clashes = (level: number) => placed.some((other) => {
-        if (other.level === level) return from < other.to + 10 && other.from < to + 10;
-        return other.level > level ? other.x > from - 3 && other.x < to + 3 : x > other.from - 3 && x < other.to + 3;
-      });
-      let level = 0;
-      while (level < marks.length && clashes(level)) level += 1;
-      placed.push({ x, from, to, level });
-      levels[i] = level;
+  const placed: { x: number; from: number; to: number; level: number }[] = [];
+  const order = [
+    ...shown.filter((i) => !spots[i].flip).sort((a, b) => xs[b] - xs[a]),
+    ...shown.filter((i) => spots[i].flip).sort((a, b) => xs[a] - xs[b]),
+  ];
+  for (const i of order) {
+    const x = xs[i];
+    const from = spots[i].flip ? x - marks[i].length : x;
+    const to = spots[i].flip ? x : x + marks[i].length;
+    let fallback = -1;
+    for (let level = 0; level < lanes; level++) {
+      if (placed.some((other) => other.level === level && from < other.to + 10 && other.from < to + 10)) continue;
+      // Opposing stems can cross at every level. The label background masks the line.
+      if (fallback < 0) fallback = level;
+      if (placed.some((other) => other.level > level
+        ? other.x > from - 3 && other.x < to + 3
+        : other.level < level && x > other.from - 3 && x < other.to + 3)) continue;
+      fallback = level;
+      break;
     }
-    if (levels.every((level) => level < lanes)) return levels;
-    const farthest = shown.reduce((far, i) => (Math.abs(xs[i] - center) > Math.abs(xs[far] - center) ? i : far));
-    shown = shown.filter((i) => i !== farthest);
+    if (fallback < 0) continue;
+    levels[i] = fallback;
+    placed.push({ x, from, to, level: fallback });
   }
+  return levels;
 }
 
 /**
@@ -112,8 +111,9 @@ export default function ContributionTimeline({ username, events }: { username: s
     const now = new Date();
     setToday(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     const measure = () => {
-      const { fontFamily, fontSize } = getComputedStyle(element);
-      setLayout({ width: element.clientWidth, font: `500 ${fontSize} ${fontFamily}` });
+      const style = getComputedStyle(element);
+      const weight = style.getPropertyValue('--weight-medium').trim();
+      setLayout({ width: element.clientWidth, font: `${weight} ${style.fontSize} ${style.fontFamily}` });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -258,14 +258,14 @@ export default function ContributionTimeline({ username, events }: { username: s
       const list = marks[side];
       const up = side === 'up';
       const xs = list.map((mark) => seenAt(mark.day + 0.5));
-      const now = list.map((mark, i) => {
+      const now = list.map((mark) => {
         const known = spots.current.get(mark.event);
         if (known) return known;
-        const spot: Spot = { level: -1, flip: xs[i] > width * 0.6, y: NaN, ink: 0 };
+        const spot: Spot = { level: -1, flip: false, y: NaN, ink: 0 };
         spots.current.set(mark.event, spot);
         return spot;
       });
-      const levels = placeLabels(list, xs, now, view.center, width, depth[side]);
+      const levels = placeLabels(list, xs, now, width, depth[side]);
       list.forEach((mark, i) => {
         const [stem, text] = items[index].children as unknown as [HTMLElement, HTMLElement];
         index += 1;
@@ -368,7 +368,7 @@ export default function ContributionTimeline({ username, events }: { username: s
     const view: Lens = { center: restCenter(track - width, track - width, width), power: REST_POWER, width };
     const need = (list: Mark[]) => {
       const xs = list.map((mark) => project(view, (mark.day + 0.5) * step - track + width));
-      const levels = placeLabels(list, xs, xs.map((x) => ({ level: -1, flip: x > width * 0.6, y: 0, ink: 0 })), view.center, width, LANES);
+      const levels = placeLabels(list, xs, xs.map(() => ({ level: -1, flip: false, y: 0, ink: 0 })), width);
       return Math.max(1, ...levels.map((level) => level + 1));
     };
     setDepth({ up: need(marks.up), down: need(marks.down) });

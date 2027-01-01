@@ -22,23 +22,23 @@
   gap: 6px;
 }
 .quote .source, .foot, .stats { justify-content: space-between; flex-wrap: wrap; }
-.quote .source { margin: 0 0 8px; font-size: var(--type-small); }
+.quote .source { margin: 0 0 8px; font-size: var(--type-meta); }
 .quote .source:first-child { margin-top: 0; }
 .quote .source img { width: 22px; height: 22px; border-radius: 50%; border: none; }
 .quote .source a, .quote .foot a { color: var(--title); text-decoration: none; }
 .source a:hover, .foot a:hover, .source button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.source button { color: var(--fg-muted); cursor: pointer; font-size: var(--type-caption); font-weight: 500; }
+.source button { color: var(--fg-muted); cursor: pointer; font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .quote .text {
   border: none;
   margin: 0;
   padding: 0;
   color: var(--text);
   font-size: var(--type-body);
-  line-height: 1.75;
+  line-height: var(--leading-reading);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.extra { display: grid; gap: 10px; margin-top: 12px; font-size: var(--type-caption); color: var(--fg-muted); }
+.extra { display: grid; gap: 10px; margin-top: 12px; font-size: var(--type-meta); color: var(--fg-muted); }
 .source:has(button[aria-expanded='false']) + .text { text-wrap: balance; }
 .extra > a { display: block; }
 .extra small { font-size: inherit; }

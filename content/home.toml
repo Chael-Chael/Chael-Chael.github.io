@@ -13,10 +13,10 @@ markdown = """**Hi 👋, I'm Chenyu Zhu**, an undergraduate researcher at [**MAI
 institution_short = "HUST"
 profile_line_1 = "Undergraduate Student, HUST"
 profile_line_2 = "Incoming Master's Student, USTC"
-bio = """I'm curious about what makes intelligent systems work and what ultimately limits their capabilities. My previous research focused on reinforcement learning for diffusion models and agentic image editing. I'm now exploring more fundamental questions about how model architectures, training objectives, and learning algorithms shape the emergence of intelligence.
+bio = """My earlier work focused on reinforcement learning for diffusion models and agentic image editing. While I enjoyed these problems, I often wondered whether I was asking the right questions. I could make models better at specific tasks, but how much did that tell me about intelligence itself? This gradually drew me toward how intelligence emerges, what limits it, and how far it can scale.
 
-I'm particularly drawn to ideas that become more valuable as foundation models grow more capable, and to simple mechanisms that generalize across scales and modalities. I'm also a builder at heart. I enjoy turning ideas into working systems, building tools I wish existed, and exploring how AI can fundamentally change the way we work, learn, and create."""
-collaboration = "I'm actively seeking research collaborations and internship opportunities in foundation model architectures, training, and world models. If you're a researcher or builder curious about the future of machine intelligence, feel free to "
+I’m drawn to simple ideas that generalize across scales and modalities and become more valuable as models grow more capable. I’m also a builder at heart. I love turning ideas into working systems and building tools I wish existed."""
+collaboration = "I’m currently looking for research collaborations and internships in foundation model architectures, training, and world models. If any of these questions resonate with you, feel free to "
 
 [[experiences]]
 organization = "USTC Ren Lab"
