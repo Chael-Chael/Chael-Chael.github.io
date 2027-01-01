@@ -2,9 +2,16 @@
 @config "../../tailwind.config.mjs";
 
 @font-face {
-  font-family: 'DM Sans';
-  src: url('/fonts/dm-sans/dm-sans.woff2') format('woff2');
-  font-weight: 100 1000;
+  font-family: 'Eczar';
+  src: url('/fonts/eczar/semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  src: url('/fonts/albert-sans/albert-sans.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -26,34 +33,41 @@
 @variant dark (&:where(.dark, .dark *));
 
 /* Shared type scale. Keep labels and chart annotations independent of viewport size. */
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); }
+
 :root {
-  --type-page-title: 30px;
+  --font-heading: 'Eczar', var(--font-sans);
+  --type-blog-title: 36px;
+  --type-page-title: 32px;
   --type-display: 28px;
+  --type-name: 28px;
   --type-section: 24px;
-  --type-title: 21px;
+  --type-title: 20px;
   --type-heading: 18px;
-  --type-reading: 17px;
+  --type-reading: 18px;
   --type-body: 16px;
-  --type-summary: 15px;
+  --type-summary: var(--type-body);
   --type-small: 14px;
-  --type-caption: 13px;
+  --type-caption: var(--type-small);
   --type-label: 12px;
-  --type-micro: 11px;
+  --type-micro: var(--type-label);
 }
 
 @media (max-width: 768px) {
   :root {
+    --type-blog-title: 28px;
     --type-page-title: 24px;
     --type-display: 24px;
-    --type-section: 21px;
+    --type-name: 24px;
+    --type-section: 20px;
     --type-title: 18px;
-    --type-heading: 17px;
+    --type-heading: 16px;
     --type-reading: 16px;
   }
 }
 
 @media (max-width: 480px) {
-  :root { --type-display: 21px; }
+  :root { --type-display: 20px; }
 }
 
 :root {
@@ -145,12 +159,12 @@ html.dark {
   --color-glass-shadow: var(--glass-shadow);
   
   /* Typography */
-  --font-sans: 'DM Sans', var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-cjk-serif: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-serif: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-fangzheng: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-tiempos: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
-  --font-tiempos-headline: var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
+  --font-sans: 'Albert Sans', var(--font-hanken), var(--font-cjk), system-ui, sans-serif;
+  --font-cjk-serif: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --font-fangzheng: var(--font-sans);
+  --font-tiempos: var(--font-sans);
+  --font-tiempos-headline: var(--font-sans);
   --font-mono: 'Geist Mono', var(--font-cjk), ui-monospace, 'SF Mono', Consolas, monospace;
   
   /* Font sizes */

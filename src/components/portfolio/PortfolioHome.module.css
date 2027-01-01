@@ -1,13 +1,5 @@
-@font-face {
-  font-family: "Outfit";
-  src: url("/fonts/outfit/outfit.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .root {
   font-size: var(--type-body);
-  --font-heading: "Outfit", var(--font-sans);
   --ink: #101010;
   --page: #ffffff;
   --muted: #a6a6a0;
@@ -62,7 +54,7 @@
   padding: 24px 18px;
   font-size: var(--type-display);
   font-weight: 400;
-  line-height: 1.46;
+  line-height: 1.4;
   --hero-tracking: -0.025em;
   letter-spacing: var(--hero-tracking);
   text-wrap: pretty;
@@ -94,7 +86,7 @@
 .skyBackdrop canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms; }
 .skyBackdrop canvas[data-ready] { opacity: 1; }
 .introHero, .flow { position: relative; }
-.emphasis { color: var(--ink); font-weight: 600; }
+.emphasis { color: var(--ink); font-weight: 500; }
 .normal { color: var(--ink); }
 
 .question {
@@ -167,9 +159,9 @@
 
 .profileHeader h1 {
   margin: 0 0 4px;
-  font-size: var(--type-section);
+  font-size: var(--type-name);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.15;
   letter-spacing: -0.035em;
 }
 
@@ -237,7 +229,7 @@
 .experienceLogo img { width: 100%; height: 100%; padding: 3px; object-fit: contain; }
 .experienceMain,
 .experienceMeta { display: grid; gap: 3px; }
-.experienceMain strong { font-size: var(--type-heading); line-height: 1.25; }
+.experienceMain strong { font-size: var(--type-heading); line-height: 1.35; }
 .experienceMain small,
 .experienceMeta small { color: #71717b; font-size: var(--type-body); line-height: 1.3; }
 .experienceMeta { text-align: right; }
@@ -348,7 +340,7 @@
 .projectCard { display: flex; flex-direction: column; gap: 9px; color: var(--ink); text-decoration: none; }
 .projectDetails { display: flex; flex-direction: column; gap: 5px; padding: 0 8px; }
 .projectTitleRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 6px; }
-.projectTitleRow strong { min-width: 0; color: var(--title); font-size: var(--type-reading); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.projectTitleRow strong { min-width: 0; color: var(--title); font-size: var(--type-reading); font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
 .projectStars { flex: none; white-space: nowrap; color: #71717b; font-size: var(--type-small); }
 /* same filled chip as the venue badge on publications */
 .projectDownloads { display: inline-flex; gap: 3px; margin-right: 5px; padding: 2px 4px; border-radius: 5px; background: var(--muted-bg); color: var(--title); font-size: var(--type-micro); font-weight: 600; line-height: 1.4; vertical-align: 1px; }
@@ -880,7 +872,7 @@
 
 /* news */
 .newsItem { padding: 12px; }
-.newsItem time { color: var(--title); font-size: var(--type-small); font-weight: 500; }
+.newsItem time { color: var(--title); font-size: var(--type-small); font-weight: 400; line-height: 1.4; }
 .newsItem p { color: var(--fg-muted); }
 
 .visitorCounter { position: relative; border-top: 0; }
@@ -902,7 +894,7 @@
 
 /* title sits in its own band with a full-bleed dash below, like his */
 .sectionTitle,
-.projectsSection .sectionTitle { position: relative; margin: 0 0 10px; padding: 0; font-size: var(--type-title); line-height: 1.3; }
+.projectsSection .sectionTitle { position: relative; margin: 0 0 10px; padding: 0; font-size: var(--type-section); line-height: 1.25; }
 .projectsSection .sectionTitle { margin: 0 0 6px; padding-inline: 12px; }
 .sectionTitle::after {
   content: '';

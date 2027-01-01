@@ -233,3 +233,6 @@ Mobile hero animation profiling should include offscreen paints. Animated SVG bl
 
 Inline InkFill links need overflow: clip to preserve their text baseline. Keep nested strong text on currentColor and let the canvas inherit its own fill variable. Verify both themes after hydration.
 Check theme changes with the pointer stationary over a filled button. Canvas pixels retain their previous color until repainted.
+
+## Turbopack 字体预览
+共享样式改动后遇到字体未生效，先检查本地页面实际引用的 CSS 中的字体变量。本次开发服务仍返回旧版 globals.css，重启该项目的开发服务后恢复。
