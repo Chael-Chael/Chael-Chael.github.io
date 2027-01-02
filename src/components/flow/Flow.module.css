@@ -466,6 +466,8 @@ div.headSky {
 /* article: one continuous read (blog posts). Reading measure ~70ch in the 720px column, a real
    heading scale, quiet links. Overrides .prose only inside posts; other pages keep the column scale. */
 .article { font-size: var(--type-lead); }
+.article :global(.katex-display) { overflow-x: auto; overflow-y: hidden; }
+.article :global(.katex-display > .katex) { width: max-content; min-width: 100%; }
 /* in Chinese, curly quotes, dashes and ellipses take the full-width CJK form (system CJK font) */
 @font-face {
   font-family: 'CJK Punct';

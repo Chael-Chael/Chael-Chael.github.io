@@ -245,3 +245,8 @@ Check theme changes with the pointer stationary over a filled button. Canvas pix
 
 ## 开发启动缺少 TOML 依赖
 如果 predev 的封面脚本报找不到 smol-toml，先核对 package.json 和锁文件。两处已有声明时，运行 npm install 补齐当前工作区的依赖，再用 npm run dev 验证封面生成和首页响应。
+
+## 博客公式与图表标签
+
+- 长公式的横向滚动放在 `.katex-display`，内部公式至少铺满容器，过宽时按内容展开。窄屏检查滚动起点是否保留公式左端。
+- SVG 标签随 viewBox 缩放。字号统一后，用实际渲染边界核对标签留白和重叠，优先调整图内坐标与排布。旋转标签要检查变换后的边界。

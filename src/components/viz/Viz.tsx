@@ -629,7 +629,7 @@ function hover(tip: ShowTip, data: TipData) {
 /* ------------------------------------------------------------ stacked bars */
 
 function Stack({ spec, t, tip }: ChartProps<StackSpec>) {
-  const W = 720, padL = 200, padR = 120, rowH = spec.dense ? 28 : 40, groupH = 30, padT = 6, padB = 44, bh = spec.dense ? 16 : 20;
+  const W = 720, padL = 250, padR = 140, rowH = spec.dense ? 28 : 40, groupH = 30, padT = 6, padB = 44, bh = spec.dense ? 16 : 20;
   const pw = W - padL - padR;
   const x = (v: number) => padL + (v / spec.max) * pw;
   let y = padT;
@@ -693,9 +693,9 @@ function Stack({ spec, t, tip }: ChartProps<StackSpec>) {
 
 function Heat({ spec, t, tip }: ChartProps<HeatSpec>) {
   // Ablation names like "PCE (w/o push, verify)" are wider than a group, so their qualifier gets a second line and more room.
-  const split = (label: string) => label.match(/^(.*?) (\(.*\))$/)?.slice(1) ?? [label];
+  const split = (label: string) => label.match(/^(.*?)\s*(\(.*\))$/)?.slice(1) ?? [label];
   const twoLine = spec.groups.some(g => split(t(g.label)).length > 1);
-  const padL = twoLine ? 172 : 196, padT = twoLine ? 66 : 54, cell = 21, gap = 3, groupGap = twoLine ? 28 : 14, rowH = 25;
+  const padL = 220, padT = twoLine ? 66 : 54, cell = 21, gap = 12, groupGap = twoLine ? 32 : 14, rowH = 25;
   const cols = spec.groups.flatMap((g, gi) => g.cols.map((c, ci) => ({ g, gi, c, ci })));
   const colX: number[] = [];
   let cx = padL;
@@ -1290,7 +1290,9 @@ function Graph({ spec, t, tip }: ChartProps<GraphSpec>) {
           <g className={s.animFade} style={{ ...delay(i * 80), '--t': toneVar(g.tone) } as CSSProperties}>
             <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={13} className={s.gGroup} />
             {lines(t(g.label)).map((ln, k) => <text key={k} x={g.x + 14} y={g.y + (g.sub ? 22 : 19) + k * 15} className={g.sub ? s.gNodeTxt : s.gGroupTxt}>{ln}</text>)}
-            {g.sub && <text x={g.x + 14} y={g.y + 39 + (lines(t(g.label)).length - 1) * 15} className={s.gNodeSub}>{t(g.sub)}</text>}
+            {g.sub && lines(t(g.sub)).map((ln, k) => (
+              <text key={k} x={g.x + 14} y={g.y + 39 + (lines(t(g.label)).length - 1 + k) * 15} className={s.gNodeSub}>{ln}</text>
+            ))}
           </g>
         </g>
       ))}
@@ -1354,7 +1356,7 @@ const textW = (v: string, px = 12.5) => [...v].reduce((a, ch) => a + (/[\u2e80-\
 
 function Strips({ spec, t, tip }: ChartProps<StripsSpec>) {
   const id = useId().replace(/:/g, '');
-  const W = 720, x0 = 168, span = W - x0 - 6, barH = 34, gap = 3;
+  const W = 720, x0 = 190, span = W - x0 - 6, barH = 34, gap = 3;
   const scale = spec.scale ?? Math.max(...spec.rows.map((r) => r.segs.reduce((a, g) => a + g.w, 0)));
   const ys: number[] = [];
   let acc = 4;
