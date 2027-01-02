@@ -242,3 +242,6 @@ Check theme changes with the pointer stationary over a filled button. Canvas pix
 
 ## 贡献时间线的标签碰撞
 标签变宽后，固定行数与按距离淘汰会让无关的早期事件消失。静止时按实际排布计算行数，悬停时保持图高，移出后验证标签位置与初始状态一致。
+
+## 开发启动缺少 TOML 依赖
+如果 predev 的封面脚本报找不到 smol-toml，先核对 package.json 和锁文件。两处已有声明时，运行 npm install 补齐当前工作区的依赖，再用 npm run dev 验证封面生成和首页响应。

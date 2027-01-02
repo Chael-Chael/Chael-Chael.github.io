@@ -115,7 +115,8 @@
 .pastelLink {
   display: inline-block;
   margin-inline: -0.02em;
-  padding: 0.04em 0.16em;
+  padding: 0.025em 0.16em;
+  line-height: 1.15;
   color: var(--ink);
   border-radius: 0.2em;
   text-decoration: none;
